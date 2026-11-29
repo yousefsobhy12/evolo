@@ -54,6 +54,8 @@ void main() {
   late MockTodayCubit cubit;
   // The greeting reads this clock on every build.
   late DateTime clock;
+  // False while the tab of Today is hidden, as the shell does it.
+  late ValueNotifier<bool> shown;
   setUpAll(() async {
     await initializeTestLocales();
     registerFallbackValue(today);
@@ -62,6 +64,7 @@ void main() {
 
   setUp(() {
     clock = DateTime(2026, 11, 22, 9);
+    shown = ValueNotifier(true);
     cubit = MockTodayCubit();
     when(() => cubit.tapCheck(any())).thenAnswer((_) async {});
     when(() => cubit.decrement(any())).thenAnswer((_) async {});
@@ -73,9 +76,14 @@ void main() {
       routes: [
         GoRoute(
           path: AppRoutes.today,
-          builder: (context, state) => BlocProvider<TodayCubit>.value(
-            value: cubit,
-            child: TodayPage(now: () => clock),
+          builder: (context, state) => ValueListenableBuilder<bool>(
+            valueListenable: shown,
+            builder: (_, enabled, child) =>
+                TickerMode(enabled: enabled, child: child!),
+            child: BlocProvider<TodayCubit>.value(
+              value: cubit,
+              child: TodayPage(now: () => clock),
+            ),
           ),
         ),
         GoRoute(
@@ -172,6 +180,32 @@ void main() {
       expect(find.text('Sunday, November 22'), findsOneWidget);
     });
 
+    testWidgets('has no buttons: the bottom bar has the other tabs', (
+      tester,
+    ) async {
+      await pump(tester, stateOf(items: [read]));
+
+      expect(find.byType(IconButton), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing);
+    });
+
+    testWidgets('coming back to the tab refreshes today and the greeting', (
+      tester,
+    ) async {
+      await pump(tester, stateOf(items: [read]));
+      shown.value = false;
+      await tester.pump();
+      clock = DateTime(2026, 11, 22, 20);
+      verifyNever(() => cubit.refreshToday());
+
+      shown.value = true;
+      await tester.pump();
+      await tester.pump();
+
+      verify(() => cubit.refreshToday()).called(1);
+      expect(find.text('Good evening'), findsOneWidget);
+    });
+
     testWidgets('the date follows the selected day', (tester) async {
       await pump(tester, stateOf(items: [read], selectedDay: nov(21)));
 
@@ -266,7 +300,7 @@ void main() {
     });
   });
 
-  group('the app lifecycle and the FAB', () {
+  group('the app lifecycle and the cards', () {
     testWidgets('returning to the app refreshes today', (tester) async {
       await pump(tester, stateOf(items: [read]));
 
@@ -274,15 +308,6 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 
       verify(() => cubit.refreshToday()).called(1);
-    });
-
-    testWidgets('the FAB opens the new-habit screen', (tester) async {
-      await pump(tester, stateOf(items: [read]));
-
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(_FormStub), findsOneWidget);
     });
 
     testWidgets('tapping the body of a card opens that habit for editing', (

@@ -4,7 +4,6 @@ import 'package:evolo/core/database/app_database.dart';
 import 'package:evolo/core/di/injection.dart';
 import 'package:evolo/core/l10n/locale_cubit.dart';
 import 'package:evolo/core/router/app_routes.dart';
-import 'package:evolo/core/theme/theme_mode_cubit.dart';
 import 'package:evolo/dev/debug_seeder.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -12,9 +11,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// TEMPORARY, debug builds only (the caller wraps it in `kDebugMode`).
 ///
-/// Until Settings (S11) exists this is how to flip language and theme from
-/// the Today screen, and how to fill the app with sample data. Text is
-/// hard-coded English on purpose: it never ships.
+/// It sits on the profile tab: the theme showcase and the sample data. Text
+/// is hard-coded English on purpose: it never ships.
 class DevMenuButton extends StatelessWidget {
   const new({super.key});
 
@@ -25,14 +23,6 @@ class DevMenuButton extends StatelessWidget {
       icon: const Icon(Icons.more_vert),
       onSelected: (action) => action(),
       itemBuilder: (context) => [
-        PopupMenuItem(
-          value: context.read<LocaleCubit>().toggle,
-          child: const Text('Switch language'),
-        ),
-        PopupMenuItem(
-          value: context.read<ThemeModeCubit>().toggle,
-          child: const Text('Switch theme'),
-        ),
         PopupMenuItem(
           value: () => context.push(AppRoutes.themeShowcase),
           child: const Text('Theme showcase'),

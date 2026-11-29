@@ -1,7 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/router/app_routes.dart';
-import 'package:evolo/core/widgets/circle_icon_button.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
@@ -52,7 +51,6 @@ void main() {
     when(() => cubit.retry()).thenAnswer((_) async {});
   });
 
-  /// Pushed over a stub home, so the close button has somewhere to go.
   Future<void> pump(
     WidgetTester tester,
     AllHabitsState state, {
@@ -67,8 +65,8 @@ void main() {
     );
     Widget stub(String text) => Scaffold(body: Text(text));
     final router = GoRouter(
+      initialLocation: AppRoutes.allHabits,
       routes: [
-        GoRoute(path: AppRoutes.today, builder: (_, _) => stub('home')),
         GoRoute(
           path: AppRoutes.allHabits,
           builder: (_, _) => BlocProvider<AllHabitsCubit>.value(
@@ -91,7 +89,6 @@ void main() {
       brightness: brightness,
       textScale: textScale,
     );
-    router.push<void>(AppRoutes.allHabits).ignore();
     // Not pumpAndSettle: the loading spinner never settles.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -151,14 +148,33 @@ void main() {
     expect(find.text('edit h2'), findsOneWidget);
   });
 
-  testWidgets('the close button goes back', (tester) async {
+  testWidgets('has no close button: it is a tab', (tester) async {
     await pump(tester, loaded);
 
-    await tester.tap(find.byType(CircleIconButton));
+    expect(find.byIcon(Icons.close), findsNothing);
+  });
+
+  testWidgets('the last card scrolls above what covers the bottom', (
+    tester,
+  ) async {
+    // What the Scaffold of the shell reports for the floating bar.
+    tester.view.padding = const FakeViewPadding(bottom: 100);
+    await pump(
+      tester,
+      AllHabitsState(
+        status: AllHabitsStatus.success,
+        habits: [for (var i = 0; i < 12; i++) habit('h$i', 'Habit $i')],
+      ),
+    );
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
     await tester.pumpAndSettle();
 
-    expect(find.text('home'), findsOneWidget);
-    expect(find.byType(AllHabitsPage), findsNothing);
+    final last = find.ancestor(
+      of: find.text('Habit 11'),
+      matching: find.byType(HabitSummaryCard),
+    );
+    expect(tester.getRect(last).bottom, lessThanOrEqualTo(700));
   });
 
   for (final (locale, brightness, scale) in const [

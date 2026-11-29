@@ -2,17 +2,28 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/app.dart';
 import 'package:evolo/core/di/injection.dart';
 import 'package:evolo/core/l10n/l10n.dart';
+import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/router/route_error_page.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
+import 'package:evolo/core/widgets/app_nav_bar.dart';
+import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/dev/theme_showcase_page.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
+import 'package:evolo/features/habits/presentation/cubit/all_habits_cubit.dart';
+import 'package:evolo/features/habits/presentation/cubit/all_habits_state.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_state.dart';
+import 'package:evolo/features/habits/presentation/pages/all_habits_page.dart';
 import 'package:evolo/features/habits/presentation/pages/habit_form_page.dart';
 import 'package:evolo/features/habits/presentation/pages/today_page.dart';
 import 'package:evolo/features/habits/presentation/utils/habit_icons.dart';
+import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
+import 'package:evolo/features/stats/presentation/cubit/stats_cubit.dart';
+import 'package:evolo/features/stats/presentation/cubit/stats_state.dart';
+import 'package:evolo/features/stats/presentation/pages/stats_page.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -20,18 +31,30 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockTodayCubit extends MockCubit<TodayState> implements TodayCubit;
+
+class MockStatsCubit extends MockCubit<StatsState> implements StatsCubit;
+
+class MockAllHabitsCubit extends MockCubit<AllHabitsState>
+    implements AllHabitsCubit;
+
 class MockHabitRepository extends Mock implements HabitRepository;
 
-/// The shell of the app: language, direction, routes. The Today page's own
-/// behavior is covered in `today_page_test.dart`; here it gets a fake cubit so
-/// no real database is opened.
+/// The shell of the app: language, direction, routes, tabs. Each page's own
+/// behavior is covered in its test file; here the pages get fake cubits so no
+/// real database is opened.
 void main() {
+  // Every screen cubit the app asked for, in order.
+  late List<MockTodayCubit> todayCubits;
+  late List<MockStatsCubit> statsCubits;
+
   setUpAll(() async {
     await initializeDateFormatting('ar');
     await initializeDateFormatting('en');
   });
 
   setUp(() async {
+    todayCubits = [];
+    statsCubits = [];
     await getIt.reset();
     await configureDependencies();
     // Same registration as production, but the cubit is a stub that shows the
@@ -50,6 +73,7 @@ void main() {
           status: TodayStatus.success,
         ),
       );
+      todayCubits.add(cubit);
       return cubit;
     });
     // The form must not reach the real database either: in a widget test it
@@ -63,6 +87,28 @@ void main() {
         defaultIconKey: HabitIcons.keys.first,
       ),
     );
+    // Same for the statistics: a stub in a state without an endless spinner.
+    await getIt.unregister<StatsCubit>();
+    getIt.registerFactory<StatsCubit>(() {
+      final cubit = MockStatsCubit();
+      whenListen(
+        cubit,
+        const Stream<StatsState>.empty(),
+        initialState: const StatsState(status: StatsStatus.failure),
+      );
+      statsCubits.add(cubit);
+      return cubit;
+    });
+    await getIt.unregister<AllHabitsCubit>();
+    getIt.registerFactory<AllHabitsCubit>(() {
+      final cubit = MockAllHabitsCubit();
+      whenListen(
+        cubit,
+        const Stream<AllHabitsState>.empty(),
+        initialState: const AllHabitsState(status: AllHabitsStatus.success),
+      );
+      return cubit;
+    });
   });
 
   tearDown(getIt.reset);
@@ -75,10 +121,33 @@ void main() {
   }
 
   TextDirection direction(WidgetTester tester) =>
-      Directionality.of(tester.element(find.byType(Scaffold)));
+      Directionality.of(tester.element(find.byType(AppNavBar)));
 
-  Future<void> openDevMenu(WidgetTester tester) async {
-    await tester.tap(find.byIcon(Icons.more_vert));
+  AppNavTab selectedTab(WidgetTester tester) =>
+      tester.widget<AppNavBar>(find.byType(AppNavBar)).currentTab;
+
+  Future<void> openTab(WidgetTester tester, AppNavTab tab) async {
+    await tester.tap(find.byKey(ValueKey(tab)));
+    await tester.pumpAndSettle();
+  }
+
+  /// The form focuses the name field, and its caret blinks forever, so
+  /// pumpAndSettle would never end.
+  Future<void> pumpTransition(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  /// What Android sends when the user presses or swipes back.
+  Future<void> systemBack(WidgetTester tester) async {
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.navigation.name,
+      SystemChannels.navigation.codec.encodeMethodCall(
+        const MethodCall('popRoute'),
+      ),
+      (_) {},
+    );
     await tester.pumpAndSettle();
   }
 
@@ -86,18 +155,22 @@ void main() {
     await pumpApp(tester);
 
     expect(find.byType(TodayPage), findsOneWidget);
+    expect(selectedTab(tester), AppNavTab.home);
     // The greeting depends on the real clock, so check a fixed text.
     final arabic = lookupAppLocalizations(const Locale('ar'));
     expect(find.text(arabic.emptyNoHabitsTitle), findsOneWidget);
     expect(direction(tester), TextDirection.rtl);
   });
 
-  testWidgets('language toggle flips direction and text', (tester) async {
+  testWidgets('the language picked on the profile reaches every tab', (
+    tester,
+  ) async {
     await pumpApp(tester);
 
-    await openDevMenu(tester);
-    await tester.tap(find.text('Switch language'));
+    await openTab(tester, AppNavTab.profile);
+    await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
+    await openTab(tester, AppNavTab.home);
 
     final english = lookupAppLocalizations(const Locale('en'));
     expect(find.text(english.emptyNoHabitsTitle), findsOneWidget);
@@ -107,32 +180,196 @@ void main() {
   testWidgets('opens Theme Showcase and comes back', (tester) async {
     await pumpApp(tester);
 
-    await openDevMenu(tester);
+    await openTab(tester, AppNavTab.profile);
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Theme showcase'));
     await tester.pumpAndSettle();
     expect(find.byType(ThemeShowcasePage), findsOneWidget);
 
     getIt<GoRouter>().pop();
     await tester.pumpAndSettle();
-    expect(find.byType(TodayPage), findsOneWidget);
+    expect(find.byType(ProfilePage), findsOneWidget);
   });
 
-  testWidgets('the FAB opens the new-habit screen and back returns', (
-    tester,
-  ) async {
-    await pumpApp(tester);
+  group('the tabs', () {
+    testWidgets('each tab opens its page and is marked', (tester) async {
+      await pumpApp(tester);
 
-    await tester.tap(find.byType(FloatingActionButton));
-    // Not pumpAndSettle: the name field is focused and its caret blinks
-    // forever, so the tree never "settles".
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(HabitFormPage), findsOneWidget);
+      await openTab(tester, AppNavTab.habits);
+      expect(find.byType(AllHabitsPage), findsOneWidget);
+      expect(find.byType(TodayPage), findsNothing);
+      expect(selectedTab(tester), AppNavTab.habits);
 
-    getIt<GoRouter>().pop();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(TodayPage), findsOneWidget);
+      await openTab(tester, AppNavTab.stats);
+      expect(find.byType(StatsPage), findsOneWidget);
+      expect(find.byType(TodayPage), findsNothing);
+      expect(selectedTab(tester), AppNavTab.stats);
+
+      await openTab(tester, AppNavTab.profile);
+      expect(find.byType(ProfilePage), findsOneWidget);
+      expect(selectedTab(tester), AppNavTab.profile);
+
+      await openTab(tester, AppNavTab.home);
+      expect(find.byType(TodayPage), findsOneWidget);
+      expect(selectedTab(tester), AppNavTab.home);
+    });
+
+    testWidgets('a tab is built on its first visit and then kept', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      expect(statsCubits, isEmpty);
+
+      for (var i = 0; i < 2; i++) {
+        await openTab(tester, AppNavTab.stats);
+        await openTab(tester, AppNavTab.home);
+      }
+
+      expect(todayCubits, hasLength(1));
+      expect(statsCubits, hasLength(1));
+    });
+
+    testWidgets('coming back to a tab refreshes its day', (tester) async {
+      await pumpApp(tester);
+      await openTab(tester, AppNavTab.stats);
+      // The first visit is not a return.
+      verifyNever(() => statsCubits.single.refreshToday());
+      clearInteractions(todayCubits.single);
+
+      await openTab(tester, AppNavTab.home);
+      verify(() => todayCubits.single.refreshToday()).called(1);
+
+      await openTab(tester, AppNavTab.stats);
+      verify(() => statsCubits.single.refreshToday()).called(1);
+    });
+
+    testWidgets('going to All habits opens its tab', (tester) async {
+      await pumpApp(tester);
+
+      getIt<GoRouter>().go(AppRoutes.allHabits);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AllHabitsPage), findsOneWidget);
+      expect(selectedTab(tester), AppNavTab.habits);
+    });
+
+    testWidgets('every tab page is told how tall the bar is', (tester) async {
+      await pumpApp(tester);
+
+      for (final (tab, page) in const [
+        (AppNavTab.home, TodayPage),
+        (AppNavTab.habits, AllHabitsPage),
+        (AppNavTab.stats, StatsPage),
+        (AppNavTab.profile, ProfilePage),
+      ]) {
+        await openTab(tester, tab);
+        final inside = tester.element(
+          find
+              .descendant(
+                of: find.byType(page),
+                matching: find.byType(MaxContentWidth),
+              )
+              .first,
+        );
+
+        expect(
+          MediaQuery.paddingOf(inside).bottom,
+          tester.getSize(find.byType(AppNavBar)).height,
+          reason: tab.name,
+        );
+      }
+    });
+
+    testWidgets('a SnackBar shows above the bottom bar', (tester) async {
+      await pumpApp(tester);
+      final messenger = ScaffoldMessenger.of(
+        tester.element(find.byType(TodayPage)),
+      )..showSnackBar(const SnackBar(content: Text('saved')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(
+        tester.getRect(find.byType(SnackBar)).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(AppNavBar)).top),
+      );
+
+      messenger.removeCurrentSnackBar();
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('the Android back button', () {
+    for (final tab in AppNavTab.values.skip(1)) {
+      testWidgets('from ${tab.name} returns to Home', (tester) async {
+        await pumpApp(tester);
+        await openTab(tester, tab);
+
+        await systemBack(tester);
+
+        expect(find.byType(TodayPage), findsOneWidget);
+        expect(selectedTab(tester), AppNavTab.home);
+      });
+    }
+
+    testWidgets('on Home leaves the app', (tester) async {
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          calls.add(call.method);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await pumpApp(tester);
+      // After a round trip too, not only on a fresh start.
+      await openTab(tester, AppNavTab.stats);
+      await openTab(tester, AppNavTab.home);
+
+      await systemBack(tester);
+
+      expect(calls, contains('SystemNavigator.pop'));
+    });
+  });
+
+  group('pages over the bar', () {
+    testWidgets('the add button opens the form over it, and back returns', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await pumpTransition(tester);
+      expect(find.byType(HabitFormPage), findsOneWidget);
+      expect(find.byType(AppNavBar), findsNothing);
+
+      getIt<GoRouter>().pop();
+      await pumpTransition(tester);
+      expect(find.byType(TodayPage), findsOneWidget);
+      expect(find.byType(AppNavBar), findsOneWidget);
+    });
+
+    testWidgets('the add button works from another tab and returns to it', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openTab(tester, AppNavTab.profile);
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await pumpTransition(tester);
+      expect(find.byType(HabitFormPage), findsOneWidget);
+
+      getIt<GoRouter>().pop();
+      await pumpTransition(tester);
+      expect(find.byType(ProfilePage), findsOneWidget);
+      expect(selectedTab(tester), AppNavTab.profile);
+    });
   });
 
   testWidgets('unknown route shows localized error page', (tester) async {

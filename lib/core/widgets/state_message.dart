@@ -81,7 +81,6 @@ class SliverStateMessage extends StatelessWidget {
     required this.message,
     this.iconColor,
     this.action,
-    this.bottomPadding = 0,
     super.key,
   });
 
@@ -90,9 +89,6 @@ class SliverStateMessage extends StatelessWidget {
   final String message;
   final Color? iconColor;
   final Widget? action;
-
-  /// Extra room under the message, for example for a FAB.
-  final double bottomPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -107,16 +103,15 @@ class SliverStateMessage extends StatelessWidget {
         );
 
         return SliverPadding(
-          padding: EdgeInsetsDirectional.only(
-            start: side,
-            end: side,
-            bottom: bottomPadding,
-          ),
+          padding: EdgeInsetsDirectional.only(start: side, end: side),
           sliver: SliverFillRemaining(
             hasScrollBody: false,
             child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                vertical: AppSpacing.s24,
+              padding: EdgeInsetsDirectional.only(
+                top: AppSpacing.s24,
+                // Whatever covers the bottom of the screen: the floating bar,
+                // or the system navigation area.
+                bottom: AppSpacing.s24 + MediaQuery.paddingOf(context).bottom,
               ),
               child: Center(
                 child: _StateMessageBody(

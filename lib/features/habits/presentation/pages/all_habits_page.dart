@@ -4,7 +4,6 @@ import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
-import 'package:evolo/core/widgets/circle_icon_button.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_header.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
@@ -31,21 +30,9 @@ class AllHabitsPage extends StatelessWidget {
             child: CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
-                  child: PageHeader(
-                    title: context.l10n.allHabitsTitle,
-                    trailing: CircleIconButton(
-                      icon: Icons.close,
-                      tooltip: MaterialLocalizations.of(context)
-                          .closeButtonTooltip,
-                      onPressed: () => context.canPop()
-                          ? context.pop()
-                          : context.go(AppRoutes.today),
-                    ),
-                  ),
+                  child: PageHeader(title: context.l10n.allHabitsTitle),
                 ),
-                BlocBuilder<AllHabitsCubit, AllHabitsState>(
-                  builder: _content,
-                ),
+                BlocBuilder<AllHabitsCubit, AllHabitsState>(builder: _content),
               ],
             ),
           ),
@@ -94,8 +81,9 @@ class AllHabitsPage extends StatelessWidget {
           padding: EdgeInsetsDirectional.only(
             start: AppSpacing.screen,
             end: AppSpacing.screen,
-            // The SafeArea leaves the bottom open.
-            bottom: AppSpacing.s24 + MediaQuery.viewPaddingOf(context).bottom,
+            // The SafeArea leaves the bottom open. The list scrolls behind
+            // the bottom bar, and this lets its last card rise above it.
+            bottom: AppSpacing.s24 + MediaQuery.paddingOf(context).bottom,
           ),
           sliver: SliverList.separated(
             itemCount: habits.length,

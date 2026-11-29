@@ -1,6 +1,8 @@
 abstract final class AppRoutes {
   static const today = '/';
   static const allHabits = '/habits';
+  static const stats = '/stats';
+  static const profile = '/profile';
   static const newHabit = '/habits/new';
 
   /// The route definition (with the `:id` parameter).

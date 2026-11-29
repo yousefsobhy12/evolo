@@ -520,5 +520,82 @@
     "allHabitsTitle": "All habits",
     "@allHabitsTitle": {
         "description": "Title of the screen that lists every habit."
+    },
+    "statsTitle": "Statistics",
+    "@statsTitle": {
+        "description": "Title of the statistics screen, and the spoken name of its tab in the bottom bar."
+    },
+    "navHome": "Home",
+    "@navHome": {
+        "description": "Spoken name and tooltip of the first tab in the bottom bar (the Today screen)."
+    },
+    "navProfile": "Profile",
+    "@navProfile": {
+        "description": "Spoken name and tooltip of the profile tab in the bottom bar, and the title of that screen."
+    },
+    "profileLanguage": "Language",
+    "@profileLanguage": {
+        "description": "Title above the language choice on the profile screen."
+    },
+    "profileAppearance": "Appearance",
+    "@profileAppearance": {
+        "description": "Title above the light/dark choice on the profile screen."
+    },
+    "themeLight": "Light",
+    "@themeLight": {
+        "description": "The light theme option."
+    },
+    "themeDark": "Dark",
+    "@themeDark": {
+        "description": "The dark theme option."
+    },
+    "statsPeriodWeek": "This week",
+    "@statsPeriodWeek": {
+        "description": "Statistics toggle option: the current week."
+    },
+    "statsPeriodMonth": "This month",
+    "@statsPeriodMonth": {
+        "description": "Statistics toggle option: the current month."
+    },
+    "statsCompletionRate": "Completion rate",
+    "@statsCompletionRate": {
+        "description": "Label of the share of due days that were completed in the period."
+    },
+    "statsBestStreak": "Best streak",
+    "@statsBestStreak": {
+        "description": "Label of the longest streak of any habit."
+    },
+    "statsBestStreakCaption": "{count, plural, one{day (all time)} other{days (all time)}}",
+    "@statsBestStreakCaption": {
+        "description": "Unit under the best streak number. It says the number covers all time, not only the selected period.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "statsTotalCheckIns": "Total check-ins",
+    "@statsTotalCheckIns": {
+        "description": "Label of how many habit days reached their goal in the period."
+    },
+    "statsNoCountedDays": "No counted days",
+    "@statsNoCountedDays": {
+        "description": "Spoken in place of the dash shown when a habit has no counted day in the period."
+    },
+    "statsByHabitHeading": "By habit",
+    "@statsByHabitHeading": {
+        "description": "Heading above the bars, one bar per habit."
+    },
+    "statsBarSemantics": "{habit}: {value}",
+    "@statsBarSemantics": {
+        "description": "What a screen reader says for one bar: the habit name and its completion value.",
+        "placeholders": {
+            "habit": {
+                "type": "String"
+            },
+            "value": {
+                "type": "String"
+            }
+        }
     }
 }

@@ -4,6 +4,7 @@ abstract final class AppRadius {
   static const double tile = 14;
   static const double card = 20;
   static const double reminder = 24;
+  static const double navBar = 28;
 
   /// PROVISIONAL: not specified in the design, verify against the shot.
   static const double input = 20;

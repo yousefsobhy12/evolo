@@ -5,10 +5,16 @@ import 'package:material_ui/material_ui.dart';
 /// exists (S11).
 ///
 /// It is decoration only: not a button, and hidden from screen readers.
+/// Whatever wraps it gives it a name when it can be tapped.
 class ProfileAvatarPlaceholder extends StatelessWidget {
-  const new({super.key});
+  const new({this.size = defaultSize, super.key});
 
-  static const double size = 60;
+  static const double defaultSize = 60;
+
+  /// The icon keeps this share of the circle at every [size].
+  static const double _iconRatio = 32 / defaultSize;
+
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +28,11 @@ class ProfileAvatarPlaceholder extends StatelessWidget {
           color: colors.tileOrange,
           shape: BoxShape.circle,
         ),
-        child: Icon(Icons.person_outline, size: 32, color: colors.onTileOrange),
+        child: Icon(
+          Icons.person_outline,
+          size: size * _iconRatio,
+          color: colors.onTileOrange,
+        ),
       ),
     );
   }

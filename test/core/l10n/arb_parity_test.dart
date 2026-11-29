@@ -40,6 +40,30 @@ void main() {
     }
   });
 
+  // A value pasted from the English file keeps the same keys and
+  // placeholders, so the tests above cannot see it.
+  test('Arabic messages are written in Arabic', () {
+    // The same in both languages on purpose.
+    const sameInBoth = {'appTitle'};
+    final placeholder = RegExp(r'\{\w+\}');
+    final latinLetter = RegExp('[A-Za-z]');
+    final arabicLetter = RegExp(r'[\u0621-\u064A]');
+
+    // Latin words and not one Arabic letter. A value such as
+    // "{count}/{max}" has no words, so it passes.
+    bool looksEnglish(String message) {
+      final words = message.replaceAll(placeholder, '');
+      return latinLetter.hasMatch(words) && !arabicLetter.hasMatch(words);
+    }
+
+    final notArabic = [
+      for (final key in messageKeys(ar))
+        if (!sameInBoth.contains(key) && looksEnglish(ar[key] as String)) key,
+    ];
+
+    expect(notArabic, isEmpty);
+  });
+
   test('no message is empty', () {
     for (final arb in [en, ar]) {
       for (final key in messageKeys(arb)) {
