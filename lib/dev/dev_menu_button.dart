@@ -4,15 +4,18 @@ import 'package:evolo/core/database/app_database.dart';
 import 'package:evolo/core/di/injection.dart';
 import 'package:evolo/core/l10n/locale_cubit.dart';
 import 'package:evolo/core/router/app_routes.dart';
+import 'package:evolo/dev/debug_notifications.dart';
 import 'package:evolo/dev/debug_seeder.dart';
+import 'package:evolo/features/reminders/data/local_notifications_scheduler.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// TEMPORARY, debug builds only (the caller wraps it in `kDebugMode`).
 ///
-/// It sits on the profile tab: the theme showcase and the sample data. Text
-/// is hard-coded English on purpose: it never ships.
+/// It sits on the profile tab: the theme showcase, the sample data and the
+/// notification checks. Text is hard-coded English on purpose: it never
+/// ships.
 class DevMenuButton extends StatelessWidget {
   const new({super.key});
 
@@ -36,11 +39,32 @@ class DevMenuButton extends StatelessWidget {
           value: () => _clear(context),
           child: const Text('Clear all habits'),
         ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: () => _notify(context, (debug) => debug.showNow()),
+          child: const Text('Notification now'),
+        ),
+        PopupMenuItem(
+          value: () => _notify(context, (debug) => debug.scheduleSoon()),
+          child: const Text('Notification in 2 min'),
+        ),
+        PopupMenuItem(
+          value: () => _notify(context, (debug) => debug.timeFullPlan()),
+          child: const Text('Time 200 reminders'),
+        ),
+        PopupMenuItem(
+          value: () => _notify(context, (debug) => debug.pendingCount()),
+          child: const Text('Pending count'),
+        ),
+        PopupMenuItem(
+          value: () => _notify(context, (debug) => debug.cancelPending()),
+          child: const Text('Cancel pending'),
+        ),
       ],
     );
   }
 
-  // Both actions start a Future from a plain callback, so they wrap it in
+  // These actions start a Future from a plain callback, so they wrap it in
   // `unawaited` and read what they need from `context` before any await.
   static void _seed(BuildContext context) {
     final messenger = ScaffoldMessenger.of(context);
@@ -62,6 +86,15 @@ class DevMenuButton extends StatelessWidget {
         return 'Deleted $count habits';
       }),
     );
+  }
+
+  static void _notify(
+    BuildContext context,
+    Future<String> Function(DebugNotifications debug) action,
+  ) {
+    final messenger = ScaffoldMessenger.of(context);
+    final debug = DebugNotifications(getIt<LocalNotificationsScheduler>());
+    unawaited(_report(messenger, () => action(debug)));
   }
 
   static Future<void> _report(
