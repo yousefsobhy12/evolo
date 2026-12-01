@@ -4,13 +4,20 @@ import 'package:evolo/core/errors/failure.dart';
 import 'package:fpdart/fpdart.dart';
 
 /// The only place in the app that catches. Nothing thrown inside [action]
-/// can leave a repository: it comes out as a `Left`.
+/// can leave a repository or a service: it comes out as a `Left`.
+///
+/// An `Exception` means a database problem unless [onException] says
+/// otherwise. Anything else is always an [UnexpectedFailure].
 Future<Either<Failure, T>> guard<T>(
-  Future<Either<Failure, T>> Function() action,
-) async {
+  Future<Either<Failure, T>> Function() action, {
+  Failure Function(Exception error)? onException,
+}) async {
   try {
     return await action();
   } on Object catch (error) {
+    if (error is Exception && onException != null) {
+      return Left(onException(error));
+    }
     return Left(_toFailure(error));
   }
 }

@@ -40,6 +40,22 @@ final class ValidationFailure extends Failure {
   List<Object?> get props => [reason];
 }
 
+/// The system refused or failed a notification request.
+final class NotificationFailure extends Failure {
+  const new({super.cause});
+}
+
+/// The device reports a time zone the app has no rules for. Reminders are not
+/// scheduled then: a guessed zone would fire them at the wrong time.
+final class UnknownTimeZoneFailure extends Failure {
+  const new(this.zoneName);
+
+  final String zoneName;
+
+  @override
+  List<Object?> get props => [zoneName];
+}
+
 final class UnexpectedFailure extends Failure {
   const new({super.cause});
 }
