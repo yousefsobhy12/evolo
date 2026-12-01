@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:evolo/core/database/app_database.dart';
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/errors/guard.dart';
@@ -7,6 +8,7 @@ import 'package:evolo/features/habits/data/mappers/habit_mapper.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/domain/entities/reminder_time.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:uuid/uuid.dart';
@@ -43,6 +45,7 @@ class HabitRepositoryImpl implements HabitRepository {
     required HabitColor color,
     required int dailyTarget,
     required HabitSchedule schedule,
+    ReminderTime? reminderTime,
   }) {
     return guard<Habit>(() async {
       final reason = Habit.validate(
@@ -61,6 +64,7 @@ class HabitRepositoryImpl implements HabitRepository {
           dailyTarget: dailyTarget,
           schedule: schedule,
           createdAt: _now(),
+          reminderMinutes: Value(reminderTime?.minutesAfterMidnight),
         ),
       );
       return Right(row.toEntity());

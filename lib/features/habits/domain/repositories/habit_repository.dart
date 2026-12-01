@@ -2,6 +2,7 @@ import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/domain/entities/reminder_time.dart';
 import 'package:fpdart/fpdart.dart';
 
 /// Contract for habit storage. Implementations must never throw:
@@ -21,6 +22,7 @@ abstract interface class HabitRepository {
     required HabitColor color,
     required int dailyTarget,
     required HabitSchedule schedule,
+    ReminderTime? reminderTime,
   });
 
   Future<Either<Failure, Unit>> updateHabit(Habit habit);

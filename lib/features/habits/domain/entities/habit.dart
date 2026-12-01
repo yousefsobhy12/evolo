@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/domain/entities/reminder_time.dart';
 
 class Habit extends Equatable {
   const new({
@@ -12,6 +13,7 @@ class Habit extends Equatable {
     required this.dailyTarget,
     required this.schedule,
     required this.createdAt,
+    this.reminderTime,
   });
 
   static const int maxNameLength = 50;
@@ -74,13 +76,21 @@ class Habit extends Equatable {
   final HabitSchedule schedule;
   final DateTime createdAt;
 
+  /// When to remind on a due day. Null means no reminder. Every
+  /// [ReminderTime] is valid, so [validate] has no rule for it.
+  final ReminderTime? reminderTime;
+
   /// `id` and `createdAt` are identity: they cannot be changed here.
+  ///
+  /// [reminderTime] is a function because null is a real value for it: leave
+  /// it out to keep the reminder, pass `() => null` to remove it.
   Habit copyWith({
     String? name,
     String? iconKey,
     HabitColor? color,
     int? dailyTarget,
     HabitSchedule? schedule,
+    ReminderTime? Function()? reminderTime,
   }) {
     return Habit(
       id: id,
@@ -90,6 +100,7 @@ class Habit extends Equatable {
       dailyTarget: dailyTarget ?? this.dailyTarget,
       schedule: schedule ?? this.schedule,
       createdAt: createdAt,
+      reminderTime: reminderTime == null ? this.reminderTime : reminderTime(),
     );
   }
 
@@ -102,5 +113,6 @@ class Habit extends Equatable {
     dailyTarget,
     schedule,
     createdAt,
+    reminderTime,
   ];
 }

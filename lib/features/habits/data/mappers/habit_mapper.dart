@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:evolo/core/database/app_database.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
+import 'package:evolo/features/habits/domain/entities/reminder_time.dart';
 
 extension HabitRowMapper on HabitRow {
   Habit toEntity() {
@@ -12,6 +13,10 @@ extension HabitRowMapper on HabitRow {
       dailyTarget: dailyTarget,
       schedule: schedule,
       createdAt: createdAt,
+      reminderTime: switch (reminderMinutes) {
+        final minutes? => ReminderTime.fromMinutesAfterMidnight(minutes),
+        null => null,
+      },
     );
   }
 }
@@ -25,6 +30,9 @@ extension HabitUpdateMapper on Habit {
       color: Value(color),
       dailyTarget: Value(dailyTarget),
       schedule: Value(schedule),
+      // `Value(null)` writes NULL (reminder removed). Leaving the column out
+      // would keep the old time.
+      reminderMinutes: Value(reminderTime?.minutesAfterMidnight),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/domain/entities/reminder_time.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -69,6 +70,28 @@ void main() {
         habit.copyWith(schedule: HabitSchedule(const {Weekday.monday})),
         isNot(habit),
       );
+    });
+
+    test('the reminder takes part in equality', () {
+      final reminded = habit.copyWith(reminderTime: () => ReminderTime(9, 0));
+
+      expect(reminded, isNot(habit));
+      expect(
+        reminded.copyWith(reminderTime: () => ReminderTime(9, 1)),
+        isNot(reminded),
+      );
+    });
+
+    test('copyWith keeps the reminder unless told otherwise', () {
+      final reminded = habit.copyWith(reminderTime: () => ReminderTime(9, 0));
+
+      expect(reminded.copyWith(name: 'Run').reminderTime, ReminderTime(9, 0));
+    });
+
+    test('copyWith can remove the reminder', () {
+      final reminded = habit.copyWith(reminderTime: () => ReminderTime(9, 0));
+
+      expect(reminded.copyWith(reminderTime: () => null).reminderTime, isNull);
     });
 
     test('copyWith keeps id and createdAt', () {

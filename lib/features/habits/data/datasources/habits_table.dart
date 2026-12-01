@@ -19,6 +19,12 @@ class Habits extends Table {
 
   DateTimeColumn get createdAt => dateTime()();
 
+  /// Minutes after midnight, local wall-clock time. NULL means no reminder
+  /// (and passes the CHECK). Since schema version 3.
+  late final Column<int> reminderMinutes = integer().nullable().check(
+    reminderMinutes.isBetweenValues(0, 24 * 60 - 1),
+  )();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

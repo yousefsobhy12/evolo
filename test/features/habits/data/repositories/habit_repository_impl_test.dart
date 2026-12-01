@@ -9,6 +9,7 @@ import 'package:evolo/features/habits/domain/entities/completion.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/domain/entities/reminder_time.dart';
 import 'package:evolo/features/habits/domain/usecases/get_streak_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -376,6 +377,78 @@ void main() {
       await repository.updateHabit(habit.copyWith(name: 'Walk'));
 
       expect((await storedCompletions()).single.target, 9);
+    });
+  });
+
+  group('reminder time', () {
+    Future<Habit> createReminded(ReminderTime time) async {
+      final result = await repository.createHabit(
+        name: 'Read',
+        iconKey: 'book',
+        color: HabitColor.orange,
+        dailyTarget: 1,
+        schedule: HabitSchedule.everyDay(),
+        reminderTime: time,
+      );
+      return unwrap(result);
+    }
+
+    Future<ReminderTime?> storedTime(String id) async =>
+        unwrap(await repository.getHabit(id)).reminderTime;
+
+    test('a habit has no reminder unless one is given', () async {
+      final habit = await createHabit();
+
+      expect(habit.reminderTime, isNull);
+      expect(await storedTime(habit.id), isNull);
+    });
+
+    test('createHabit stores it, midnight included', () async {
+      // 00:00 is stored as 0, which must not be read as "no reminder".
+      final habit = await createReminded(ReminderTime(0, 0));
+
+      expect(habit.reminderTime, ReminderTime(0, 0));
+      expect(await storedTime(habit.id), ReminderTime(0, 0));
+    });
+
+    test('updateHabit adds and changes it', () async {
+      final habit = await createHabit();
+
+      await repository.updateHabit(
+        habit.copyWith(reminderTime: () => ReminderTime(8, 15)),
+      );
+      expect(await storedTime(habit.id), ReminderTime(8, 15));
+
+      await repository.updateHabit(
+        habit.copyWith(reminderTime: () => ReminderTime(21, 45)),
+      );
+      expect(await storedTime(habit.id), ReminderTime(21, 45));
+    });
+
+    test('updateHabit removes it', () async {
+      final habit = await createReminded(ReminderTime(9, 0));
+
+      await repository.updateHabit(habit.copyWith(reminderTime: () => null));
+
+      expect(await storedTime(habit.id), isNull);
+    });
+
+    test('editing another field keeps it', () async {
+      final habit = await createReminded(ReminderTime(9, 0));
+
+      await repository.updateHabit(habit.copyWith(name: 'Walk'));
+
+      expect(await storedTime(habit.id), ReminderTime(9, 0));
+    });
+
+    test('watchHabits emits it', () async {
+      await createReminded(ReminderTime(9, 0));
+
+      final list = (await repository.watchHabits().first).getOrElse(
+        (_) => fail('expected Right'),
+      );
+
+      expect(list.single.reminderTime, ReminderTime(9, 0));
     });
   });
 
