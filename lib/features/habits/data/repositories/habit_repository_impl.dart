@@ -29,7 +29,7 @@ class HabitRepositoryImpl implements HabitRepository {
 
   @override
   Future<Either<Failure, Habit>> getHabit(String id) {
-    return _guard<Habit>(() async {
+    return guard<Habit>(() async {
       final row = await _dao.findById(id);
       if (row == null) return const Left(NotFoundFailure());
       return Right(row.toEntity());
@@ -44,7 +44,7 @@ class HabitRepositoryImpl implements HabitRepository {
     required int dailyTarget,
     required HabitSchedule schedule,
   }) {
-    return _guard<Habit>(() async {
+    return guard<Habit>(() async {
       final reason = Habit.validate(
         name: name,
         dailyTarget: dailyTarget,
@@ -69,7 +69,7 @@ class HabitRepositoryImpl implements HabitRepository {
 
   @override
   Future<Either<Failure, Unit>> updateHabit(Habit habit) {
-    return _guard<Unit>(() async {
+    return guard<Unit>(() async {
       final reason = Habit.validate(
         name: habit.name,
         dailyTarget: habit.dailyTarget,
@@ -105,24 +105,10 @@ class HabitRepositoryImpl implements HabitRepository {
 
   @override
   Future<Either<Failure, Unit>> deleteHabit(String id) {
-    return _guard<Unit>(() async {
+    return guard<Unit>(() async {
       final deleted = await _dao.deleteById(id);
       if (deleted == 0) return const Left(NotFoundFailure());
       return const Right(unit);
     });
-  }
-
-  /// The only place that catches. Nothing thrown inside [action] can
-  /// leave the repository: it comes out as a `Left`.
-  Future<Either<Failure, T>> _guard<T>(
-    Future<Either<Failure, T>> Function() action,
-  ) async {
-    try {
-      return await action();
-    } on Exception catch (error) {
-      return Left(DatabaseFailure(cause: error));
-    } on Object catch (error) {
-      return Left(UnexpectedFailure(cause: error));
-    }
   }
 }
