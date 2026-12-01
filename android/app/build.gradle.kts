@@ -6,10 +6,14 @@ plugins {
 
 android {
     namespace = "com.yousefsobhy.evolo"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 needs 37. Go back to
+    // flutter.compileSdkVersion once Flutter's own value reaches 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Lets the notifications plugin use newer Java APIs on old devices.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -27,6 +31,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        multiDexEnabled = true
     }
 
     buildTypes {
@@ -46,4 +51,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
