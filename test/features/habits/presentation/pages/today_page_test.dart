@@ -95,9 +95,9 @@ void main() {
           builder: (context, state) => const _FormStub(),
         ),
         GoRoute(
-          path: AppRoutes.editHabitPattern,
+          path: AppRoutes.habitDetailsPattern,
           builder: (context, state) =>
-              _FormStub(habitId: state.pathParameters['id']),
+              Scaffold(body: Text('details ${state.pathParameters['id']}')),
         ),
       ],
     );
@@ -310,7 +310,7 @@ void main() {
       verify(() => cubit.refreshToday()).called(1);
     });
 
-    testWidgets('tapping the body of a card opens that habit for editing', (
+    testWidgets('tapping the body of a card opens the details of that habit', (
       tester,
     ) async {
       await pump(tester, stateOf(items: [water, read]));
@@ -318,8 +318,7 @@ void main() {
       await tester.tap(find.text('Read'));
       await tester.pumpAndSettle();
 
-      final stub = tester.widget<_FormStub>(find.byType(_FormStub));
-      expect(stub.habitId, 'h2');
+      expect(find.text('details h2'), findsOneWidget);
       verifyNever(() => cubit.tapCheck(any()));
     });
   });
@@ -476,9 +475,7 @@ void main() {
 
 /// Stands in for the real form: these tests only check that Today navigates.
 class _FormStub extends StatelessWidget {
-  const new({this.habitId});
-
-  final String? habitId;
+  const new();
 
   @override
   Widget build(BuildContext context) => const Scaffold();

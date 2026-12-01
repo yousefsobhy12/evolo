@@ -49,6 +49,10 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.onNavBar,
     required this.navHighlight,
     required this.onNavHighlight,
+    required this.heatEmpty,
+    required this.heatLow,
+    required this.heatMid,
+    required this.heatFull,
   });
 
   final Color background;
@@ -82,6 +86,14 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// The open tab's icon on [navHighlight].
   final Color onNavHighlight;
+
+  /// The heatmap ramp of the habit details screen (S9): nothing done, under
+  /// half of the goal, at least half, and the goal reached. Each step moves
+  /// further from [surface].
+  final Color heatEmpty;
+  final Color heatLow;
+  final Color heatMid;
+  final Color heatFull;
 
   /// Habit icon color on each tile. Light: a darker shade of the tile's own
   /// hue, as in the design. Dark: the pastel itself on the darkened tile.
@@ -145,6 +157,11 @@ class AppColors extends ThemeExtension<AppColors> {
     onNavBar: Color(0xFFDDCFC7), // 9.5:1
     navHighlight: Color(0xFFFFD7B9), // 10.8:1 on navBar
     onNavHighlight: Color(0xFF3B1F14), // 11.3:1 on navHighlight
+    heatEmpty: Color(0xFFEFE6E1),
+    heatLow: Color(0xFFDCB298),
+    heatMid: Color(0xFFCB8458),
+    // `textAccent`, not `primary`: it keeps the steps further apart.
+    heatFull: Color(0xFFB8500F), // 5.01:1 on surface
   );
 
   // Not const: tile colors are computed with Color.alphaBlend.
@@ -200,6 +217,10 @@ class AppColors extends ThemeExtension<AppColors> {
     onNavBar: const Color(0xFFCDBFB7), // 8.0:1
     navHighlight: const Color(0xFFFFD7B9), // 10.7:1 on navBar
     onNavHighlight: const Color(0xFF3B1F14), // 11.3:1 on navHighlight
+    heatEmpty: const Color(0xFF36271F),
+    heatLow: const Color(0xFF7C431C),
+    heatMid: const Color(0xFFB95A1A),
+    heatFull: const Color(0xFFFF7617), // 6.05:1 on surface
   );
 
   /// The thin edge of the bottom bar. It keeps the dark bar apart from the
@@ -250,6 +271,10 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? onNavBar,
     Color? navHighlight,
     Color? onNavHighlight,
+    Color? heatEmpty,
+    Color? heatLow,
+    Color? heatMid,
+    Color? heatFull,
   }) {
     return AppColors(
       background: background ?? this.background,
@@ -289,6 +314,10 @@ class AppColors extends ThemeExtension<AppColors> {
       onNavBar: onNavBar ?? this.onNavBar,
       navHighlight: navHighlight ?? this.navHighlight,
       onNavHighlight: onNavHighlight ?? this.onNavHighlight,
+      heatEmpty: heatEmpty ?? this.heatEmpty,
+      heatLow: heatLow ?? this.heatLow,
+      heatMid: heatMid ?? this.heatMid,
+      heatFull: heatFull ?? this.heatFull,
     );
   }
 
@@ -333,6 +362,10 @@ class AppColors extends ThemeExtension<AppColors> {
       onNavBar: Color.lerp(onNavBar, other.onNavBar, t)!,
       navHighlight: Color.lerp(navHighlight, other.navHighlight, t)!,
       onNavHighlight: Color.lerp(onNavHighlight, other.onNavHighlight, t)!,
+      heatEmpty: Color.lerp(heatEmpty, other.heatEmpty, t)!,
+      heatLow: Color.lerp(heatLow, other.heatLow, t)!,
+      heatMid: Color.lerp(heatMid, other.heatMid, t)!,
+      heatFull: Color.lerp(heatFull, other.heatFull, t)!,
     );
   }
 }

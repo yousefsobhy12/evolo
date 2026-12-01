@@ -17,7 +17,7 @@ class HabitCard extends StatelessWidget {
   const new({
     required this.item,
     required this.onDecrement,
-    this.onEdit,
+    this.onOpen,
     super.key,
   });
 
@@ -25,8 +25,9 @@ class HabitCard extends StatelessWidget {
 
   final VoidCallback onDecrement;
 
-  /// A press anywhere on the card except the counter column.
-  final VoidCallback? onEdit;
+  /// A press anywhere on the card except the counter column: it opens the
+  /// habit's details.
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -46,9 +47,9 @@ class HabitCard extends StatelessWidget {
         child: Row(
           children: [
             Semantics(
-              onTapHint: l10n.editHabitTitle,
+              onTapHint: l10n.openHabitDetails,
               child: InkWell(
-                onTap: onEdit,
+                onTap: onOpen,
                 child: Padding(
                   padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
                   child: Row(

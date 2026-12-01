@@ -130,5 +130,22 @@
     "statsTotalCheckIns": "مرات الإنجاز",
     "statsNoCountedDays": "لا أيام محسوبة",
     "statsByHabitHeading": "حسب العادة",
-    "statsBarSemantics": "{habit}: {value}"
+    "statsBarSemantics": "{habit}: {value}",
+    "heatmapCompleted": "مكتمل",
+    "heatmapPartial": "ناقص",
+    "heatmapMissed": "فائت",
+    "heatmapFrozen": "تجميد",
+    "heatmapRest": "يوم راحة",
+    "heatmapToday": "اليوم",
+    "heatmapSemantics": "سجل العادة. عدد الأسابيع: {weeks}. الأيام المكتملة: {completed}، الناقصة: {partial}، الفائتة: {missed}، المجمّدة: {frozen}.",
+    "detailsCurrentStreak": "السلسلة الحالية",
+    "detailsLongestStreak": "أطول سلسلة",
+    "detailsDaysCaption": "{count, plural, zero{أيام} one{يوم} two{يومان} few{أيام} many{يومًا} other{يوم}}",
+    "detailsFreezes": "التجميدات",
+    "detailsFreezesCaption": "متاحة",
+    "detailsHistoryHeading": "السجل",
+    "detailsNoHistory": "لا يوجد سجل بعد. ستظهر هنا الأيام التي تنجزها.",
+    "detailsDayOpen": "لم يتم بعد",
+    "openHabitDetails": "عرض التفاصيل",
+    "detailsFreezeUsed": "التجميد حافظ على السلسلة"
 }

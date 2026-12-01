@@ -15,7 +15,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Every habit, whatever its days are, so any of them can be edited at any
+/// Every habit, whatever its days are, so any of them can be opened at any
 /// time. Today only lists what is due on the selected day.
 class AllHabitsPage extends StatelessWidget {
   const new({super.key});
@@ -94,7 +94,7 @@ class AllHabitsPage extends StatelessWidget {
                 key: ValueKey(habit.id),
                 habit: habit,
                 onPressed: () =>
-                    unawaited(context.push(AppRoutes.editHabit(habit.id))),
+                    unawaited(context.push(AppRoutes.habitDetails(habit.id))),
               );
             },
           ),

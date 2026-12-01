@@ -5,6 +5,13 @@ abstract final class AppRoutes {
   static const profile = '/profile';
   static const newHabit = '/habits/new';
 
+  /// The route definition of the details screen. Declare it after
+  /// [newHabit], or "new" would be read as an id.
+  static const habitDetailsPattern = '/habits/:id';
+
+  /// The address of the details screen of one habit.
+  static String habitDetails(String id) => '/habits/${Uri.encodeComponent(id)}';
+
   /// The route definition (with the `:id` parameter).
   static const editHabitPattern = '/habits/:id/edit';
 

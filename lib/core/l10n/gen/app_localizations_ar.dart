@@ -486,4 +486,76 @@ class AppLocalizationsAr extends AppLocalizations {
   String statsBarSemantics(String habit, String value) {
     return '$habit: $value';
   }
+
+  @override
+  String get heatmapCompleted => 'مكتمل';
+
+  @override
+  String get heatmapPartial => 'ناقص';
+
+  @override
+  String get heatmapMissed => 'فائت';
+
+  @override
+  String get heatmapFrozen => 'تجميد';
+
+  @override
+  String get heatmapRest => 'يوم راحة';
+
+  @override
+  String get heatmapToday => 'اليوم';
+
+  @override
+  String heatmapSemantics(
+    int weeks,
+    int completed,
+    int partial,
+    int missed,
+    int frozen,
+  ) {
+    return 'سجل العادة. عدد الأسابيع: $weeks. الأيام المكتملة: $completed، الناقصة: $partial، الفائتة: $missed، المجمّدة: $frozen.';
+  }
+
+  @override
+  String get detailsCurrentStreak => 'السلسلة الحالية';
+
+  @override
+  String get detailsLongestStreak => 'أطول سلسلة';
+
+  @override
+  String detailsDaysCaption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يوم',
+      many: 'يومًا',
+      few: 'أيام',
+      two: 'يومان',
+      one: 'يوم',
+      zero: 'أيام',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailsFreezes => 'التجميدات';
+
+  @override
+  String get detailsFreezesCaption => 'متاحة';
+
+  @override
+  String get detailsHistoryHeading => 'السجل';
+
+  @override
+  String get detailsNoHistory =>
+      'لا يوجد سجل بعد. ستظهر هنا الأيام التي تنجزها.';
+
+  @override
+  String get detailsDayOpen => 'لم يتم بعد';
+
+  @override
+  String get openHabitDetails => 'عرض التفاصيل';
+
+  @override
+  String get detailsFreezeUsed => 'التجميد حافظ على السلسلة';
 }

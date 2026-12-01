@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/app.dart';
 import 'package:evolo/core/di/injection.dart';
@@ -12,10 +14,13 @@ import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_state.dart';
+import 'package:evolo/features/habits/presentation/cubit/habit_details_cubit.dart';
+import 'package:evolo/features/habits/presentation/cubit/habit_details_state.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_state.dart';
 import 'package:evolo/features/habits/presentation/pages/all_habits_page.dart';
+import 'package:evolo/features/habits/presentation/pages/habit_details_page.dart';
 import 'package:evolo/features/habits/presentation/pages/habit_form_page.dart';
 import 'package:evolo/features/habits/presentation/pages/today_page.dart';
 import 'package:evolo/features/habits/presentation/utils/habit_icons.dart';
@@ -37,6 +42,9 @@ class MockStatsCubit extends MockCubit<StatsState> implements StatsCubit;
 class MockAllHabitsCubit extends MockCubit<AllHabitsState>
     implements AllHabitsCubit;
 
+class MockHabitDetailsCubit extends MockCubit<HabitDetailsState>
+    implements HabitDetailsCubit;
+
 class MockHabitRepository extends Mock implements HabitRepository;
 
 /// The shell of the app: language, direction, routes, tabs. Each page's own
@@ -46,6 +54,8 @@ void main() {
   // Every screen cubit the app asked for, in order.
   late List<MockTodayCubit> todayCubits;
   late List<MockStatsCubit> statsCubits;
+  // The id of every details screen the app opened, in order.
+  late List<String> detailsIds;
 
   setUpAll(() async {
     await initializeDateFormatting('ar');
@@ -55,6 +65,7 @@ void main() {
   setUp(() async {
     todayCubits = [];
     statsCubits = [];
+    detailsIds = [];
     await getIt.reset();
     await configureDependencies();
     // Same registration as production, but the cubit is a stub that shows the
@@ -87,6 +98,20 @@ void main() {
         defaultIconKey: HabitIcons.keys.first,
       ),
     );
+    // And for the details of a habit. "Not found" has no endless spinner.
+    await getIt.unregister<HabitDetailsCubit>();
+    getIt.registerFactoryParam<HabitDetailsCubit, String, void>((habitId, _) {
+      detailsIds.add(habitId);
+      final cubit = MockHabitDetailsCubit();
+      whenListen(
+        cubit,
+        const Stream<HabitDetailsState>.empty(),
+        initialState: const HabitDetailsState(
+          status: HabitDetailsStatus.notFound,
+        ),
+      );
+      return cubit;
+    });
     // Same for the statistics: a stub in a state without an endless spinner.
     await getIt.unregister<StatsCubit>();
     getIt.registerFactory<StatsCubit>(() {
@@ -353,6 +378,30 @@ void main() {
       await pumpTransition(tester);
       expect(find.byType(TodayPage), findsOneWidget);
       expect(find.byType(AppNavBar), findsOneWidget);
+    });
+
+    testWidgets("a habit's address opens its details over the bar", (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      unawaited(getIt<GoRouter>().push(AppRoutes.habitDetails('abc')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HabitDetailsPage), findsOneWidget);
+      expect(find.byType(AppNavBar), findsNothing);
+      expect(detailsIds, ['abc']);
+    });
+
+    testWidgets('the new habit address is not read as an id', (tester) async {
+      await pumpApp(tester);
+
+      unawaited(getIt<GoRouter>().push(AppRoutes.newHabit));
+      await pumpTransition(tester);
+
+      expect(find.byType(HabitFormPage), findsOneWidget);
+      expect(find.byType(HabitDetailsPage), findsNothing);
+      expect(detailsIds, isEmpty);
     });
 
     testWidgets('the add button works from another tab and returns to it', (

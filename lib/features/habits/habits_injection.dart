@@ -3,10 +3,12 @@ import 'package:evolo/features/habits/data/repositories/completion_repository_im
 import 'package:evolo/features/habits/data/repositories/habit_repository_impl.dart';
 import 'package:evolo/features/habits/domain/repositories/completion_repository.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
+import 'package:evolo/features/habits/domain/usecases/get_habit_history.dart';
 import 'package:evolo/features/habits/domain/usecases/get_streak_status.dart';
 import 'package:evolo/features/habits/domain/usecases/get_today_items.dart';
 import 'package:evolo/features/habits/domain/usecases/is_habit_due.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_cubit.dart';
+import 'package:evolo/features/habits/presentation/cubit/habit_details_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_cubit.dart';
 import 'package:evolo/features/habits/presentation/utils/habit_icons.dart';
@@ -32,6 +34,12 @@ void registerHabitsFeature(GetIt getIt) {
         getStreakStatus: getIt<GetStreakStatus>(),
       ),
     )
+    ..registerLazySingleton<GetHabitHistory>(
+      () => GetHabitHistory(
+        isHabitDue: getIt<IsHabitDue>(),
+        getStreakStatus: getIt<GetStreakStatus>(),
+      ),
+    )
     // A screen Cubit: every screen instance gets its own (and closes it).
     ..registerFactory<TodayCubit>(
       () => TodayCubit(
@@ -42,6 +50,15 @@ void registerHabitsFeature(GetIt getIt) {
     )
     ..registerFactory<AllHabitsCubit>(
       () => AllHabitsCubit(getIt<HabitRepository>()),
+    )
+    // The details of one habit: `getIt<HabitDetailsCubit>(param1: id)`.
+    ..registerFactoryParam<HabitDetailsCubit, String, void>(
+      (habitId, _) => HabitDetailsCubit(
+        getIt<HabitRepository>(),
+        getIt<CompletionRepository>(),
+        getIt<GetHabitHistory>(),
+        habitId: habitId,
+      ),
     )
     // The add / edit form. The parameter is the habit id: null adds a new
     // habit, an id edits that habit (`getIt<HabitFormCubit>(param1: id)`).

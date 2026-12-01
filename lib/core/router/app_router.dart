@@ -6,9 +6,11 @@ import 'package:evolo/core/router/shell_page.dart';
 import 'package:evolo/core/theme/theme_mode_cubit.dart';
 import 'package:evolo/dev/theme_showcase_page.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_cubit.dart';
+import 'package:evolo/features/habits/presentation/cubit/habit_details_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_cubit.dart';
 import 'package:evolo/features/habits/presentation/pages/all_habits_page.dart';
+import 'package:evolo/features/habits/presentation/pages/habit_details_page.dart';
 import 'package:evolo/features/habits/presentation/pages/habit_form_page.dart';
 import 'package:evolo/features/habits/presentation/pages/today_page.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
@@ -80,6 +82,15 @@ GoRouter createAppRouter() {
         builder: (context, state) => BlocProvider(
           create: (_) => getIt<HabitFormCubit>(),
           child: const HabitFormPage(),
+        ),
+      ),
+      // After `newHabit`: the first match wins, and `:id` would match "new".
+      GoRoute(
+        path: AppRoutes.habitDetailsPattern,
+        builder: (context, state) => BlocProvider(
+          create: (_) =>
+              getIt<HabitDetailsCubit>(param1: state.pathParameters['id']),
+          child: const HabitDetailsPage(),
         ),
       ),
       GoRoute(

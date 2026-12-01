@@ -470,4 +470,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String statsBarSemantics(String habit, String value) {
     return '$habit: $value';
   }
+
+  @override
+  String get heatmapCompleted => 'Completed';
+
+  @override
+  String get heatmapPartial => 'Partial';
+
+  @override
+  String get heatmapMissed => 'Missed';
+
+  @override
+  String get heatmapFrozen => 'Freeze';
+
+  @override
+  String get heatmapRest => 'Rest day';
+
+  @override
+  String get heatmapToday => 'Today';
+
+  @override
+  String heatmapSemantics(
+    int weeks,
+    int completed,
+    int partial,
+    int missed,
+    int frozen,
+  ) {
+    return 'Habit history. Weeks shown: $weeks. Days completed: $completed, partial: $partial, missed: $missed, frozen: $frozen.';
+  }
+
+  @override
+  String get detailsCurrentStreak => 'Current streak';
+
+  @override
+  String get detailsLongestStreak => 'Longest streak';
+
+  @override
+  String detailsDaysCaption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get detailsFreezes => 'Freezes';
+
+  @override
+  String get detailsFreezesCaption => 'available';
+
+  @override
+  String get detailsHistoryHeading => 'History';
+
+  @override
+  String get detailsNoHistory =>
+      'No history yet. Your completed days will show up here.';
+
+  @override
+  String get detailsDayOpen => 'Not done yet';
+
+  @override
+  String get openHabitDetails => 'View details';
+
+  @override
+  String get detailsFreezeUsed => 'Streak saved by a freeze';
 }

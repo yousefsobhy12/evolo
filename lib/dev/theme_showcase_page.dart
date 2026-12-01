@@ -2,9 +2,18 @@ import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
+import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/core/widgets/circle_icon_button.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_header.dart';
+import 'package:evolo/features/habits/domain/entities/completion.dart';
+import 'package:evolo/features/habits/domain/entities/habit.dart';
+import 'package:evolo/features/habits/domain/entities/habit_color.dart';
+import 'package:evolo/features/habits/domain/entities/habit_history.dart';
+import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/domain/usecases/get_habit_history.dart';
+import 'package:evolo/features/habits/presentation/widgets/habit_heatmap.dart';
+import 'package:evolo/features/habits/presentation/widgets/habit_heatmap_legend.dart';
 import 'package:evolo/features/reminders/presentation/widgets/reminder_card.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,6 +100,7 @@ class ThemeShowcasePage extends StatelessWidget {
                 onAction: () {},
               ),
             ),
+            const _Section(title: 'Heatmap', child: _HeatmapDemo()),
             _Section(
               title: 'Inputs',
               child: Column(
@@ -111,6 +121,85 @@ class ThemeShowcasePage extends StatelessWidget {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Made-up history, so the heatmap's colors can be checked by eye.
+class _HeatmapDemo extends StatefulWidget {
+  const new();
+
+  @override
+  State<_HeatmapDemo> createState() => _HeatmapDemoState();
+}
+
+class _HeatmapDemoState extends State<_HeatmapDemo> {
+  CalendarDay? _picked;
+
+  /// Long enough to scroll through several months.
+  static const _historyDays = 240;
+
+  HabitHistory _history() {
+    // A fixed Wednesday, not the real date: the days below keep their
+    // weekdays, so every look of a cell is always on the first screen.
+    final today = CalendarDay(2026, 11, 25);
+    // Days ago => how many of 8 were done. Every other day is complete. The
+    // two misses 17 and 16 days ago spend both freezes, so the next ones show
+    // as missed (15) and as a partial of at least half (14). 11 days ago is
+    // a partial under half, and so is today.
+    const counts = {0: 3, 11: 3, 14: 6, 15: 0, 16: 0, 17: 0, 100: 0};
+
+    return const GetHabitHistory()(
+      habit: Habit(
+        id: 'demo',
+        name: 'Demo',
+        iconKey: 'water',
+        color: HabitColor.orange,
+        dailyTarget: 8,
+        schedule: HabitSchedule(Weekday.values.toSet()..remove(Weekday.friday)),
+        createdAt: today.addDays(-_historyDays).toDateTime(),
+      ),
+      completions: [
+        for (var ago = _historyDays; ago >= 0; ago--)
+          if ((counts[ago] ?? 8) > 0 &&
+              Weekday.fromDateTime(today.addDays(-ago).toDateTime()) !=
+                  Weekday.friday)
+            Completion(
+              habitId: 'demo',
+              day: today.addDays(-ago),
+              count: counts[ago] ?? 8,
+              target: 8,
+            ),
+      ],
+      today: today,
+      firstDay: Weekday.saturday,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final history = _history();
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            HabitHeatmap(
+              history: history,
+              selectedDay: _picked,
+              onSelectDay: (day) => setState(() => _picked = day),
+            ),
+            AppSpacing.s12.vSpace,
+            const HabitHeatmapLegend(showPartial: true),
           ],
         ),
       ),

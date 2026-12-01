@@ -19,7 +19,7 @@ class HabitTimelineRow extends StatelessWidget {
     required this.isLast,
     required this.onTap,
     required this.onDecrement,
-    this.onEdit,
+    this.onOpen,
     super.key,
   });
 
@@ -39,7 +39,7 @@ class HabitTimelineRow extends StatelessWidget {
   /// is disabled instead of silently ignoring the tap.
   final VoidCallback onTap;
   final VoidCallback onDecrement;
-  final VoidCallback? onEdit;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +78,7 @@ class HabitTimelineRow extends StatelessWidget {
               HabitCard(
                 item: item,
                 onDecrement: onDecrement,
-                onEdit: onEdit,
+                onOpen: onOpen,
               ).expanded(),
             ],
           ),

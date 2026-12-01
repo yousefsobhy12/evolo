@@ -58,9 +58,17 @@ class AppFormatters {
   String weekdayShort(DateTime date) =>
       DateFormat.E(locale.languageCode).format(date);
 
+  /// Short month name: "Mar" / "مارس". The month row of the heatmap.
+  String monthShort(DateTime date) =>
+      DateFormat.MMM(locale.languageCode).format(date);
+
   /// Weekday, month and day: "Sunday, November 22".
   String fullDate(DateTime date) =>
       digits(DateFormat.MMMMEEEEd(locale.languageCode).format(date));
+
+  /// [fullDate] plus the year: "Monday, December 1, 2025".
+  String fullDateWithYear(DateTime date) =>
+      digits(DateFormat.yMMMMEEEEd(locale.languageCode).format(date));
 
   /// Converts every digit in [input] to the active digit set.
   ///

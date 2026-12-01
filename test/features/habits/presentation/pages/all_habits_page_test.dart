@@ -76,8 +76,8 @@ void main() {
         ),
         GoRoute(path: AppRoutes.newHabit, builder: (_, _) => stub('new')),
         GoRoute(
-          path: AppRoutes.editHabitPattern,
-          builder: (_, state) => stub('edit ${state.pathParameters['id']}'),
+          path: AppRoutes.habitDetailsPattern,
+          builder: (_, state) => stub('details ${state.pathParameters['id']}'),
         ),
       ],
     );
@@ -139,13 +139,30 @@ void main() {
     expect(find.text('3 times a day'), findsOneWidget);
   });
 
-  testWidgets('pressing a habit opens it for editing', (tester) async {
+  testWidgets('pressing a habit opens its details', (tester) async {
     await pump(tester, loaded);
 
     await tester.tap(find.text('Morning walk'));
     await tester.pumpAndSettle();
 
-    expect(find.text('edit h2'), findsOneWidget);
+    expect(find.text('details h2'), findsOneWidget);
+  });
+
+  testWidgets('a card promises details, not editing', (tester) async {
+    await pump(tester, loaded, locale: const Locale('ar'));
+
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(2));
+    // So it points the other way in Arabic.
+    expect(Icons.chevron_right.matchTextDirection, isTrue);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.hintOverrides?.onTapHint == 'عرض التفاصيل',
+      ),
+      findsNWidgets(2),
+    );
   });
 
   testWidgets('has no close button: it is a tab', (tester) async {

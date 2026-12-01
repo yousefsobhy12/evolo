@@ -883,6 +883,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{habit}: {value}'**
   String statsBarSemantics(String habit, String value);
+
+  /// Heatmap legend: the goal was reached that day.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get heatmapCompleted;
+
+  /// Heatmap legend: something was done, under the goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get heatmapPartial;
+
+  /// Heatmap legend: a due day with nothing done.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed'**
+  String get heatmapMissed;
+
+  /// Heatmap legend: a day covered by a streak freeze.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze'**
+  String get heatmapFrozen;
+
+  /// Heatmap legend: the habit was not due.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest day'**
+  String get heatmapRest;
+
+  /// Heatmap legend: the outline around today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get heatmapToday;
+
+  /// What a screen reader says for the whole heatmap, instead of reading every cell.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit history. Weeks shown: {weeks}. Days completed: {completed}, partial: {partial}, missed: {missed}, frozen: {frozen}.'**
+  String heatmapSemantics(
+    int weeks,
+    int completed,
+    int partial,
+    int missed,
+    int frozen,
+  );
+
+  /// Habit details: label above the current streak number.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get detailsCurrentStreak;
+
+  /// Habit details: label above the longest streak number of this habit.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest streak'**
+  String get detailsLongestStreak;
+
+  /// Habit details: unit under a streak number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{day} other{days}}'**
+  String detailsDaysCaption(int count);
+
+  /// Habit details: label above the number of streak freezes in stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Freezes'**
+  String get detailsFreezes;
+
+  /// Habit details: line under the number of streak freezes in stock.
+  ///
+  /// In en, this message translates to:
+  /// **'available'**
+  String get detailsFreezesCaption;
+
+  /// Habit details: heading above the heatmap.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get detailsHistoryHeading;
+
+  /// Habit details: shown above the heatmap while no day has been judged.
+  ///
+  /// In en, this message translates to:
+  /// **'No history yet. Your completed days will show up here.'**
+  String get detailsNoHistory;
+
+  /// Habit details: the selected day is today, the habit is due and nothing is done.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done yet'**
+  String get detailsDayOpen;
+
+  /// Screen-reader hint of a habit card: what pressing it does.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get openHabitDetails;
+
+  /// Habit details: added to a partial day that a streak freeze covered.
+  ///
+  /// In en, this message translates to:
+  /// **'Streak saved by a freeze'**
+  String get detailsFreezeUsed;
 }
 
 class _AppLocalizationsDelegate

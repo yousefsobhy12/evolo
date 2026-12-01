@@ -9,7 +9,7 @@ import 'package:evolo/features/habits/presentation/widgets/habit_icon_tile.dart'
 import 'package:material_ui/material_ui.dart';
 
 /// A habit on the "All habits" list: what it is and when it is due. Pressing
-/// it opens the habit for editing. Completing belongs to Today.
+/// it opens the habit's details. Completing belongs to Today.
 class HabitSummaryCard extends StatelessWidget {
   const new({required this.habit, required this.onPressed, super.key});
 
@@ -24,7 +24,7 @@ class HabitSummaryCard extends StatelessWidget {
 
     return Semantics(
       button: true,
-      onTapHint: l10n.editHabitTitle,
+      onTapHint: l10n.openHabitDetails,
       child: Material(
         color: colors.surface,
         clipBehavior: Clip.antiAlias,
@@ -64,10 +64,10 @@ class HabitSummaryCard extends StatelessWidget {
                     ],
                   ).expanded(),
                   AppSpacing.s8.hSpace,
-                  // A pencil has no direction to mirror in Arabic.
+                  // "Opens a page". The icon mirrors by itself in Arabic.
                   ExcludeSemantics(
                     child: Icon(
-                      Icons.edit_outlined,
+                      Icons.chevron_right,
                       size: 20,
                       color: colors.textSecondary,
                     ),

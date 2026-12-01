@@ -278,7 +278,7 @@ class _HabitList extends StatelessWidget {
             isLast: index == items.length,
             onTap: () => cubit.tapCheck(item),
             onDecrement: () => cubit.decrement(item),
-            onEdit: () => context.push(AppRoutes.editHabit(item.habit.id)),
+            onOpen: () => context.push(AppRoutes.habitDetails(item.habit.id)),
           );
         },
       ),

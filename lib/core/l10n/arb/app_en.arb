@@ -597,5 +597,95 @@
                 "type": "String"
             }
         }
+    },
+    "heatmapCompleted": "Completed",
+    "@heatmapCompleted": {
+        "description": "Heatmap legend: the goal was reached that day."
+    },
+    "heatmapPartial": "Partial",
+    "@heatmapPartial": {
+        "description": "Heatmap legend: something was done, under the goal."
+    },
+    "heatmapMissed": "Missed",
+    "@heatmapMissed": {
+        "description": "Heatmap legend: a due day with nothing done."
+    },
+    "heatmapFrozen": "Freeze",
+    "@heatmapFrozen": {
+        "description": "Heatmap legend: a day covered by a streak freeze."
+    },
+    "heatmapRest": "Rest day",
+    "@heatmapRest": {
+        "description": "Heatmap legend: the habit was not due."
+    },
+    "heatmapToday": "Today",
+    "@heatmapToday": {
+        "description": "Heatmap legend: the outline around today."
+    },
+    "heatmapSemantics": "Habit history. Weeks shown: {weeks}. Days completed: {completed}, partial: {partial}, missed: {missed}, frozen: {frozen}.",
+    "@heatmapSemantics": {
+        "description": "What a screen reader says for the whole heatmap, instead of reading every cell.",
+        "placeholders": {
+            "weeks": {
+                "type": "int"
+            },
+            "completed": {
+                "type": "int"
+            },
+            "partial": {
+                "type": "int"
+            },
+            "missed": {
+                "type": "int"
+            },
+            "frozen": {
+                "type": "int"
+            }
+        }
+    },
+    "detailsCurrentStreak": "Current streak",
+    "@detailsCurrentStreak": {
+        "description": "Habit details: label above the current streak number."
+    },
+    "detailsLongestStreak": "Longest streak",
+    "@detailsLongestStreak": {
+        "description": "Habit details: label above the longest streak number of this habit."
+    },
+    "detailsDaysCaption": "{count, plural, one{day} other{days}}",
+    "@detailsDaysCaption": {
+        "description": "Habit details: unit under a streak number.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "detailsFreezes": "Freezes",
+    "@detailsFreezes": {
+        "description": "Habit details: label above the number of streak freezes in stock."
+    },
+    "detailsFreezesCaption": "available",
+    "@detailsFreezesCaption": {
+        "description": "Habit details: line under the number of streak freezes in stock."
+    },
+    "detailsHistoryHeading": "History",
+    "@detailsHistoryHeading": {
+        "description": "Habit details: heading above the heatmap."
+    },
+    "detailsNoHistory": "No history yet. Your completed days will show up here.",
+    "@detailsNoHistory": {
+        "description": "Habit details: shown above the heatmap while no day has been judged."
+    },
+    "detailsDayOpen": "Not done yet",
+    "@detailsDayOpen": {
+        "description": "Habit details: the selected day is today, the habit is due and nothing is done."
+    },
+    "openHabitDetails": "View details",
+    "@openHabitDetails": {
+        "description": "Screen-reader hint of a habit card: what pressing it does."
+    },
+    "detailsFreezeUsed": "Streak saved by a freeze",
+    "@detailsFreezeUsed": {
+        "description": "Habit details: added to a partial day that a streak freeze covered."
     }
 }
