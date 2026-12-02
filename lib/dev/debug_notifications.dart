@@ -53,7 +53,10 @@ class DebugNotifications {
       ),
       _texts,
     );
-    return await result.fold(_describe, (report) => 'At $time: ${_summary(report)}');
+    return await result.fold(
+      _describe,
+      (report) => 'At $time: ${_summary(report)}',
+    );
   });
 
   /// Times the biggest plan the app can produce, twice: from nothing pending
@@ -80,19 +83,19 @@ class DebugNotifications {
       ReminderPlan(reminders: const []),
       _texts,
     );
-    if (cleared.isLeft()) return cleared.fold(_describe, (_) => '');
+    if (cleared.isLeft()) return await cleared.fold(_describe, (_) => '');
 
     final watch = Stopwatch()..start();
     final first = await _scheduler.replaceAll(plan, _texts);
     final firstMs = watch.elapsedMilliseconds;
-    if (first.isLeft()) return first.fold(_describe, (_) => '');
+    if (first.isLeft()) return await first.fold(_describe, (_) => '');
 
     watch
       ..reset()
       ..start();
     final again = await _scheduler.replaceAll(plan, _texts);
     final againMs = watch.elapsedMilliseconds;
-    return again.fold(
+    return await again.fold(
       _describe,
       (report) =>
           'From nothing: $firstMs ms. Same plan again: $againMs ms. '
@@ -110,7 +113,10 @@ class DebugNotifications {
       ReminderPlan(reminders: const []),
       _texts,
     );
-    return await result.fold(_describe, (_) => 'Pending notifications cancelled');
+    return await result.fold(
+      _describe,
+      (_) => 'Pending notifications cancelled',
+    );
   }
 
   Future<String> _withPermission(Future<String> Function() action) async {

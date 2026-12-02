@@ -119,19 +119,14 @@ void main() {
             AndroidFlutterLocalNotificationsPlugin
           >(),
     ).thenReturn(android);
-    when(
-      () => plugin.initialize(settings: any(named: 'settings')),
-    ).thenAnswer((_) async => true);
-    when(
-      plugin.pendingNotificationRequests,
-    ).thenAnswer((_) async => List.of(pending));
+    when(() => plugin.initialize(settings: any(named: 'settings')))
+        .thenAnswer((_) async => true);
+    when(plugin.pendingNotificationRequests)
+        .thenAnswer((_) async => List.of(pending));
     when(plugin.cancelAllPendingNotifications).thenAnswer((_) async {});
-    when(
-      () => plugin.cancel(id: any(named: 'id')),
-    ).thenAnswer((_) async {});
-    when(
-      () => android.createNotificationChannel(any()),
-    ).thenAnswer((_) async {});
+    when(() => plugin.cancel(id: any(named: 'id'))).thenAnswer((_) async {});
+    when(() => android.createNotificationChannel(any()))
+        .thenAnswer((_) async {});
     when(android.canScheduleExactNotifications).thenAnswer((_) async => true);
     when(
       () => plugin.zonedSchedule(
@@ -232,9 +227,9 @@ void main() {
       await scheduler().replaceAll(ReminderPlan(reminders: const []), texts);
 
       final channel =
-          verify(
-                () => android.createNotificationChannel(captureAny()),
-              ).captured.single
+          verify(() => android.createNotificationChannel(captureAny()))
+                  .captured
+                  .single
               as AndroidNotificationChannel;
       expect(channel.id, LocalNotificationsScheduler.channelId);
       expect(channel.name, 'تذكير العادات');
@@ -242,9 +237,8 @@ void main() {
     });
 
     test('falls back to inexact alarms and says so', () async {
-      when(
-        android.canScheduleExactNotifications,
-      ).thenAnswer((_) async => false);
+      when(android.canScheduleExactNotifications)
+          .thenAnswer((_) async => false);
 
       final result = await scheduler().replaceAll(
         ReminderPlan(reminders: [reminder(0)]),
@@ -323,9 +317,8 @@ void main() {
     });
 
     test('a platform error becomes a NotificationFailure', () async {
-      when(
-        plugin.pendingNotificationRequests,
-      ).thenThrow(PlatformException(code: 'boom'));
+      when(plugin.pendingNotificationRequests)
+          .thenThrow(PlatformException(code: 'boom'));
 
       final result = await scheduler().replaceAll(
         ReminderPlan(reminders: [reminder(0)]),
@@ -356,9 +349,8 @@ void main() {
       await subject.replaceAll(empty, texts);
       await subject.replaceAll(empty, texts);
 
-      verify(
-        () => plugin.initialize(settings: any(named: 'settings')),
-      ).called(1);
+      verify(() => plugin.initialize(settings: any(named: 'settings')))
+          .called(1);
     });
   });
 
@@ -442,19 +434,17 @@ void main() {
       await subject.replaceAll(planOf([0, 1]), englishTexts);
 
       expect(calls, hasLength(2));
-      expect(
-        [for (final c in calls) c.body],
-        everyElement('Time for your habit'),
-      );
+      expect([
+        for (final c in calls) c.body,
+      ], everyElement('Time for your habit'));
     });
 
     test('a changed exact permission schedules again', () async {
       final subject = scheduler();
       await subject.replaceAll(planOf([0]), texts);
       settle();
-      when(
-        android.canScheduleExactNotifications,
-      ).thenAnswer((_) async => false);
+      when(android.canScheduleExactNotifications)
+          .thenAnswer((_) async => false);
 
       await subject.replaceAll(planOf([0]), texts);
 
@@ -475,12 +465,7 @@ void main() {
 
     test('schedules again a notification left by an older format', () async {
       pending = [
-        PendingNotificationRequest(
-          idOf(0),
-          'قراءة',
-          'حان وقت عادتك',
-          null,
-        ),
+        PendingNotificationRequest(idOf(0), 'قراءة', 'حان وقت عادتك', null),
       ];
 
       await scheduler().replaceAll(planOf([0]), texts);
@@ -489,7 +474,7 @@ void main() {
     });
 
     test('cancels a pending id the plan never asked for', () async {
-      pending = [PendingNotificationRequest(777, 'old', 'old', null)];
+      pending = [const PendingNotificationRequest(777, 'old', 'old', null)];
 
       await scheduler().replaceAll(planOf([0]), texts);
 
@@ -537,9 +522,8 @@ void main() {
       (null, false),
     ]) {
       test('$answer from the system means $expected', () async {
-        when(
-          android.requestNotificationsPermission,
-        ).thenAnswer((_) async => answer);
+        when(android.requestNotificationsPermission)
+            .thenAnswer((_) async => answer);
 
         expect(
           await scheduler().requestNotificationPermission(),
@@ -557,12 +541,10 @@ void main() {
       (null, null, (false, false)),
     ]) {
       test('notifications $notifications and exact $exact', () async {
-        when(
-          android.areNotificationsEnabled,
-        ).thenAnswer((_) async => notifications);
-        when(
-          android.canScheduleExactNotifications,
-        ).thenAnswer((_) async => exact);
+        when(android.areNotificationsEnabled)
+            .thenAnswer((_) async => notifications);
+        when(android.canScheduleExactNotifications)
+            .thenAnswer((_) async => exact);
 
         expect(
           await scheduler().checkStatus(),
@@ -577,9 +559,8 @@ void main() {
     }
 
     test('a platform error becomes a NotificationFailure', () async {
-      when(
-        android.areNotificationsEnabled,
-      ).thenThrow(PlatformException(code: 'boom'));
+      when(android.areNotificationsEnabled)
+          .thenThrow(PlatformException(code: 'boom'));
 
       expect(
         await scheduler().checkStatus(),
@@ -610,9 +591,8 @@ void main() {
     });
 
     test('a platform error becomes a NotificationFailure', () async {
-      when(
-        android.openAppNotificationSettings,
-      ).thenThrow(PlatformException(code: 'boom'));
+      when(android.openAppNotificationSettings)
+          .thenThrow(PlatformException(code: 'boom'));
 
       expect(
         await scheduler().openNotificationSettings(),
