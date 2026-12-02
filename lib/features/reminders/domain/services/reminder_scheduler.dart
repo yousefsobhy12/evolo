@@ -22,8 +22,10 @@ abstract interface class ReminderScheduler {
   /// decides whether reminders arrive on time.
   Future<Either<Failure, Unit>> openExactAlarmSettings();
 
-  /// Cancels everything still pending, then schedules [plan]. Notifications
-  /// already on screen stay there. An empty plan just cancels.
+  /// Makes the system's pending notifications match [plan] exactly: the ones
+  /// not in the plan are cancelled, the missing or different ones are
+  /// scheduled, and the ones already right are left alone. Notifications
+  /// already on screen stay there. An empty plan cancels everything.
   ///
   /// Calls must not overlap: wait for one before starting the next.
   Future<Either<Failure, ScheduleReport>> replaceAll(

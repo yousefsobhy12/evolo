@@ -29,6 +29,7 @@ typedef _Call = ({
   String? body,
   tz.TZDateTime date,
   AndroidScheduleMode mode,
+  String? payload,
 });
 
 void main() {
@@ -49,6 +50,14 @@ void main() {
     refreshBody: 'عشان تذكيراتك تستمر',
   );
 
+  const englishTexts = ReminderTexts(
+    channelName: 'Habit reminders',
+    channelDescription: 'Reminders for your habits',
+    reminderBody: 'Time for your habit',
+    refreshTitle: 'Open Evolo',
+    refreshBody: 'So your reminders continue',
+  );
+
   final today = CalendarDay(2027, 1, 15);
   final nine = ReminderTime(9, 0);
   // 08:00 in Cairo (UTC+2 in January).
@@ -57,15 +66,17 @@ void main() {
   late _MockPlugin plugin;
   late _MockAndroid android;
   late List<_Call> calls;
+  late List<PendingNotificationRequest> pending;
   var zoneName = 'Africa/Cairo';
 
   LocalNotificationsScheduler scheduler({
     Future<String> Function()? deviceZoneName,
+    DateTime Function()? clock,
   }) => LocalNotificationsScheduler(
     plugin: plugin,
     accentColor: const Color(0xFFFF7617),
     deviceZoneName: deviceZoneName ?? () async => zoneName,
-    now: () => now,
+    now: clock ?? () => now,
   );
 
   ReminderMoment moment(int offset, [ReminderTime? time]) =>
@@ -77,11 +88,30 @@ void main() {
     moment: moment(offset, time),
   );
 
+  int idOf(int offset) =>
+      NotificationIds.forReminder('h1', today.addDays(offset));
+
+  /// The plugin now holds what was scheduled so far, as it would after a
+  /// real sync. Forgets the calls, so the next ones are the ones to check.
+  void settle() {
+    pending = [
+      for (final call in calls)
+        PendingNotificationRequest(
+          call.id,
+          call.title,
+          call.body,
+          call.payload,
+        ),
+    ];
+    calls.clear();
+  }
+
   setUp(() {
     zoneName = 'Africa/Cairo';
     plugin = _MockPlugin();
     android = _MockAndroid();
     calls = [];
+    pending = [];
 
     when(
       () => plugin
@@ -89,11 +119,19 @@ void main() {
             AndroidFlutterLocalNotificationsPlugin
           >(),
     ).thenReturn(android);
-    when(() => plugin.initialize(settings: any(named: 'settings')))
-        .thenAnswer((_) async => true);
+    when(
+      () => plugin.initialize(settings: any(named: 'settings')),
+    ).thenAnswer((_) async => true);
+    when(
+      plugin.pendingNotificationRequests,
+    ).thenAnswer((_) async => List.of(pending));
     when(plugin.cancelAllPendingNotifications).thenAnswer((_) async {});
-    when(() => android.createNotificationChannel(any()))
-        .thenAnswer((_) async {});
+    when(
+      () => plugin.cancel(id: any(named: 'id')),
+    ).thenAnswer((_) async {});
+    when(
+      () => android.createNotificationChannel(any()),
+    ).thenAnswer((_) async {});
     when(android.canScheduleExactNotifications).thenAnswer((_) async => true);
     when(
       () => plugin.zonedSchedule(
@@ -103,6 +141,7 @@ void main() {
         scheduledDate: any(named: 'scheduledDate'),
         notificationDetails: any(named: 'notificationDetails'),
         androidScheduleMode: any(named: 'androidScheduleMode'),
+        payload: any(named: 'payload'),
       ),
     ).thenAnswer((invocation) async {
       final args = invocation.namedArguments;
@@ -112,6 +151,7 @@ void main() {
         body: args[#body] as String?,
         date: args[#scheduledDate] as tz.TZDateTime,
         mode: args[#androidScheduleMode] as AndroidScheduleMode,
+        payload: args[#payload] as String?,
       ));
     });
   });
@@ -173,37 +213,28 @@ void main() {
       expect([for (final c in calls) c.body], everyElement('حان وقت عادتك'));
       expect(calls.first.date.location.name, 'Africa/Cairo');
       expect((calls.first.date.day, calls.first.date.hour), (15, 9));
-      expect(calls.first.id, NotificationIds.forReminder('h1', today));
+      expect(calls.first.id, idOf(0));
       expect(calls.first.mode, AndroidScheduleMode.exactAllowWhileIdle);
     });
 
-    test('cancels the pending ones before scheduling', () async {
+    test('writes the moment and the mode into the payload', () async {
       await scheduler().replaceAll(
         ReminderPlan(reminders: [reminder(0)]),
         texts,
       );
 
-      verifyInOrder([
-        plugin.cancelAllPendingNotifications,
-        () => android.createNotificationChannel(any()),
-        () => plugin.zonedSchedule(
-          id: any(named: 'id'),
-          title: any(named: 'title'),
-          body: any(named: 'body'),
-          scheduledDate: any(named: 'scheduledDate'),
-          notificationDetails: any(named: 'notificationDetails'),
-          androidScheduleMode: any(named: 'androidScheduleMode'),
-        ),
-      ]);
+      // 09:00 Cairo on 2027-01-15 is 07:00 UTC.
+      final instant = DateTime.utc(2027, 1, 15, 7).millisecondsSinceEpoch;
+      expect(calls.single.payload, 'v1|$instant|exact');
     });
 
     test('names the channel in the current language', () async {
       await scheduler().replaceAll(ReminderPlan(reminders: const []), texts);
 
       final channel =
-          verify(() => android.createNotificationChannel(captureAny()))
-                  .captured
-                  .single
+          verify(
+                () => android.createNotificationChannel(captureAny()),
+              ).captured.single
               as AndroidNotificationChannel;
       expect(channel.id, LocalNotificationsScheduler.channelId);
       expect(channel.name, 'تذكير العادات');
@@ -211,8 +242,9 @@ void main() {
     });
 
     test('falls back to inexact alarms and says so', () async {
-      when(android.canScheduleExactNotifications)
-          .thenAnswer((_) async => false);
+      when(
+        android.canScheduleExactNotifications,
+      ).thenAnswer((_) async => false);
 
       final result = await scheduler().replaceAll(
         ReminderPlan(reminders: [reminder(0)]),
@@ -226,6 +258,7 @@ void main() {
         ),
       );
       expect(calls.single.mode, AndroidScheduleMode.inexactAllowWhileIdle);
+      expect(calls.single.payload, endsWith('|inexact'));
     });
 
     test('adds the refresh notification with its own words', () async {
@@ -259,13 +292,6 @@ void main() {
       );
     });
 
-    test('an empty plan only cancels', () async {
-      await scheduler().replaceAll(ReminderPlan(reminders: const []), texts);
-
-      verify(plugin.cancelAllPendingNotifications).called(1);
-      expect(calls, isEmpty);
-    });
-
     test('an unknown zone fails and keeps what is pending', () async {
       zoneName = 'Mars/Olympus';
 
@@ -280,6 +306,7 @@ void main() {
           UnknownTimeZoneFailure('Mars/Olympus'),
         ),
       );
+      verifyNever(plugin.pendingNotificationRequests);
       verifyNever(plugin.cancelAllPendingNotifications);
       expect(calls, isEmpty);
     });
@@ -296,8 +323,9 @@ void main() {
     });
 
     test('a platform error becomes a NotificationFailure', () async {
-      when(plugin.cancelAllPendingNotifications)
-          .thenThrow(PlatformException(code: 'boom'));
+      when(
+        plugin.pendingNotificationRequests,
+      ).thenThrow(PlatformException(code: 'boom'));
 
       final result = await scheduler().replaceAll(
         ReminderPlan(reminders: [reminder(0)]),
@@ -328,8 +356,177 @@ void main() {
       await subject.replaceAll(empty, texts);
       await subject.replaceAll(empty, texts);
 
-      verify(() => plugin.initialize(settings: any(named: 'settings')))
-          .called(1);
+      verify(
+        () => plugin.initialize(settings: any(named: 'settings')),
+      ).called(1);
+    });
+  });
+
+  group('replaceAll compares with what is pending', () {
+    ReminderPlan planOf(List<int> offsets) => ReminderPlan(
+      reminders: [for (final offset in offsets) reminder(offset)],
+    );
+
+    test('schedules all when nothing is pending', () async {
+      await scheduler().replaceAll(planOf([0, 1]), texts);
+
+      expect(calls, hasLength(2));
+      verifyNever(plugin.cancelAllPendingNotifications);
+      verifyNever(() => plugin.cancel(id: any(named: 'id')));
+    });
+
+    test('the same plan again changes nothing', () async {
+      final subject = scheduler();
+      await subject.replaceAll(planOf([0, 1]), texts);
+      settle();
+
+      final result = await subject.replaceAll(planOf([0, 1]), texts);
+
+      expect(calls, isEmpty);
+      verifyNever(plugin.cancelAllPendingNotifications);
+      verifyNever(() => plugin.cancel(id: any(named: 'id')));
+      // It reports what is pending, not what it just sent.
+      expect(
+        result,
+        const Right<Failure, ScheduleReport>(
+          ScheduleReport(scheduledCount: 2, isExact: true),
+        ),
+      );
+    });
+
+    test('cancels only the reminders that left the plan', () async {
+      final subject = scheduler();
+      await subject.replaceAll(planOf([0, 1, 2]), texts);
+      settle();
+
+      await subject.replaceAll(planOf([0, 2]), texts);
+
+      expect(calls, isEmpty);
+      verify(() => plugin.cancel(id: idOf(1))).called(1);
+      verifyNever(() => plugin.cancel(id: idOf(0)));
+      verifyNever(() => plugin.cancel(id: idOf(2)));
+      verifyNever(plugin.cancelAllPendingNotifications);
+    });
+
+    test('schedules only the reminder that is new', () async {
+      final subject = scheduler();
+      await subject.replaceAll(planOf([0]), texts);
+      settle();
+
+      await subject.replaceAll(planOf([0, 1]), texts);
+
+      expect(calls.single.id, idOf(1));
+      verifyNever(() => plugin.cancel(id: any(named: 'id')));
+    });
+
+    test('an edited time is scheduled again under the same id', () async {
+      final subject = scheduler();
+      await subject.replaceAll(planOf([1]), texts);
+      settle();
+
+      await subject.replaceAll(
+        ReminderPlan(reminders: [reminder(1, time: ReminderTime(10, 30))]),
+        texts,
+      );
+
+      expect(calls.single.id, idOf(1));
+      expect((calls.single.date.hour, calls.single.date.minute), (10, 30));
+      verifyNever(() => plugin.cancel(id: any(named: 'id')));
+    });
+
+    test('a new language schedules every reminder again', () async {
+      final subject = scheduler();
+      await subject.replaceAll(planOf([0, 1]), texts);
+      settle();
+
+      await subject.replaceAll(planOf([0, 1]), englishTexts);
+
+      expect(calls, hasLength(2));
+      expect(
+        [for (final c in calls) c.body],
+        everyElement('Time for your habit'),
+      );
+    });
+
+    test('a changed exact permission schedules again', () async {
+      final subject = scheduler();
+      await subject.replaceAll(planOf([0]), texts);
+      settle();
+      when(
+        android.canScheduleExactNotifications,
+      ).thenAnswer((_) async => false);
+
+      await subject.replaceAll(planOf([0]), texts);
+
+      expect(calls.single.mode, AndroidScheduleMode.inexactAllowWhileIdle);
+    });
+
+    test('a new time zone schedules again, at the new instant', () async {
+      final subject = scheduler();
+      await subject.replaceAll(planOf([2]), texts);
+      settle();
+      // 09:00 in Tokyo is 00:00 UTC, so the moment differs from Cairo's.
+      zoneName = 'Asia/Tokyo';
+
+      await subject.replaceAll(planOf([2]), texts);
+
+      expect(calls.single.date.location.name, 'Asia/Tokyo');
+    });
+
+    test('schedules again a notification left by an older format', () async {
+      pending = [
+        PendingNotificationRequest(
+          idOf(0),
+          'قراءة',
+          'حان وقت عادتك',
+          null,
+        ),
+      ];
+
+      await scheduler().replaceAll(planOf([0]), texts);
+
+      expect(calls.single.id, idOf(0));
+    });
+
+    test('cancels a pending id the plan never asked for', () async {
+      pending = [PendingNotificationRequest(777, 'old', 'old', null)];
+
+      await scheduler().replaceAll(planOf([0]), texts);
+
+      verify(() => plugin.cancel(id: 777)).called(1);
+      expect(calls.single.id, idOf(0));
+    });
+
+    test('an empty plan clears everything with one call', () async {
+      final subject = scheduler();
+      await subject.replaceAll(planOf([0, 1, 2]), texts);
+      settle();
+
+      await subject.replaceAll(ReminderPlan(reminders: const []), texts);
+
+      verify(plugin.cancelAllPendingNotifications).called(1);
+      verifyNever(() => plugin.cancel(id: any(named: 'id')));
+      expect(calls, isEmpty);
+    });
+
+    test('an empty plan with nothing pending does nothing', () async {
+      await scheduler().replaceAll(ReminderPlan(reminders: const []), texts);
+
+      verifyNever(plugin.cancelAllPendingNotifications);
+      verifyNever(() => plugin.cancel(id: any(named: 'id')));
+      expect(calls, isEmpty);
+    });
+
+    test('a reminder whose time has passed is no longer kept', () async {
+      await scheduler().replaceAll(planOf([0]), texts);
+      settle();
+
+      // 10:00 in Cairo: the 09:00 reminder should have fired already.
+      final later = DateTime.utc(2027, 1, 15, 8);
+      await scheduler(clock: () => later).replaceAll(planOf([0]), texts);
+
+      verify(plugin.cancelAllPendingNotifications).called(1);
+      expect(calls, isEmpty);
     });
   });
 
@@ -340,8 +537,9 @@ void main() {
       (null, false),
     ]) {
       test('$answer from the system means $expected', () async {
-        when(android.requestNotificationsPermission)
-            .thenAnswer((_) async => answer);
+        when(
+          android.requestNotificationsPermission,
+        ).thenAnswer((_) async => answer);
 
         expect(
           await scheduler().requestNotificationPermission(),

@@ -100,6 +100,14 @@ class LocalNotificationsScheduler implements ReminderScheduler {
     });
   }
 
+  /// Why it compares instead of cancelling everything and starting again: the
+  /// plugin reads and rewrites its whole list of scheduled notifications on
+  /// every call, so a full rebuild of 200 reminders took seconds on a debug
+  /// build. Most syncs change a few reminders (one habit completed, one time
+  /// edited), and those are the only ones that now cost anything.
+  ///
+  /// A sync that stops half way (an error, the app killed) is not a problem:
+  /// the next one compares again and finishes the job.
   @override
   Future<Either<Failure, ScheduleReport>> replaceAll(
     ReminderPlan plan,
@@ -108,8 +116,8 @@ class LocalNotificationsScheduler implements ReminderScheduler {
     return _run(() async {
       final android = await _android();
 
-      // Before cancelling: if the zone cannot be read, the reminders already
-      // pending (which carry their own zone) are better than none.
+      // Before touching anything: if the zone cannot be read, the reminders
+      // already pending (which carry their own zone) are better than none.
       final zoneName = await _deviceZoneName();
       final location = _locationNamed(zoneName);
       if (location == null) return Left(UnknownTimeZoneFailure(zoneName));
@@ -117,7 +125,14 @@ class LocalNotificationsScheduler implements ReminderScheduler {
       // Asked every time: the user can take the permission back in settings.
       final isExact = await android.canScheduleExactNotifications() ?? false;
 
-      await _plugin.cancelAllPendingNotifications();
+      final wanted = _wanted(plan, texts, location, isExact: isExact);
+      final pending = {
+        for (final request in await _plugin.pendingNotificationRequests())
+          request.id: request,
+      };
+
+      await _cancelUnwanted(pending.keys, keep: wanted.keys);
+
       // Creating an existing channel only renames it, which is how its name
       // follows a language change.
       await android.createNotificationChannel(
@@ -129,55 +144,89 @@ class LocalNotificationsScheduler implements ReminderScheduler {
         ),
       );
 
-      final earliest = _now().add(_minimumLead);
-      var scheduledCount = 0;
-
-      Future<void> schedule(
-        ReminderMoment moment, {
-        required int id,
-        required String title,
-        required String body,
-      }) async {
-        final instant = instantOf(moment, location);
-        if (!instant.isAfter(earliest)) return;
+      for (final MapEntry(key: id, value: reminder) in wanted.entries) {
+        final current = pending[id];
+        if (current != null && reminder.matches(current)) continue;
         await _plugin.zonedSchedule(
           id: id,
-          title: title,
-          body: body,
-          scheduledDate: instant,
+          title: reminder.title,
+          body: reminder.body,
+          scheduledDate: reminder.instant,
           notificationDetails: _details(texts),
           androidScheduleMode: isExact
               ? AndroidScheduleMode.exactAllowWhileIdle
               : AndroidScheduleMode.inexactAllowWhileIdle,
-        );
-        scheduledCount++;
-      }
-
-      for (final reminder in plan.reminders) {
-        await schedule(
-          reminder.moment,
-          id: NotificationIds.forReminder(
-            reminder.habitId,
-            reminder.moment.day,
-          ),
-          title: reminder.habitName,
-          body: texts.reminderBody,
-        );
-      }
-
-      if (plan.refreshAt case final refreshAt?) {
-        await schedule(
-          refreshAt,
-          id: NotificationIds.refresh,
-          title: texts.refreshTitle,
-          body: texts.refreshBody,
+          payload: reminder.payload,
         );
       }
 
       return Right(
-        ScheduleReport(scheduledCount: scheduledCount, isExact: isExact),
+        ScheduleReport(scheduledCount: wanted.length, isExact: isExact),
       );
     });
+  }
+
+  /// Everything the plan asks for, by notification id, in firing order. A time
+  /// too close to now is left out here, so it is also cancelled if pending.
+  Map<int, _WantedNotification> _wanted(
+    ReminderPlan plan,
+    ReminderTexts texts,
+    tz.Location location, {
+    required bool isExact,
+  }) {
+    final earliest = _now().add(_minimumLead);
+    final wanted = <int, _WantedNotification>{};
+
+    void add(
+      ReminderMoment moment, {
+      required int id,
+      required String title,
+      required String body,
+    }) {
+      final instant = instantOf(moment, location);
+      if (!instant.isAfter(earliest)) return;
+      wanted[id] = _WantedNotification(
+        instant: instant,
+        title: title,
+        body: body,
+        isExact: isExact,
+      );
+    }
+
+    for (final reminder in plan.reminders) {
+      add(
+        reminder.moment,
+        id: NotificationIds.forReminder(reminder.habitId, reminder.moment.day),
+        title: reminder.habitName,
+        body: texts.reminderBody,
+      );
+    }
+    if (plan.refreshAt case final refreshAt?) {
+      add(
+        refreshAt,
+        id: NotificationIds.refresh,
+        title: texts.refreshTitle,
+        body: texts.refreshBody,
+      );
+    }
+    return wanted;
+  }
+
+  /// Cancels the pending ids not in [keep]. When nothing is kept, one call
+  /// clears them all instead of one call each.
+  Future<void> _cancelUnwanted(
+    Iterable<int> pending, {
+    required Iterable<int> keep,
+  }) async {
+    if (pending.isEmpty) return;
+    if (keep.isEmpty) {
+      await _plugin.cancelAllPendingNotifications();
+      return;
+    }
+    final kept = keep.toSet();
+    for (final id in pending.where((id) => !kept.contains(id))) {
+      await _plugin.cancel(id: id);
+    }
   }
 
   /// Debug tool: shows a notification at once, to check the permission, the
@@ -260,4 +309,35 @@ class LocalNotificationsScheduler implements ReminderScheduler {
       onException: (error) => NotificationFailure(cause: error),
     );
   }
+}
+
+/// One notification the plan asks for, and how to tell whether the system
+/// already holds exactly that.
+class _WantedNotification {
+  new({
+    required this.instant,
+    required this.title,
+    required this.body,
+    required bool isExact,
+  }) : payload = _payloadOf(instant, isExact: isExact);
+
+  final tz.TZDateTime instant;
+  final String title;
+  final String body;
+
+  /// The system does not tell us when a pending notification fires, so it is
+  /// written into the notification itself. It holds the exact moment (a zone
+  /// change moves it) and whether the alarm is exact (a permission change
+  /// flips it). `v1` lets a later format replace this one: a notification
+  /// with any other payload, or none, is simply scheduled again.
+  final String payload;
+
+  static String _payloadOf(tz.TZDateTime instant, {required bool isExact}) =>
+      'v1|${instant.millisecondsSinceEpoch}|${isExact ? 'exact' : 'inexact'}';
+
+  /// The words are compared too, so a language change schedules again.
+  bool matches(PendingNotificationRequest pending) =>
+      pending.payload == payload &&
+      pending.title == title &&
+      pending.body == body;
 }

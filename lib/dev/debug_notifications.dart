@@ -56,7 +56,9 @@ class DebugNotifications {
     return await result.fold(_describe, (report) => 'At $time: ${_summary(report)}');
   });
 
-  /// Times the biggest plan the app can produce. Nothing fires today.
+  /// Times the biggest plan the app can produce, twice: from nothing pending
+  /// (the worst case, also what a language change costs), then the same plan
+  /// again (what a sync costs when nothing changed). Nothing fires today.
   Future<String> timeFullPlan() => _withPermission(() async {
     final tomorrow = CalendarDay.fromDateTime(DateTime.now()).addDays(1);
     const perDay = 20;
@@ -73,12 +75,28 @@ class DebugNotifications {
           ),
       ],
     );
+    // Start from nothing pending, or the first run would only compare.
+    final cleared = await _scheduler.replaceAll(
+      ReminderPlan(reminders: const []),
+      _texts,
+    );
+    if (cleared.isLeft()) return cleared.fold(_describe, (_) => '');
+
     final watch = Stopwatch()..start();
-    final result = await _scheduler.replaceAll(plan, _texts);
-    watch.stop();
-    return await result.fold(
+    final first = await _scheduler.replaceAll(plan, _texts);
+    final firstMs = watch.elapsedMilliseconds;
+    if (first.isLeft()) return first.fold(_describe, (_) => '');
+
+    watch
+      ..reset()
+      ..start();
+    final again = await _scheduler.replaceAll(plan, _texts);
+    final againMs = watch.elapsedMilliseconds;
+    return again.fold(
       _describe,
-      (report) => '${watch.elapsedMilliseconds} ms: ${_summary(report)}',
+      (report) =>
+          'From nothing: $firstMs ms. Same plan again: $againMs ms. '
+          '${_summary(report)}',
     );
   });
 
