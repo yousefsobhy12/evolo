@@ -3,6 +3,7 @@ import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/features/habits/domain/entities/reminder_time.dart';
 import 'package:evolo/features/reminders/data/local_notifications_scheduler.dart';
 import 'package:evolo/features/reminders/data/notification_ids.dart';
+import 'package:evolo/features/reminders/domain/entities/notification_status.dart';
 import 'package:evolo/features/reminders/domain/entities/planned_reminder.dart';
 import 'package:evolo/features/reminders/domain/entities/reminder_moment.dart';
 import 'package:evolo/features/reminders/domain/entities/reminder_plan.dart';
@@ -348,5 +349,77 @@ void main() {
         );
       });
     }
+  });
+
+  group('checkStatus', () {
+    for (final (notifications, exact, expected) in [
+      (true, true, (true, true)),
+      (true, false, (true, false)),
+      (false, true, (false, true)),
+      (null, null, (false, false)),
+    ]) {
+      test('notifications $notifications and exact $exact', () async {
+        when(
+          android.areNotificationsEnabled,
+        ).thenAnswer((_) async => notifications);
+        when(
+          android.canScheduleExactNotifications,
+        ).thenAnswer((_) async => exact);
+
+        expect(
+          await scheduler().checkStatus(),
+          Right<Failure, NotificationStatus>(
+            NotificationStatus(
+              notificationsAllowed: expected.$1,
+              exactAlarmsAllowed: expected.$2,
+            ),
+          ),
+        );
+      });
+    }
+
+    test('a platform error becomes a NotificationFailure', () async {
+      when(
+        android.areNotificationsEnabled,
+      ).thenThrow(PlatformException(code: 'boom'));
+
+      expect(
+        await scheduler().checkStatus(),
+        const Left<Failure, NotificationStatus>(NotificationFailure()),
+      );
+    });
+  });
+
+  group('settings pages', () {
+    test('opens the notification settings of the app', () async {
+      when(android.openAppNotificationSettings).thenAnswer((_) async => true);
+
+      expect(
+        await scheduler().openNotificationSettings(),
+        const Right<Failure, Unit>(unit),
+      );
+      verify(android.openAppNotificationSettings).called(1);
+    });
+
+    test('opens the alarms and reminders settings', () async {
+      when(android.requestExactAlarmsPermission).thenAnswer((_) async => true);
+
+      expect(
+        await scheduler().openExactAlarmSettings(),
+        const Right<Failure, Unit>(unit),
+      );
+      verify(android.requestExactAlarmsPermission).called(1);
+    });
+
+    test('a platform error becomes a NotificationFailure', () async {
+      when(
+        android.openAppNotificationSettings,
+      ).thenThrow(PlatformException(code: 'boom'));
+
+      expect(
+        await scheduler().openNotificationSettings(),
+        const Left<Failure, Unit>(NotificationFailure()),
+      );
+    });
   });
 }

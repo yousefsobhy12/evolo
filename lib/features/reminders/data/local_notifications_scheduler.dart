@@ -3,6 +3,7 @@ import 'dart:ui' show Color;
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/errors/guard.dart';
 import 'package:evolo/features/reminders/data/notification_ids.dart';
+import 'package:evolo/features/reminders/domain/entities/notification_status.dart';
 import 'package:evolo/features/reminders/domain/entities/reminder_moment.dart';
 import 'package:evolo/features/reminders/domain/entities/reminder_plan.dart';
 import 'package:evolo/features/reminders/domain/entities/reminder_texts.dart';
@@ -63,6 +64,39 @@ class LocalNotificationsScheduler implements ReminderScheduler {
       final android = await _android();
       final granted = await android.requestNotificationsPermission();
       return Right(granted ?? false);
+    });
+  }
+
+  @override
+  Future<Either<Failure, NotificationStatus>> checkStatus() {
+    return _run(() async {
+      final android = await _android();
+      final notificationsAllowed = await android.areNotificationsEnabled();
+      final exactAllowed = await android.canScheduleExactNotifications();
+      return Right(
+        NotificationStatus(
+          notificationsAllowed: notificationsAllowed ?? false,
+          exactAlarmsAllowed: exactAllowed ?? false,
+        ),
+      );
+    });
+  }
+
+  @override
+  Future<Either<Failure, Unit>> openNotificationSettings() {
+    return _run(() async {
+      final android = await _android();
+      await android.openAppNotificationSettings();
+      return const Right(unit);
+    });
+  }
+
+  @override
+  Future<Either<Failure, Unit>> openExactAlarmSettings() {
+    return _run(() async {
+      final android = await _android();
+      await android.requestExactAlarmsPermission();
+      return const Right(unit);
     });
   }
 
