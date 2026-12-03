@@ -21,9 +21,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockHabits extends Mock implements HabitRepository {}
+class _MockHabits extends Mock implements HabitRepository;
 
-class _MockCompletions extends Mock implements CompletionRepository {}
+class _MockCompletions extends Mock implements CompletionRepository;
 
 /// Records what it is asked to schedule. [gate] holds a call open, so a test
 /// can change the data while a sync is in progress.
@@ -32,7 +32,7 @@ class _FakeScheduler implements ReminderScheduler {
   final List<ReminderTexts> texts = [];
   Completer<void>? gate;
   Either<Failure, ScheduleReport>? result;
-  Object? throws;
+  Error? throws;
 
   int _running = 0;
   int maxRunning = 0;
@@ -138,9 +138,8 @@ void main() {
     scheduler = _FakeScheduler();
 
     when(habitRepository.watchHabits).thenAnswer((_) => habitStream.stream);
-    when(
-      completionRepository.watchAll,
-    ).thenAnswer((_) => completionStream.stream);
+    when(completionRepository.watchAll)
+        .thenAnswer((_) => completionStream.stream);
 
     sync = build()..start();
   });
@@ -317,10 +316,7 @@ void main() {
       await pumpEventQueue();
 
       expect(scheduler.plans, isEmpty);
-      expect(
-        sync.status,
-        const ReminderSyncStatus(failure: DatabaseFailure()),
-      );
+      expect(sync.status, const ReminderSyncStatus(failure: DatabaseFailure()));
     });
 
     test('schedules by itself once the data is back', () async {

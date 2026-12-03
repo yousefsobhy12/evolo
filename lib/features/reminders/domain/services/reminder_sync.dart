@@ -40,11 +40,11 @@ final class ReminderSync {
     required this._completions,
     required this._scheduler,
     required this._textsFor,
-    required String languageCode,
+    required this._languageCode,
     this._planReminders = const PlanReminders(),
     this._now = DateTime.now,
     this._debounce = const Duration(milliseconds: 300),
-  }) : _languageCode = languageCode;
+  });
 
   final HabitRepository _habits;
   final CompletionRepository _completions;
@@ -184,7 +184,7 @@ final class ReminderSync {
         completions: completions,
         now: _now(),
       );
-      return _scheduler.replaceAll(plan, _textsFor(languageCode));
+      return await _scheduler.replaceAll(plan, _textsFor(languageCode));
     });
 
     _publish(
