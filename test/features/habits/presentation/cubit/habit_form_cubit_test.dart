@@ -4,6 +4,7 @@ import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/domain/entities/reminder_time.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_state.dart';
@@ -549,6 +550,89 @@ void main() {
         expect(cubit.state.status, HabitFormStatus.ready);
         expect(cubit.state.actionFailure, const DatabaseFailure());
       });
+    });
+  });
+
+  group('reminder', () {
+    test('is off for a new habit and starts at 9:00 when switched on', () {
+      final cubit = newHabit();
+      expect(cubit.state.reminderTime, isNull);
+
+      cubit.reminderToggled(enabled: true);
+
+      expect(cubit.state.reminderTime, ReminderTime(9, 0));
+      expect(cubit.state.isDirty, isTrue);
+    });
+
+    test('keeps the picked time through off and on', () {
+      final cubit = newHabit()
+        ..reminderToggled(enabled: true)
+        ..reminderTimeChanged(ReminderTime(18, 30))
+        ..reminderToggled(enabled: false);
+      expect(cubit.state.reminderTime, isNull);
+      expect(cubit.state.isDirty, isFalse);
+
+      cubit.reminderToggled(enabled: true);
+
+      expect(cubit.state.reminderTime, ReminderTime(18, 30));
+    });
+
+    test('ignores a time while it is off', () {
+      final cubit = newHabit()..reminderTimeChanged(ReminderTime(18, 30));
+
+      expect(cubit.state.reminderTime, isNull);
+    });
+
+    test('is passed to createHabit', () async {
+      when(
+        () => repository.createHabit(
+          name: any(named: 'name'),
+          iconKey: any(named: 'iconKey'),
+          color: any(named: 'color'),
+          dailyTarget: any(named: 'dailyTarget'),
+          schedule: any(named: 'schedule'),
+          reminderTime: ReminderTime(9, 0),
+        ),
+      ).thenAnswer((_) async => Right<Failure, Habit>(stored));
+      final cubit = newHabit()
+        ..nameChanged('Gym')
+        ..reminderToggled(enabled: true);
+
+      await cubit.submit();
+
+      expect(cubit.state.status, HabitFormStatus.saved);
+    });
+
+    test('is saved when added to, then removed from, a stored habit', () async {
+      stubUpdate(const Right<Failure, Unit>(unit));
+      final adding = await editing();
+      adding.reminderToggled(enabled: true);
+      await adding.submit();
+
+      final added = verify(() => repository.updateHabit(captureAny()))
+          .captured
+          .single as Habit;
+      expect(added.reminderTime, ReminderTime(9, 0));
+
+      stubGet(Right<Failure, Habit>(added));
+      final removing = HabitFormCubit(
+        repository,
+        defaultIconKey: 'water',
+        habitId: 'h1',
+      );
+      addTearDown(removing.close);
+      await pump();
+      expect(removing.state.reminderTime, ReminderTime(9, 0));
+      expect(removing.state.isDirty, isFalse);
+
+      removing.reminderToggled(enabled: false);
+      expect(removing.state.isDirty, isTrue);
+      await removing.submit();
+
+      final removed = verify(() => repository.updateHabit(captureAny()))
+          .captured
+          .single as Habit;
+      expect(removed.reminderTime, isNull);
     });
   });
 

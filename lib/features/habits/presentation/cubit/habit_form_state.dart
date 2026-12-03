@@ -3,6 +3,7 @@ import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/domain/entities/reminder_time.dart';
 
 /// Where the add / edit form is in its life.
 enum HabitFormStatus {
@@ -43,6 +44,7 @@ final class HabitFormState extends Equatable {
     required this.color,
     required this.dailyTarget,
     required this.days,
+    this.reminderTime,
     this.nameError,
     this.daysError,
     this.isDirty = false,
@@ -62,6 +64,9 @@ final class HabitFormState extends Equatable {
   final HabitColor color;
   final int dailyTarget;
   final Set<Weekday> days;
+
+  /// Null means no reminder.
+  final ReminderTime? reminderTime;
 
   /// Why the name is not acceptable. Set only once the user has edited the
   /// field or tried to save, so an untouched form does not open with an error.
@@ -115,6 +120,7 @@ final class HabitFormState extends Equatable {
     dailyTarget,
     // Sorted list so equality never depends on Set ordering/implementation.
     (days.map((d) => d.index).toList()..sort()),
+    reminderTime,
     nameError,
     daysError,
     isDirty,

@@ -4,6 +4,7 @@ import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/domain/entities/reminder_time.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_state.dart';
 import 'package:evolo/features/habits/presentation/utils/habit_icons.dart';
@@ -36,6 +37,9 @@ class HabitFormCubit extends Cubit<HabitFormState> {
 
   static const HabitColor _defaultColor = HabitColor.orange;
 
+  /// What a reminder starts at when it is switched on for the first time.
+  static final ReminderTime defaultReminderTime = ReminderTime(9, 0);
+
   final HabitRepository _repository;
   final String? _habitId;
   final String _defaultIconKey;
@@ -48,6 +52,10 @@ class HabitFormCubit extends Cubit<HabitFormState> {
   HabitColor _color = _defaultColor;
   int _dailyTarget = Habit.minDailyTarget;
   Set<Weekday> _days = HabitSchedule.everyDay().days;
+  ReminderTime? _reminderTime;
+
+  /// The time to come back to if the reminder is switched off and on again.
+  ReminderTime _lastReminderTime = defaultReminderTime;
 
   // Errors stay hidden until the user has had a chance to type.
   bool _nameTouched = false;
@@ -77,6 +85,8 @@ class HabitFormCubit extends Cubit<HabitFormState> {
         _color = habit.color;
         _dailyTarget = habit.dailyTarget;
         _days = Set.of(habit.schedule.days);
+        _reminderTime = habit.reminderTime;
+        _lastReminderTime = habit.reminderTime ?? defaultReminderTime;
         _status = HabitFormStatus.ready;
       },
     );
@@ -145,6 +155,21 @@ class HabitFormCubit extends Cubit<HabitFormState> {
     _publish();
   }
 
+  /// Switching on brings back the last time that was picked.
+  void reminderToggled({required bool enabled}) {
+    if (!_isEditable) return;
+    _reminderTime = enabled ? _lastReminderTime : null;
+    _publish();
+  }
+
+  /// Ignored while the reminder is off.
+  void reminderTimeChanged(ReminderTime time) {
+    if (!_isEditable || _reminderTime == null) return;
+    _reminderTime = time;
+    _lastReminderTime = time;
+    _publish();
+  }
+
   // --- Save ----------------------------------------------------------------
 
   /// Validates and then creates (add) or updates (edit) the habit.
@@ -183,6 +208,7 @@ class HabitFormCubit extends Cubit<HabitFormState> {
         color: _color,
         dailyTarget: _dailyTarget,
         schedule: schedule,
+        reminderTime: _reminderTime,
       );
       result = created.map((_) => unit);
     } else {
@@ -193,6 +219,7 @@ class HabitFormCubit extends Cubit<HabitFormState> {
           color: _color,
           dailyTarget: _dailyTarget,
           schedule: schedule,
+          reminderTime: () => _reminderTime,
         ),
       );
     }
@@ -256,13 +283,15 @@ class HabitFormCubit extends Cubit<HabitFormState> {
           _iconKey != _defaultIconKey ||
           _color != _defaultColor ||
           _dailyTarget != Habit.minDailyTarget ||
-          !_sameDays(_days, HabitSchedule.everyDay().days);
+          !_sameDays(_days, HabitSchedule.everyDay().days) ||
+          _reminderTime != null;
     }
     return _name.trim() != original.name ||
         _iconKey != original.iconKey ||
         _color != original.color ||
         _dailyTarget != original.dailyTarget ||
-        !_sameDays(_days, original.schedule.days);
+        !_sameDays(_days, original.schedule.days) ||
+        _reminderTime != original.reminderTime;
   }
 
   static bool _sameDays(Set<Weekday> a, Set<Weekday> b) =>
@@ -279,6 +308,7 @@ class HabitFormCubit extends Cubit<HabitFormState> {
       color: _color,
       dailyTarget: _dailyTarget,
       days: Set.unmodifiable(_days),
+      reminderTime: _reminderTime,
       nameError: _nameTouched || _submitAttempted
           ? Habit.validateName(_name)
           : null,
