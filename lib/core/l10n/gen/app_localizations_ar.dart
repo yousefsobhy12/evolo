@@ -563,7 +563,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminderChannelName => 'تذكيرات العادات';
 
   @override
-  String get reminderChannelDescription => 'تذكير في الوقت الذي حدّدته لكل عادة.';
+  String get reminderChannelDescription =>
+      'تذكير في الوقت الذي حدّدته لكل عادة.';
 
   @override
   String get reminderNotificationBody => 'حان وقت عادتك';

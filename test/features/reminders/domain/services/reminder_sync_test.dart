@@ -11,7 +11,6 @@ import 'package:evolo/features/habits/domain/repositories/completion_repository.
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:evolo/features/reminders/domain/entities/reminder_sync_status.dart';
 import 'package:evolo/features/reminders/domain/entities/reminder_texts.dart';
-import 'package:evolo/features/reminders/domain/entities/schedule_report.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';

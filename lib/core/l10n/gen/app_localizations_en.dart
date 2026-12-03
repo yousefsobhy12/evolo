@@ -543,7 +543,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderChannelName => 'Habit reminders';
 
   @override
-  String get reminderChannelDescription => 'A reminder at the time you set for each habit.';
+  String get reminderChannelDescription =>
+      'A reminder at the time you set for each habit.';
 
   @override
   String get reminderNotificationBody => 'Time for your habit';
@@ -552,5 +553,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderRefreshTitle => 'Open Evolo to keep your reminders';
 
   @override
-  String get reminderRefreshBody => 'Your scheduled reminders are about to run out.';
+  String get reminderRefreshBody =>
+      'Your scheduled reminders are about to run out.';
 }

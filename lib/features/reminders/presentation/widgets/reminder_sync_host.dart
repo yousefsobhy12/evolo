@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:evolo/core/l10n/locale_cubit.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
 import 'package:flutter/widgets.dart';
