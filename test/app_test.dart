@@ -11,6 +11,7 @@ import 'package:evolo/core/widgets/app_nav_bar.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/dev/theme_showcase_page.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/domain/repositories/completion_repository.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_state.dart';
@@ -24,6 +25,8 @@ import 'package:evolo/features/habits/presentation/pages/habit_details_page.dart
 import 'package:evolo/features/habits/presentation/pages/habit_form_page.dart';
 import 'package:evolo/features/habits/presentation/pages/today_page.dart';
 import 'package:evolo/features/habits/presentation/utils/habit_icons.dart';
+import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
+import 'package:evolo/features/reminders/presentation/utils/reminder_texts_builder.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_state.dart';
@@ -34,6 +37,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+
+import 'helpers/fake_reminder_scheduler.dart';
 
 class MockTodayCubit extends MockCubit<TodayState> implements TodayCubit;
 
@@ -46,6 +51,8 @@ class MockHabitDetailsCubit extends MockCubit<HabitDetailsState>
     implements HabitDetailsCubit;
 
 class MockHabitRepository extends Mock implements HabitRepository;
+
+class MockCompletionRepository extends Mock implements CompletionRepository;
 
 /// The shell of the app: language, direction, routes, tabs. Each page's own
 /// behavior is covered in its test file; here the pages get fake cubits so no
@@ -124,6 +131,23 @@ void main() {
       statsCubits.add(cubit);
       return cubit;
     });
+    // The reminders engine reads the real database and the real notification
+    // plugin. Here it gets repositories whose streams never answer and a fake
+    // scheduler, so it starts and waits quietly. Its own behavior has its tests.
+    await getIt.unregister<ReminderSync>();
+    getIt.registerLazySingleton<ReminderSync>(() {
+      final habits = MockHabitRepository();
+      when(habits.watchHabits).thenAnswer((_) => const Stream.empty());
+      final completions = MockCompletionRepository();
+      when(completions.watchAll).thenAnswer((_) => const Stream.empty());
+      return ReminderSync(
+        habits: habits,
+        completions: completions,
+        scheduler: FakeReminderScheduler(),
+        textsFor: reminderTextsFor,
+        languageCode: 'ar',
+      );
+    }, dispose: (sync) => sync.dispose());
     await getIt.unregister<AllHabitsCubit>();
     getIt.registerFactory<AllHabitsCubit>(() {
       final cubit = MockAllHabitsCubit();

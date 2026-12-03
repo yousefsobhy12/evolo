@@ -1,8 +1,15 @@
+import 'package:evolo/core/l10n/locale_cubit.dart';
 import 'package:evolo/core/theme/app_colors.dart';
+import 'package:evolo/features/habits/domain/repositories/completion_repository.dart';
+import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:evolo/features/reminders/data/local_notifications_scheduler.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_scheduler.dart';
+import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
+import 'package:evolo/features/reminders/presentation/utils/notification_navigation.dart';
+import 'package:evolo/features/reminders/presentation/utils/reminder_texts_builder.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 
 /// Registers everything the reminders feature needs.
 void registerRemindersFeature(GetIt getIt) {
@@ -12,9 +19,23 @@ void registerRemindersFeature(GetIt getIt) {
       () => LocalNotificationsScheduler(
         plugin: FlutterLocalNotificationsPlugin(),
         accentColor: AppColors.light.primary,
+        // The router is looked up at the tap, not now: the scheduler is
+        // built before anyone needs the router, and neither should force the
+        // other to exist first.
+        onNotificationTap: () => openTodayFromNotification(getIt<GoRouter>()),
       ),
     )
     ..registerLazySingleton<ReminderScheduler>(
       () => getIt<LocalNotificationsScheduler>(),
+    )
+    ..registerLazySingleton<ReminderSync>(
+      () => ReminderSync(
+        habits: getIt<HabitRepository>(),
+        completions: getIt<CompletionRepository>(),
+        scheduler: getIt<ReminderScheduler>(),
+        textsFor: reminderTextsFor,
+        languageCode: getIt<LocaleCubit>().state.languageCode,
+      ),
+      dispose: (sync) => sync.dispose(),
     );
 }
