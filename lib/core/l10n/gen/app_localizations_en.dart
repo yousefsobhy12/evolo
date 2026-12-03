@@ -538,4 +538,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailsFreezeUsed => 'Streak saved by a freeze';
+
+  @override
+  String get reminderChannelName => 'Habit reminders';
+
+  @override
+  String get reminderChannelDescription => 'A reminder at the time you set for each habit.';
+
+  @override
+  String get reminderNotificationBody => 'Time for your habit';
+
+  @override
+  String get reminderRefreshTitle => 'Open Evolo to keep your reminders';
+
+  @override
+  String get reminderRefreshBody => 'Your scheduled reminders are about to run out.';
 }

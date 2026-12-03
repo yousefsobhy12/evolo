@@ -687,5 +687,25 @@
     "detailsFreezeUsed": "Streak saved by a freeze",
     "@detailsFreezeUsed": {
         "description": "Habit details: added to a partial day that a streak freeze covered."
+    },
+    "reminderChannelName": "Habit reminders",
+    "@reminderChannelName": {
+        "description": "Name of the notification channel, shown in the phone's notification settings."
+    },
+    "reminderChannelDescription": "A reminder at the time you set for each habit.",
+    "@reminderChannelDescription": {
+        "description": "Description of the notification channel, shown in the phone's notification settings."
+    },
+    "reminderNotificationBody": "Time for your habit",
+    "@reminderNotificationBody": {
+        "description": "Body of a habit reminder notification. Its title is the habit's name."
+    },
+    "reminderRefreshTitle": "Open Evolo to keep your reminders",
+    "@reminderRefreshTitle": {
+        "description": "Title of the notification that asks the user to open the app, so reminders are scheduled again."
+    },
+    "reminderRefreshBody": "Your scheduled reminders are about to run out.",
+    "@reminderRefreshBody": {
+        "description": "Body of the notification that asks the user to open the app."
     }
 }

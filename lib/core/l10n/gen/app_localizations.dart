@@ -991,6 +991,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Streak saved by a freeze'**
   String get detailsFreezeUsed;
+
+  /// Name of the notification channel, shown in the phone's notification settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit reminders'**
+  String get reminderChannelName;
+
+  /// Description of the notification channel, shown in the phone's notification settings.
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder at the time you set for each habit.'**
+  String get reminderChannelDescription;
+
+  /// Body of a habit reminder notification. Its title is the habit's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for your habit'**
+  String get reminderNotificationBody;
+
+  /// Title of the notification that asks the user to open the app, so reminders are scheduled again.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Evolo to keep your reminders'**
+  String get reminderRefreshTitle;
+
+  /// Body of the notification that asks the user to open the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Your scheduled reminders are about to run out.'**
+  String get reminderRefreshBody;
 }
 
 class _AppLocalizationsDelegate

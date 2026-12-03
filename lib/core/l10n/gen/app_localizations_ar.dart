@@ -558,4 +558,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get detailsFreezeUsed => 'التجميد حافظ على السلسلة';
+
+  @override
+  String get reminderChannelName => 'تذكيرات العادات';
+
+  @override
+  String get reminderChannelDescription => 'تذكير في الوقت الذي حدّدته لكل عادة.';
+
+  @override
+  String get reminderNotificationBody => 'حان وقت عادتك';
+
+  @override
+  String get reminderRefreshTitle => 'افتح Evolo لتستمر تذكيراتك';
+
+  @override
+  String get reminderRefreshBody => 'تذكيراتك المجدولة على وشك أن تنتهي.';
 }

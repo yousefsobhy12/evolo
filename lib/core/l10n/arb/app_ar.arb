@@ -147,5 +147,10 @@
     "detailsNoHistory": "لا يوجد سجل بعد. ستظهر هنا الأيام التي تنجزها.",
     "detailsDayOpen": "لم يتم بعد",
     "openHabitDetails": "عرض التفاصيل",
-    "detailsFreezeUsed": "التجميد حافظ على السلسلة"
+    "detailsFreezeUsed": "التجميد حافظ على السلسلة",
+    "reminderChannelName": "تذكيرات العادات",
+    "reminderChannelDescription": "تذكير في الوقت الذي حدّدته لكل عادة.",
+    "reminderNotificationBody": "حان وقت عادتك",
+    "reminderRefreshTitle": "افتح Evolo لتستمر تذكيراتك",
+    "reminderRefreshBody": "تذكيراتك المجدولة على وشك أن تنتهي."
 }
