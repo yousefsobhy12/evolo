@@ -22,6 +22,7 @@ import 'package:evolo/features/habits/presentation/widgets/habit_appearance_fiel
 import 'package:evolo/features/habits/presentation/widgets/habit_appearance_sheet.dart';
 import 'package:evolo/features/habits/presentation/widgets/target_stepper.dart';
 import 'package:evolo/features/habits/presentation/widgets/weekday_picker.dart';
+import 'package:evolo/features/reminders/presentation/widgets/habit_reminder_field.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -399,6 +400,16 @@ class _Form extends StatelessWidget {
                       onPressed: editable ? cubit.allDaysToggled : null,
                     ),
                     child: _DaysSection(state: state),
+                  ),
+                  _Section(
+                    title: l10n.habitReminderLabel,
+                    child: HabitReminderField(
+                      time: state.reminderTime,
+                      enabled: editable,
+                      onToggled: (enabled) =>
+                          cubit.reminderToggled(enabled: enabled),
+                      onTimeChanged: cubit.reminderTimeChanged,
+                    ),
                   ),
                   if (state.isEditing)
                     Align(

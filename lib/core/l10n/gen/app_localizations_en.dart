@@ -555,4 +555,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reminderRefreshBody =>
       'Your scheduled reminders are about to run out.';
+
+  @override
+  String get habitReminderLabel => 'Reminder';
+
+  @override
+  String get reminderSwitch => 'Remind me';
+
+  @override
+  String get reminderTimeLabel => 'Time';
+
+  @override
+  String get reminderPermissionDenied => 'Notifications are off, so this reminder will not show.';
+
+  @override
+  String get reminderOpenSettings => 'Open settings';
 }

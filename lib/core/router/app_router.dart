@@ -13,10 +13,12 @@ import 'package:evolo/features/habits/presentation/pages/all_habits_page.dart';
 import 'package:evolo/features/habits/presentation/pages/habit_details_page.dart';
 import 'package:evolo/features/habits/presentation/pages/habit_form_page.dart';
 import 'package:evolo/features/habits/presentation/pages/today_page.dart';
+import 'package:evolo/features/reminders/presentation/cubit/reminder_permission_cubit.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:evolo/features/stats/presentation/pages/stats_page.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -79,9 +81,8 @@ GoRouter createAppRouter() {
       // Outside the shell: these cover the bottom bar.
       GoRoute(
         path: AppRoutes.newHabit,
-        builder: (context, state) => BlocProvider(
-          create: (_) => getIt<HabitFormCubit>(),
-          child: const HabitFormPage(),
+        builder: (context, state) => _habitForm(
+          () => getIt<HabitFormCubit>(),
         ),
       ),
       // After `newHabit`: the first match wins, and `:id` would match "new".
@@ -95,10 +96,8 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: AppRoutes.editHabitPattern,
-        builder: (context, state) => BlocProvider(
-          create: (_) =>
-              getIt<HabitFormCubit>(param1: state.pathParameters['id']),
-          child: const HabitFormPage(),
+        builder: (context, state) => _habitForm(
+          () => getIt<HabitFormCubit>(param1: state.pathParameters['id']),
         ),
       ),
       if (kDebugMode)
@@ -112,3 +111,14 @@ GoRouter createAppRouter() {
     ],
   );
 }
+
+/// The add and edit routes share the providers of the form.
+Widget _habitForm(HabitFormCubit Function() createForm) => MultiBlocProvider(
+  providers: [
+    BlocProvider<HabitFormCubit>(create: (_) => createForm()),
+    BlocProvider<ReminderPermissionCubit>(
+      create: (_) => getIt<ReminderPermissionCubit>(),
+    ),
+  ],
+  child: const HabitFormPage(),
+);

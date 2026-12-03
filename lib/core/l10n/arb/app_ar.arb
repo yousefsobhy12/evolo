@@ -152,5 +152,10 @@
     "reminderChannelDescription": "تذكير في الوقت الذي حدّدته لكل عادة.",
     "reminderNotificationBody": "حان وقت عادتك",
     "reminderRefreshTitle": "افتح Evolo لتستمر تذكيراتك",
-    "reminderRefreshBody": "تذكيراتك المجدولة على وشك أن تنتهي."
+    "reminderRefreshBody": "تذكيراتك المجدولة على وشك أن تنتهي.",
+    "habitReminderLabel": "التذكير",
+    "reminderSwitch": "ذكّرني",
+    "reminderTimeLabel": "الوقت",
+    "reminderPermissionDenied": "الإشعارات مغلقة، لذلك لن يظهر هذا التذكير.",
+    "reminderOpenSettings": "فتح الإعدادات"
 }

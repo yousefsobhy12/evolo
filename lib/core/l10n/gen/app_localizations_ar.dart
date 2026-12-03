@@ -574,4 +574,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderRefreshBody => 'تذكيراتك المجدولة على وشك أن تنتهي.';
+
+  @override
+  String get habitReminderLabel => 'التذكير';
+
+  @override
+  String get reminderSwitch => 'ذكّرني';
+
+  @override
+  String get reminderTimeLabel => 'الوقت';
+
+  @override
+  String get reminderPermissionDenied => 'الإشعارات مغلقة، لذلك لن يظهر هذا التذكير.';
+
+  @override
+  String get reminderOpenSettings => 'فتح الإعدادات';
 }

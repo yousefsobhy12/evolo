@@ -1021,6 +1021,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your scheduled reminders are about to run out.'**
   String get reminderRefreshBody;
+
+  /// Habit form: title of the reminder section.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get habitReminderLabel;
+
+  /// Habit form: the switch that turns the reminder on.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get reminderSwitch;
+
+  /// Habit form: label of the reminder time row.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get reminderTimeLabel;
+
+  /// Habit form: warning shown when notifications are not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off, so this reminder will not show.'**
+  String get reminderPermissionDenied;
+
+  /// Habit form: opens the system notification settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get reminderOpenSettings;
 }
 
 class _AppLocalizationsDelegate

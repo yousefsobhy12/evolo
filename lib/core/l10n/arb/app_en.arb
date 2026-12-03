@@ -707,5 +707,25 @@
     "reminderRefreshBody": "Your scheduled reminders are about to run out.",
     "@reminderRefreshBody": {
         "description": "Body of the notification that asks the user to open the app."
+    },
+    "habitReminderLabel": "Reminder",
+    "@habitReminderLabel": {
+        "description": "Habit form: title of the reminder section."
+    },
+    "reminderSwitch": "Remind me",
+    "@reminderSwitch": {
+        "description": "Habit form: the switch that turns the reminder on."
+    },
+    "reminderTimeLabel": "Time",
+    "@reminderTimeLabel": {
+        "description": "Habit form: label of the reminder time row."
+    },
+    "reminderPermissionDenied": "Notifications are off, so this reminder will not show.",
+    "@reminderPermissionDenied": {
+        "description": "Habit form: warning shown when notifications are not allowed."
+    },
+    "reminderOpenSettings": "Open settings",
+    "@reminderOpenSettings": {
+        "description": "Habit form: opens the system notification settings."
     }
 }

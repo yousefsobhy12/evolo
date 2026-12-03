@@ -7,6 +7,7 @@ import 'package:evolo/core/widgets/evolo_button.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/domain/entities/reminder_time.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_cubit.dart';
 import 'package:evolo/features/habits/presentation/pages/habit_form_page.dart';
@@ -16,6 +17,10 @@ import 'package:evolo/features/habits/presentation/widgets/habit_appearance_fiel
 import 'package:evolo/features/habits/presentation/widgets/habit_color_picker.dart';
 import 'package:evolo/features/habits/presentation/widgets/habit_icon_picker.dart';
 import 'package:evolo/features/habits/presentation/widgets/weekday_picker.dart';
+import 'package:evolo/features/reminders/domain/entities/notification_status.dart';
+import 'package:evolo/features/reminders/domain/services/reminder_scheduler.dart';
+import 'package:evolo/features/reminders/presentation/cubit/reminder_permission_cubit.dart';
+import 'package:evolo/features/reminders/presentation/widgets/habit_reminder_field.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
@@ -26,6 +31,8 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../helpers/pump_app.dart';
 
 class MockHabitRepository extends Mock implements HabitRepository;
+
+class MockReminderScheduler extends Mock implements ReminderScheduler;
 
 void main() {
   // The habit used by the edit-mode tests.
@@ -48,7 +55,28 @@ void main() {
     registerFallbackValue(stored);
   });
 
-  setUp(() => repository = MockHabitRepository());
+  late MockReminderScheduler scheduler;
+
+  void stubNotifications({required bool allowed}) {
+    when(scheduler.checkStatus).thenAnswer(
+      (_) async => Right<Failure, NotificationStatus>(
+        NotificationStatus(
+          notificationsAllowed: allowed,
+          exactAlarmsAllowed: true,
+        ),
+      ),
+    );
+    when(scheduler.requestNotificationPermission)
+        .thenAnswer((_) async => Right<Failure, bool>(allowed));
+  }
+
+  setUp(() {
+    repository = MockHabitRepository();
+    scheduler = MockReminderScheduler();
+    stubNotifications(allowed: true);
+    when(scheduler.openNotificationSettings)
+        .thenAnswer((_) async => const Right<Failure, Unit>(unit));
+  });
 
   // `any()` calls have to run inside when() / verify(), hence the closure.
   Future<Either<Failure, Habit>> anyCreate() => repository.createHabit(
@@ -82,12 +110,17 @@ void main() {
     double textScale = 1,
     Size size = const Size(360, 2000),
   }) async {
-    Widget form(BuildContext context, GoRouterState state) => BlocProvider(
-      create: (_) => HabitFormCubit(
-        repository,
-        defaultIconKey: HabitIcons.keys.first,
-        habitId: state.pathParameters['id'],
-      ),
+    Widget form(BuildContext context, GoRouterState state) => MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => HabitFormCubit(
+            repository,
+            defaultIconKey: HabitIcons.keys.first,
+            habitId: state.pathParameters['id'],
+          ),
+        ),
+        BlocProvider(create: (_) => ReminderPermissionCubit(scheduler)),
+      ],
       child: const HabitFormPage(),
     );
 
@@ -238,6 +271,164 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('reminder', () {
+    const warning =
+        'Notifications are off, so this reminder will not show.';
+
+    Future<void> switchOn(WidgetTester tester) async {
+      await tester.tap(find.byType(SwitchListTile));
+      await settle(tester);
+    }
+
+    testWidgets('is off at first and asks for nothing', (tester) async {
+      await openForm(tester);
+
+      expect(find.text('Remind me'), findsOneWidget);
+      expect(find.text('Time'), findsNothing);
+      verifyNever(scheduler.checkStatus);
+      verifyNever(scheduler.requestNotificationPermission);
+    });
+
+    testWidgets('switching on shows 9:00 and saves it', (tester) async {
+      when(
+        () => repository.createHabit(
+          name: 'Gym',
+          iconKey: HabitIcons.keys.first,
+          color: HabitColor.orange,
+          dailyTarget: 1,
+          schedule: HabitSchedule.everyDay(),
+          reminderTime: ReminderTime(9, 0),
+        ),
+      ).thenAnswer((_) async => Right<Failure, Habit>(stored));
+      await openForm(tester);
+      await tester.enterText(find.byType(TextField), 'Gym');
+      await tester.pump();
+
+      await switchOn(tester);
+
+      expect(find.text('Time'), findsOneWidget);
+      expect(find.textContaining('9:00'), findsOneWidget);
+      expect(find.text(warning), findsNothing);
+
+      await tester.tap(find.byType(EvoloButton));
+      await settle(tester);
+
+      expect(find.byType(HabitFormPage), findsNothing);
+    });
+
+    testWidgets('the time row opens the time picker', (tester) async {
+      await openForm(tester);
+      await switchOn(tester);
+
+      await tester.tap(find.text('Time'));
+      await settle(tester);
+
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+    });
+
+    testWidgets('a refusal keeps it on, with a way to the settings', (
+      tester,
+    ) async {
+      stubNotifications(allowed: false);
+      await openForm(tester);
+
+      await switchOn(tester);
+
+      expect(
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue,
+      );
+      expect(find.text(warning), findsOneWidget);
+      await tester.tap(find.text('Open settings'));
+      verify(scheduler.openNotificationSettings).called(1);
+    });
+
+    testWidgets('coming back from the settings removes the warning', (
+      tester,
+    ) async {
+      stubNotifications(allowed: false);
+      await openForm(tester);
+      await switchOn(tester);
+
+      stubNotifications(allowed: true);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await settle(tester);
+
+      expect(find.text(warning), findsNothing);
+    });
+
+    testWidgets('a stored reminder is shown without asking', (tester) async {
+      stubNotifications(allowed: false);
+      stubGet(
+        Right<Failure, Habit>(
+          stored.copyWith(reminderTime: () => ReminderTime(18, 30)),
+        ),
+      );
+
+      await openForm(tester, habitId: 'h1');
+
+      expect(find.textContaining('6:30'), findsOneWidget);
+      expect(find.text(warning), findsOneWidget);
+      verifyNever(scheduler.requestNotificationPermission);
+    });
+
+    testWidgets('appears at once with Reduce Motion', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await openForm(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(HabitReminderField),
+          matching: find.byType(AnimatedSize),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('fits a 360 wide phone in Arabic x1.5', (tester) async {
+      stubNotifications(allowed: false);
+      await openForm(
+        tester,
+        locale: const Locale('ar'),
+        textScale: 1.5,
+        size: const Size(360, 640),
+      );
+
+      await tester.scrollUntilVisible(
+        find.byType(SwitchListTile),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pump();
+      await tester.ensureVisible(find.byType(SwitchListTile));
+      await tester.pump();
+      await switchOn(tester);
+      await tester.drag(find.byType(ListView), const Offset(0, -600));
+      await settle(tester);
+
+      expect(find.text('فتح الإعدادات'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('select all days', () {
