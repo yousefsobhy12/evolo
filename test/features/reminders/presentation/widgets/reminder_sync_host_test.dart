@@ -93,6 +93,22 @@ void main() {
     }
   }
 
+  /// The states Android goes through, in an order the framework accepts
+  /// (it asserts on a jump from paused straight to resumed).
+  void sendToBackground(WidgetTester tester) {
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
+  }
+
+  void bringToForeground(WidgetTester tester) {
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  }
+
   /// A host that has started and finished its first sync.
   Future<void> startAndSyncOnce(WidgetTester tester) async {
     await pumpHost(tester);
@@ -120,8 +136,8 @@ void main() {
   testWidgets('coming back from the background syncs again', (tester) async {
     await startAndSyncOnce(tester);
 
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    sendToBackground(tester);
+    bringToForeground(tester);
     await settle(tester);
 
     expect(scheduler.plans, hasLength(2));
@@ -156,8 +172,8 @@ void main() {
     await startAndSyncOnce(tester);
     await tester.pumpWidget(const SizedBox());
 
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    sendToBackground(tester);
+    bringToForeground(tester);
     await settle(tester);
 
     expect(scheduler.plans, hasLength(1));

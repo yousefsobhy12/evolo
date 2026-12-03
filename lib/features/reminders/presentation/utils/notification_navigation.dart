@@ -17,6 +17,9 @@ bool shouldOpenToday(String path) {
 /// screen where the habit can be checked off. `go` (not `push`) so the user
 /// does not end up with Today stacked on top of whatever was open.
 void openTodayFromNotification(GoRouter router) {
-  final path = router.routerDelegate.currentConfiguration.uri.path;
+  // Not `uri.path`: go_router leaves pushed screens (the forms are pushed)
+  // out of `uri`, so with a form open it would still say "/". The last match
+  // is the screen on top, pushed or not.
+  final path = router.routerDelegate.currentConfiguration.last.matchedLocation;
   if (shouldOpenToday(path)) router.go(AppRoutes.today);
 }

@@ -57,8 +57,9 @@ void main() {
       ),
     );
 
+    /// The screen on top, pushed or not (`uri` ignores pushed screens).
     String currentPath() =>
-        router.routerDelegate.currentConfiguration.uri.path;
+        router.routerDelegate.currentConfiguration.last.matchedLocation;
 
     testWidgets('goes to Today from another tab', (tester) async {
       await pumpRouter(tester);
