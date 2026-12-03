@@ -23,6 +23,7 @@ class LocalNotificationsScheduler implements ReminderScheduler {
     required this._accentColor,
     this._deviceZoneName = _readDeviceZoneName,
     this._now = DateTime.now,
+    this._onNotificationTap,
   });
 
   static const String channelId = 'habit_reminders';
@@ -38,6 +39,10 @@ class LocalNotificationsScheduler implements ReminderScheduler {
   final Color _accentColor;
   final Future<String> Function() _deviceZoneName;
   final DateTime Function() _now;
+
+  /// Called when the user taps a notification while the app is alive. When
+  /// the tap starts the app, the app opens on its first screen anyway.
+  final void Function()? _onNotificationTap;
 
   bool _pluginReady = false;
   bool _zonesLoaded = false;
@@ -284,6 +289,7 @@ class LocalNotificationsScheduler implements ReminderScheduler {
         settings: const InitializationSettings(
           android: AndroidInitializationSettings(_icon),
         ),
+        onDidReceiveNotificationResponse: (_) => _onNotificationTap?.call(),
       );
       _pluginReady = true;
     }

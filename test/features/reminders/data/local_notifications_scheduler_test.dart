@@ -72,11 +72,13 @@ void main() {
   LocalNotificationsScheduler scheduler({
     Future<String> Function()? deviceZoneName,
     DateTime Function()? clock,
+    void Function()? onNotificationTap,
   }) => LocalNotificationsScheduler(
     plugin: plugin,
     accentColor: const Color(0xFFFF7617),
     deviceZoneName: deviceZoneName ?? () async => zoneName,
     now: clock ?? () => now,
+    onNotificationTap: onNotificationTap,
   );
 
   ReminderMoment moment(int offset, [ReminderTime? time]) =>
@@ -119,8 +121,14 @@ void main() {
             AndroidFlutterLocalNotificationsPlugin
           >(),
     ).thenReturn(android);
-    when(() => plugin.initialize(settings: any(named: 'settings')))
-        .thenAnswer((_) async => true);
+    when(
+      () => plugin.initialize(
+        settings: any(named: 'settings'),
+        onDidReceiveNotificationResponse: any(
+          named: 'onDidReceiveNotificationResponse',
+        ),
+      ),
+    ).thenAnswer((_) async => true);
     when(plugin.pendingNotificationRequests)
         .thenAnswer((_) async => List.of(pending));
     when(plugin.cancelAllPendingNotifications).thenAnswer((_) async {});
@@ -349,8 +357,54 @@ void main() {
       await subject.replaceAll(empty, texts);
       await subject.replaceAll(empty, texts);
 
-      verify(() => plugin.initialize(settings: any(named: 'settings')))
-          .called(1);
+      verify(
+        () => plugin.initialize(
+          settings: any(named: 'settings'),
+          onDidReceiveNotificationResponse: any(
+            named: 'onDidReceiveNotificationResponse',
+          ),
+        ),
+      ).called(1);
+    });
+  });
+
+  group('tapping a notification', () {
+    /// What the scheduler gave the plugin to call on a tap.
+    Future<DidReceiveNotificationResponseCallback> handlerOf(
+      LocalNotificationsScheduler subject,
+    ) async {
+      await subject.checkStatus();
+      final captured = verify(
+        () => plugin.initialize(
+          settings: any(named: 'settings'),
+          onDidReceiveNotificationResponse: captureAny(
+            named: 'onDidReceiveNotificationResponse',
+          ),
+        ),
+      ).captured;
+      return captured.single as DidReceiveNotificationResponseCallback;
+    }
+
+    const tap = NotificationResponse(
+      notificationResponseType: NotificationResponseType.selectedNotification,
+    );
+
+    test('calls what the app asked for', () async {
+      var taps = 0;
+      final handler = await handlerOf(
+        scheduler(onNotificationTap: () => taps++),
+      );
+
+      handler(tap);
+      handler(tap);
+
+      expect(taps, 2);
+    });
+
+    test('is harmless when the app asked for nothing', () async {
+      final handler = await handlerOf(scheduler());
+
+      expect(() => handler(tap), returnsNormally);
     });
   });
 
