@@ -5,6 +5,7 @@ import 'package:evolo/features/habits/domain/repositories/habit_repository.dart'
 import 'package:evolo/features/reminders/data/local_notifications_scheduler.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_scheduler.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
+import 'package:evolo/features/reminders/presentation/cubit/reminder_permission_cubit.dart';
 import 'package:evolo/features/reminders/presentation/utils/notification_navigation.dart';
 import 'package:evolo/features/reminders/presentation/utils/reminder_texts_builder.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -37,5 +38,9 @@ void registerRemindersFeature(GetIt getIt) {
         languageCode: getIt<LocaleCubit>().state.languageCode,
       ),
       dispose: (sync) => sync.dispose(),
+    )
+    // A screen Cubit: one per habit form.
+    ..registerFactory<ReminderPermissionCubit>(
+      () => ReminderPermissionCubit(getIt<ReminderScheduler>()),
     );
 }
