@@ -12,20 +12,15 @@ import 'package:evolo/features/reminders/domain/usecases/plan_reminders.dart';
 /// TEMPORARY, debug builds only: exercises the notification layer on a device
 /// before the app schedules anything by itself.
 ///
-/// Each action returns the line the dev menu shows. The notification texts are
-/// hard-coded Arabic on purpose, to check how Arabic looks in the tray.
+/// Each action returns the line the dev menu shows. The notification words
+/// come from the ARB files, in the language the app is showing.
 class DebugNotifications {
-  const new(this._scheduler);
+  const new(this._scheduler, this._texts);
 
   final LocalNotificationsScheduler _scheduler;
 
-  static const _texts = ReminderTexts(
-    channelName: 'تذكير العادات',
-    channelDescription: 'تذكيرات العادات اليومية',
-    reminderBody: 'حان وقت عادتك',
-    refreshTitle: 'افتح Evolo',
-    refreshBody: 'عشان تذكيراتك تستمر',
-  );
+  /// In the language the app is showing now, like the real reminders.
+  final ReminderTexts _texts;
 
   static const _habitName = 'قراءة 10 صفحات';
 

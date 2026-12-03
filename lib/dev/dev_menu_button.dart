@@ -7,6 +7,7 @@ import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/dev/debug_notifications.dart';
 import 'package:evolo/dev/debug_seeder.dart';
 import 'package:evolo/features/reminders/data/local_notifications_scheduler.dart';
+import 'package:evolo/features/reminders/presentation/utils/reminder_texts_builder.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,7 +94,10 @@ class DevMenuButton extends StatelessWidget {
     Future<String> Function(DebugNotifications debug) action,
   ) {
     final messenger = ScaffoldMessenger.of(context);
-    final debug = DebugNotifications(getIt<LocalNotificationsScheduler>());
+    final debug = DebugNotifications(
+      getIt<LocalNotificationsScheduler>(),
+      reminderTextsFor(getIt<LocaleCubit>().state.languageCode),
+    );
     unawaited(_report(messenger, () => action(debug)));
   }
 
