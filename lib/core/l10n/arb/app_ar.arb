@@ -163,5 +163,6 @@
     "reminderOffMessage": "لن تظهر تذكيراتك حتى تسمح بالإشعارات.",
     "reminderLateTitle": "قد تتأخر تذكيراتك",
     "reminderLateMessage": "اسمح بالمنبّهات والتذكيرات لتصل في موعدها.",
-    "reminderLateAction": "السماح"
+    "reminderLateAction": "السماح",
+    "habitReminderAt": "تذكير الساعة {time}"
 }

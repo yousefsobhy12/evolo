@@ -609,4 +609,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderLateAction => 'السماح';
+
+  @override
+  String habitReminderAt(String time) {
+    return 'تذكير الساعة $time';
+  }
 }

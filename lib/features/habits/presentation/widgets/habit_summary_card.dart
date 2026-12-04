@@ -6,6 +6,7 @@ import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/presentation/utils/schedule_summary.dart';
 import 'package:evolo/features/habits/presentation/widgets/habit_icon_tile.dart';
+import 'package:evolo/features/habits/presentation/widgets/reminder_time_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A habit on the "All habits" list: what it is and when it is due. Pressing
@@ -61,6 +62,8 @@ class HabitSummaryCard extends StatelessWidget {
                         ),
                         style: caption,
                       ),
+                      if (habit.reminderTime case final time?)
+                        ReminderTimeLabel(time: time),
                     ],
                   ).expanded(),
                   AppSpacing.s8.hSpace,

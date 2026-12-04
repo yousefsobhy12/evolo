@@ -751,5 +751,14 @@
     "reminderLateAction": "Allow",
     "@reminderLateAction": {
         "description": "Reminder card: button that opens the exact alarm settings."
+    },
+    "habitReminderAt": "Reminder at {time}",
+    "@habitReminderAt": {
+        "description": "Screen-reader label of the reminder time on a habit card.",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
     }
 }

@@ -5,6 +5,7 @@ import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/features/habits/domain/entities/today_item.dart';
 import 'package:evolo/features/habits/presentation/widgets/habit_icon_tile.dart';
+import 'package:evolo/features/habits/presentation/widgets/reminder_time_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The white card of a habit on the Today list. The check circle is outside
@@ -195,6 +196,8 @@ class _Details extends StatelessWidget {
               _FreezeBadge(count: streak.freezesAvailable),
           ],
         ),
+        if (item.habit.reminderTime case final time?)
+          ReminderTimeLabel(time: time),
       ],
     );
   }

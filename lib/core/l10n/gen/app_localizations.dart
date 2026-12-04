@@ -1087,6 +1087,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow'**
   String get reminderLateAction;
+
+  /// Screen-reader label of the reminder time on a habit card.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder at {time}'**
+  String habitReminderAt(String time);
 }
 
 class _AppLocalizationsDelegate
