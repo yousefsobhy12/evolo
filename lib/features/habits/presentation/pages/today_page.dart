@@ -18,10 +18,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TodayPage extends StatefulWidget {
-  const new({this.now = DateTime.now, super.key});
+  const new({this.now = DateTime.now, this.reminderCard, super.key});
 
   /// The clock behind the greeting. Tests pass a fixed one.
   final DateTime Function() now;
+
+  /// Shown between the day strip and the list. The router fills it, so this
+  /// page knows nothing about the reminders feature.
+  final Widget? reminderCard;
 
   @override
   State<TodayPage> createState() => _TodayPageState();
@@ -108,6 +112,7 @@ class _TodayPageState extends State<TodayPage> {
                                 ).paddingSymmetric(horizontal: AppSpacing.s12),
                               ),
                             AppSpacing.s16.vSpace,
+                            ?widget.reminderCard,
                           ],
                         ),
                       ),

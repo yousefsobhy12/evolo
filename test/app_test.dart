@@ -25,7 +25,9 @@ import 'package:evolo/features/habits/presentation/pages/habit_details_page.dart
 import 'package:evolo/features/habits/presentation/pages/habit_form_page.dart';
 import 'package:evolo/features/habits/presentation/pages/today_page.dart';
 import 'package:evolo/features/habits/presentation/utils/habit_icons.dart';
+import 'package:evolo/features/reminders/domain/entities/reminder_prompt.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
+import 'package:evolo/features/reminders/presentation/cubit/reminder_prompt_cubit.dart';
 import 'package:evolo/features/reminders/presentation/utils/reminder_texts_builder.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_cubit.dart';
@@ -49,6 +51,9 @@ class MockAllHabitsCubit extends MockCubit<AllHabitsState>
 
 class MockHabitDetailsCubit extends MockCubit<HabitDetailsState>
     implements HabitDetailsCubit;
+
+class MockReminderPromptCubit extends MockCubit<ReminderPrompt>
+    implements ReminderPromptCubit;
 
 class MockHabitRepository extends Mock implements HabitRepository;
 
@@ -148,6 +153,17 @@ void main() {
         languageCode: 'ar',
       );
     }, dispose: (sync) => sync.dispose());
+    // The reminder card on Today reads the database too.
+    await getIt.unregister<ReminderPromptCubit>();
+    getIt.registerFactory<ReminderPromptCubit>(() {
+      final cubit = MockReminderPromptCubit();
+      whenListen(
+        cubit,
+        const Stream<ReminderPrompt>.empty(),
+        initialState: ReminderPrompt.none,
+      );
+      return cubit;
+    });
     await getIt.unregister<AllHabitsCubit>();
     getIt.registerFactory<AllHabitsCubit>(() {
       final cubit = MockAllHabitsCubit();

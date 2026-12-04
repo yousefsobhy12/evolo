@@ -571,4 +571,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderOpenSettings => 'Open settings';
+
+  @override
+  String get reminderCardDismiss => 'Not now';
+
+  @override
+  String get reminderOffTitle => 'Notifications are off';
+
+  @override
+  String get reminderOffMessage =>
+      'Your reminders will not show until you allow them.';
+
+  @override
+  String get reminderLateTitle => 'Reminders may arrive late';
+
+  @override
+  String get reminderLateMessage =>
+      'Allow alarms and reminders so they arrive on time.';
+
+  @override
+  String get reminderLateAction => 'Allow';
 }

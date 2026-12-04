@@ -14,6 +14,8 @@ import 'package:evolo/features/habits/presentation/pages/habit_details_page.dart
 import 'package:evolo/features/habits/presentation/pages/habit_form_page.dart';
 import 'package:evolo/features/habits/presentation/pages/today_page.dart';
 import 'package:evolo/features/reminders/presentation/cubit/reminder_permission_cubit.dart';
+import 'package:evolo/features/reminders/presentation/cubit/reminder_prompt_cubit.dart';
+import 'package:evolo/features/reminders/presentation/widgets/today_reminder_card.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:evolo/features/stats/presentation/pages/stats_page.dart';
@@ -38,9 +40,16 @@ GoRouter createAppRouter() {
             routes: [
               GoRoute(
                 path: AppRoutes.today,
-                builder: (context, state) => BlocProvider(
-                  create: (_) => getIt<TodayCubit>(),
-                  child: const TodayPage(),
+                builder: (context, state) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider<TodayCubit>(
+                      create: (_) => getIt<TodayCubit>(),
+                    ),
+                    BlocProvider<ReminderPromptCubit>(
+                      create: (_) => getIt<ReminderPromptCubit>(),
+                    ),
+                  ],
+                  child: const TodayPage(reminderCard: TodayReminderCard()),
                 ),
               ),
             ],

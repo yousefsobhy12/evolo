@@ -1,11 +1,15 @@
+import 'package:evolo/core/database/app_database.dart';
 import 'package:evolo/core/l10n/locale_cubit.dart';
 import 'package:evolo/core/theme/app_colors.dart';
 import 'package:evolo/features/habits/domain/repositories/completion_repository.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:evolo/features/reminders/data/local_notifications_scheduler.dart';
+import 'package:evolo/features/reminders/data/reminder_prompt_repository_impl.dart';
+import 'package:evolo/features/reminders/domain/repositories/reminder_prompt_repository.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_scheduler.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
 import 'package:evolo/features/reminders/presentation/cubit/reminder_permission_cubit.dart';
+import 'package:evolo/features/reminders/presentation/cubit/reminder_prompt_cubit.dart';
 import 'package:evolo/features/reminders/presentation/utils/notification_navigation.dart';
 import 'package:evolo/features/reminders/presentation/utils/reminder_texts_builder.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -42,5 +46,15 @@ void registerRemindersFeature(GetIt getIt) {
     // A screen Cubit: one per habit form.
     ..registerFactory<ReminderPermissionCubit>(
       () => ReminderPermissionCubit(getIt<ReminderScheduler>()),
+    )
+    ..registerLazySingleton<ReminderPromptRepository>(
+      () => ReminderPromptRepositoryImpl(getIt<AppDatabase>()),
+    )
+    ..registerFactory<ReminderPromptCubit>(
+      () => ReminderPromptCubit(
+        getIt<HabitRepository>(),
+        getIt<ReminderScheduler>(),
+        getIt<ReminderPromptRepository>(),
+      ),
     );
 }

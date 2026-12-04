@@ -1051,6 +1051,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open settings'**
   String get reminderOpenSettings;
+
+  /// Reminder card: closes the invitation for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get reminderCardDismiss;
+
+  /// Reminder card: title when notifications are not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get reminderOffTitle;
+
+  /// Reminder card: message when notifications are not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminders will not show until you allow them.'**
+  String get reminderOffMessage;
+
+  /// Reminder card: title when exact alarms are not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders may arrive late'**
+  String get reminderLateTitle;
+
+  /// Reminder card: message when exact alarms are not allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow alarms and reminders so they arrive on time.'**
+  String get reminderLateMessage;
+
+  /// Reminder card: button that opens the exact alarm settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get reminderLateAction;
 }
 
 class _AppLocalizationsDelegate

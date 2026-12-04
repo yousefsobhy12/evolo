@@ -5,8 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 /// The warm card that invites the user to set a reminder.
 ///
-/// Built in S6 so the design is ready, but NOT shown on the Today screen yet:
-/// the button has nothing to open until the reminders feature exists (S10).
 /// It takes its texts as parameters, so it stays a plain widget with no
 /// knowledge of l10n or of where it is mounted.
 class ReminderCard extends StatelessWidget {
@@ -15,13 +13,22 @@ class ReminderCard extends StatelessWidget {
     required this.message,
     required this.actionLabel,
     required this.onAction,
+    this.dismissLabel,
+    this.onDismiss,
     super.key,
-  });
+  }) : assert(
+         (dismissLabel == null) == (onDismiss == null),
+         'A dismiss button needs both its label and its callback',
+       );
 
   final String title;
   final String message;
   final String actionLabel;
   final VoidCallback onAction;
+
+  /// A quiet second button. Null for a card that cannot be closed.
+  final String? dismissLabel;
+  final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -81,14 +88,30 @@ class ReminderCard extends StatelessWidget {
                 ],
               ),
               AppSpacing.s16.vSpace,
-              FilledButton(
-                onPressed: onAction,
-                style: FilledButton.styleFrom(
-                  backgroundColor: colors.primaryDark,
-                  foregroundColor: colors.onPrimaryDark,
-                  minimumSize: const Size(64, 48),
-                ),
-                child: Text(actionLabel),
+              // A Wrap: with a big font the second button drops down.
+              Wrap(
+                spacing: AppSpacing.s8,
+                runSpacing: AppSpacing.s4,
+                children: [
+                  FilledButton(
+                    onPressed: onAction,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colors.primaryDark,
+                      foregroundColor: colors.onPrimaryDark,
+                      minimumSize: const Size(64, 48),
+                    ),
+                    child: Text(actionLabel),
+                  ),
+                  if (dismissLabel case final label?)
+                    TextButton(
+                      onPressed: onDismiss,
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.textPrimary,
+                        minimumSize: const Size(64, 48),
+                      ),
+                      child: Text(label),
+                    ),
+                ],
               ),
             ],
           ),

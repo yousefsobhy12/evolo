@@ -157,5 +157,11 @@
     "reminderSwitch": "ذكّرني",
     "reminderTimeLabel": "الوقت",
     "reminderPermissionDenied": "الإشعارات مغلقة، لذلك لن يظهر هذا التذكير.",
-    "reminderOpenSettings": "فتح الإعدادات"
+    "reminderOpenSettings": "فتح الإعدادات",
+    "reminderCardDismiss": "ليس الآن",
+    "reminderOffTitle": "الإشعارات مغلقة",
+    "reminderOffMessage": "لن تظهر تذكيراتك حتى تسمح بالإشعارات.",
+    "reminderLateTitle": "قد تتأخر تذكيراتك",
+    "reminderLateMessage": "اسمح بالمنبّهات والتذكيرات لتصل في موعدها.",
+    "reminderLateAction": "السماح"
 }

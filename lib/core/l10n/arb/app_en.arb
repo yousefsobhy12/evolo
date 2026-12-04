@@ -727,5 +727,29 @@
     "reminderOpenSettings": "Open settings",
     "@reminderOpenSettings": {
         "description": "Habit form: opens the system notification settings."
+    },
+    "reminderCardDismiss": "Not now",
+    "@reminderCardDismiss": {
+        "description": "Reminder card: closes the invitation for good."
+    },
+    "reminderOffTitle": "Notifications are off",
+    "@reminderOffTitle": {
+        "description": "Reminder card: title when notifications are not allowed."
+    },
+    "reminderOffMessage": "Your reminders will not show until you allow them.",
+    "@reminderOffMessage": {
+        "description": "Reminder card: message when notifications are not allowed."
+    },
+    "reminderLateTitle": "Reminders may arrive late",
+    "@reminderLateTitle": {
+        "description": "Reminder card: title when exact alarms are not allowed."
+    },
+    "reminderLateMessage": "Allow alarms and reminders so they arrive on time.",
+    "@reminderLateMessage": {
+        "description": "Reminder card: message when exact alarms are not allowed."
+    },
+    "reminderLateAction": "Allow",
+    "@reminderLateAction": {
+        "description": "Reminder card: button that opens the exact alarm settings."
     }
 }

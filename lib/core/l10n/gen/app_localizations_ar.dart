@@ -590,4 +590,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderOpenSettings => 'فتح الإعدادات';
+
+  @override
+  String get reminderCardDismiss => 'ليس الآن';
+
+  @override
+  String get reminderOffTitle => 'الإشعارات مغلقة';
+
+  @override
+  String get reminderOffMessage => 'لن تظهر تذكيراتك حتى تسمح بالإشعارات.';
+
+  @override
+  String get reminderLateTitle => 'قد تتأخر تذكيراتك';
+
+  @override
+  String get reminderLateMessage =>
+      'اسمح بالمنبّهات والتذكيرات لتصل في موعدها.';
+
+  @override
+  String get reminderLateAction => 'السماح';
 }
