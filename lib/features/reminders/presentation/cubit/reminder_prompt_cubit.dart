@@ -72,6 +72,6 @@ class ReminderPromptCubit extends Cubit<ReminderPrompt> {
   @override
   Future<void> close() async {
     await _subscription.cancel();
-    return super.close();
+    return await super.close();
   }
 }

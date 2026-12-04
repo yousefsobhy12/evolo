@@ -566,7 +566,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderTimeLabel => 'Time';
 
   @override
-  String get reminderPermissionDenied => 'Notifications are off, so this reminder will not show.';
+  String get reminderPermissionDenied =>
+      'Notifications are off, so this reminder will not show.';
 
   @override
   String get reminderOpenSettings => 'Open settings';

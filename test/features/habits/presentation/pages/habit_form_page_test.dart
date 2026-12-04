@@ -274,8 +274,7 @@ void main() {
   });
 
   group('reminder', () {
-    const warning =
-        'Notifications are off, so this reminder will not show.';
+    const warning = 'Notifications are off, so this reminder will not show.';
 
     Future<void> switchOn(WidgetTester tester) async {
       await tester.tap(find.byType(SwitchListTile));
@@ -353,16 +352,14 @@ void main() {
       await switchOn(tester);
 
       stubNotifications(allowed: true);
-      for (final state in [
+      [
         AppLifecycleState.inactive,
         AppLifecycleState.hidden,
         AppLifecycleState.paused,
         AppLifecycleState.hidden,
         AppLifecycleState.inactive,
         AppLifecycleState.resumed,
-      ]) {
-        tester.binding.handleAppLifecycleStateChanged(state);
-      }
+      ].forEach(tester.binding.handleAppLifecycleStateChanged);
       await settle(tester);
 
       expect(find.text(warning), findsNothing);

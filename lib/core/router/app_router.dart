@@ -81,9 +81,7 @@ GoRouter createAppRouter() {
       // Outside the shell: these cover the bottom bar.
       GoRoute(
         path: AppRoutes.newHabit,
-        builder: (context, state) => _habitForm(
-          () => getIt<HabitFormCubit>(),
-        ),
+        builder: (context, state) => _habitForm(getIt.call),
       ),
       // After `newHabit`: the first match wins, and `:id` would match "new".
       GoRoute(

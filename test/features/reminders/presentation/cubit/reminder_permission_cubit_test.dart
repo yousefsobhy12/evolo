@@ -30,9 +30,9 @@ void main() {
         ),
       );
 
-  void stubRequest(Either<Failure, bool> answer) => when(
-    scheduler.requestNotificationPermission,
-  ).thenAnswer((_) async => answer);
+  void stubRequest(Either<Failure, bool> answer) =>
+      when(scheduler.requestNotificationPermission)
+          .thenAnswer((_) async => answer);
 
   test('starts unknown', () {
     expect(cubit.state, ReminderPermission.unknown);

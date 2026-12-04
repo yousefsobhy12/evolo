@@ -609,9 +609,9 @@ void main() {
       adding.reminderToggled(enabled: true);
       await adding.submit();
 
-      final added = verify(() => repository.updateHabit(captureAny()))
-          .captured
-          .single as Habit;
+      final added =
+          verify(() => repository.updateHabit(captureAny())).captured.single
+              as Habit;
       expect(added.reminderTime, ReminderTime(9, 0));
 
       stubGet(Right<Failure, Habit>(added));
@@ -629,9 +629,9 @@ void main() {
       expect(removing.state.isDirty, isTrue);
       await removing.submit();
 
-      final removed = verify(() => repository.updateHabit(captureAny()))
-          .captured
-          .single as Habit;
+      final removed =
+          verify(() => repository.updateHabit(captureAny())).captured.single
+              as Habit;
       expect(removed.reminderTime, isNull);
     });
   });

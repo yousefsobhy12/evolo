@@ -585,7 +585,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminderTimeLabel => 'الوقت';
 
   @override
-  String get reminderPermissionDenied => 'الإشعارات مغلقة، لذلك لن يظهر هذا التذكير.';
+  String get reminderPermissionDenied =>
+      'الإشعارات مغلقة، لذلك لن يظهر هذا التذكير.';
 
   @override
   String get reminderOpenSettings => 'فتح الإعدادات';
