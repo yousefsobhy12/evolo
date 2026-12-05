@@ -40,8 +40,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  flutter_test:
-    sdk: flutter
   flutter_timezone: ^5.1.1
   fpdart: ^1.2.0
   get_it: ^9.3.0
@@ -56,6 +54,8 @@ dev_dependencies:
   bloc_test: ^10.0.0
   build_runner: ^2.17.1
   drift_dev: ^2.35.3
+  flutter_test:
+    sdk: flutter
   mocktail: ^1.0.5
   very_good_analysis: ^11.0.0
 
