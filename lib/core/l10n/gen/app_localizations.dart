@@ -836,6 +836,18 @@ abstract class AppLocalizations {
   /// **'This week'**
   String get statsPeriodWeek;
 
+  /// The theme option that follows the device.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// SnackBar shown when a setting could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your choice'**
+  String get preferencesSaveError;
+
   /// Statistics toggle option: the current month.
   ///
   /// In en, this message translates to:

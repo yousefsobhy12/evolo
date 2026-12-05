@@ -1,5 +1,5 @@
 import 'package:evolo/core/database/app_database.dart';
-import 'package:evolo/core/l10n/locale_cubit.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/theme/app_colors.dart';
 import 'package:evolo/features/habits/domain/repositories/completion_repository.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
@@ -39,7 +39,7 @@ void registerRemindersFeature(GetIt getIt) {
         completions: getIt<CompletionRepository>(),
         scheduler: getIt<ReminderScheduler>(),
         textsFor: reminderTextsFor,
-        languageCode: getIt<LocaleCubit>().state.languageCode,
+        languageCode: getIt<PreferencesCubit>().state.locale.languageCode,
       ),
       dispose: (sync) => sync.dispose(),
     )

@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:evolo/core/errors/failure.dart';
-import 'package:evolo/core/l10n/locale_cubit.dart';
+import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/features/habits/domain/entities/completion.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/repositories/completion_repository.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fake_preferences_repository.dart';
 import '../../../../helpers/fake_reminder_scheduler.dart';
 
 class _MockHabits extends Mock implements HabitRepository;
@@ -43,7 +45,7 @@ void main() {
   late StreamController<Either<Failure, List<Completion>>> completionStream;
   late FakeReminderScheduler scheduler;
   late ReminderSync sync;
-  late LocaleCubit locale;
+  late PreferencesCubit locale;
 
   setUp(() {
     habits = _MockHabits();
@@ -51,7 +53,10 @@ void main() {
     habitStream = StreamController.broadcast();
     completionStream = StreamController.broadcast();
     scheduler = FakeReminderScheduler();
-    locale = LocaleCubit(initial: const Locale('ar'));
+    locale = PreferencesCubit(
+      FakePreferencesRepository(),
+      deviceLocale: const Locale('ar'),
+    );
 
     when(habits.watchHabits).thenAnswer((_) => habitStream.stream);
     when(completions.watchAll).thenAnswer((_) => completionStream.stream);
@@ -148,7 +153,7 @@ void main() {
   ) async {
     await startAndSyncOnce(tester);
 
-    locale.setLocale(const Locale('en'));
+    unawaited(locale.setLanguage(AppLanguage.english));
     await settle(tester);
 
     expect(scheduler.plans, hasLength(2));
@@ -160,7 +165,7 @@ void main() {
   ) async {
     await startAndSyncOnce(tester);
 
-    locale.setLocale(const Locale('ar'));
+    unawaited(locale.setLanguage(AppLanguage.arabic));
     await settle(tester);
 
     expect(scheduler.plans, hasLength(1));

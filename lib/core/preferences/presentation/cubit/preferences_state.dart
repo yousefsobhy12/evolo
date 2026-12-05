@@ -18,7 +18,9 @@ class PreferencesState extends Equatable {
   /// Set when the last choice could not be saved.
   final Failure? saveFailure;
 
-  Locale get locale => switch (preferences.language ?? deviceLanguage) {
+  AppLanguage get language => preferences.language ?? deviceLanguage;
+
+  Locale get locale => switch (language) {
     AppLanguage.arabic => const Locale('ar'),
     AppLanguage.english => const Locale('en'),
   };

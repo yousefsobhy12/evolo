@@ -1,4 +1,5 @@
-import 'package:evolo/core/l10n/locale_cubit.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -39,11 +40,10 @@ class _ReminderSyncHostState extends State<ReminderSyncHost> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<LocaleCubit, Locale>(
-      listenWhen: (previous, current) =>
-          previous.languageCode != current.languageCode,
-      listener: (context, locale) =>
-          widget.sync.onLanguageChanged(locale.languageCode),
+    return BlocListener<PreferencesCubit, PreferencesState>(
+      listenWhen: (previous, current) => previous.locale != current.locale,
+      listener: (context, state) =>
+          widget.sync.onLanguageChanged(state.locale.languageCode),
       child: widget.child,
     );
   }

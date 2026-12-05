@@ -122,6 +122,8 @@
     "profileAppearance": "المظهر",
     "themeLight": "فاتح",
     "themeDark": "داكن",
+    "themeSystem": "النظام",
+    "preferencesSaveError": "تعذّر حفظ اختيارك",
     "statsPeriodWeek": "هذا الأسبوع",
     "statsPeriodMonth": "هذا الشهر",
     "statsCompletionRate": "نسبة الإنجاز",

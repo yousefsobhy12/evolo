@@ -553,6 +553,14 @@
     "@statsPeriodWeek": {
         "description": "Statistics toggle option: the current week."
     },
+    "themeSystem": "System",
+    "@themeSystem": {
+        "description": "The theme option that follows the device."
+    },
+    "preferencesSaveError": "Couldn't save your choice",
+    "@preferencesSaveError": {
+        "description": "SnackBar shown when a setting could not be saved."
+    },
     "statsPeriodMonth": "This month",
     "@statsPeriodMonth": {
         "description": "Statistics toggle option: the current month."

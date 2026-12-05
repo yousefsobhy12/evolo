@@ -450,6 +450,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statsPeriodWeek => 'هذا الأسبوع';
 
   @override
+  String get themeSystem => 'النظام';
+
+  @override
+  String get preferencesSaveError => 'تعذّر حفظ اختيارك';
+
+  @override
   String get statsPeriodMonth => 'هذا الشهر';
 
   @override

@@ -1,7 +1,9 @@
+import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/l10n/l10n.dart';
-import 'package:evolo/core/l10n/locale_cubit.dart';
+import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:evolo/core/theme/app_theme.dart';
-import 'package:evolo/core/theme/theme_mode_cubit.dart';
 import 'package:evolo/core/widgets/profile_avatar_placeholder.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
@@ -9,55 +11,58 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  late LocaleCubit localeCubit;
-  late ThemeModeCubit themeCubit;
+import '../../../../helpers/fake_preferences_repository.dart';
 
-  /// The real cubits driving a real app, like `EvoloApp`, so a tap is seen
+void main() {
+  late FakePreferencesRepository repository;
+  late PreferencesCubit cubit;
+
+  /// The real cubit driving a real app, like `EvoloApp`, so a tap is seen
   /// all the way to the screen. `pumpApp` cannot do this: its language and
   /// theme are fixed.
   Future<void> pump(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
-    ThemeMode themeMode = ThemeMode.light,
+    AppThemeMode themeMode = AppThemeMode.light,
     double textScale = 1,
   }) async {
     tester.view
       ..physicalSize = const Size(360, 800)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    localeCubit = LocaleCubit(initial: locale);
-    themeCubit = ThemeModeCubit(initial: themeMode);
-    addTearDown(localeCubit.close);
-    addTearDown(themeCubit.close);
+    repository = FakePreferencesRepository(
+      UserPreferences(
+        language: locale.languageCode == 'ar'
+            ? AppLanguage.arabic
+            : AppLanguage.english,
+        themeMode: themeMode,
+      ),
+    );
+    cubit = PreferencesCubit(repository, deviceLocale: locale);
+    addTearDown(cubit.close);
+    await cubit.load();
 
     await tester.pumpWidget(
-      MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: localeCubit),
-          BlocProvider.value(value: themeCubit),
-        ],
-        child: Builder(
-          builder: (context) {
-            final current = context.watch<LocaleCubit>().state;
-            return MaterialApp(
-              locale: current,
-              supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: const [
-                AppLocalizations.delegate,
-                ...GlobalMaterialLocalizations.delegates,
-              ],
-              theme: AppTheme.light(current),
-              darkTheme: AppTheme.dark(current),
-              themeMode: context.watch<ThemeModeCubit>().state,
-              builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: TextScaler.linear(textScale)),
-                child: child!,
-              ),
-              home: const ProfilePage(),
-            );
-          },
+      BlocProvider.value(
+        value: cubit,
+        child: BlocBuilder<PreferencesCubit, PreferencesState>(
+          builder: (context, state) => MaterialApp(
+            locale: state.locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            theme: AppTheme.light(state.locale),
+            darkTheme: AppTheme.dark(state.locale),
+            themeMode: state.themeMode,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
+            home: const ProfilePage(),
+          ),
         ),
       ),
     );
@@ -83,6 +88,7 @@ void main() {
         'العربية',
         'English',
         'Appearance',
+        'System',
         'Light',
         'Dark',
       ]) {
@@ -103,6 +109,7 @@ void main() {
         'العربية',
         'English',
         'المظهر',
+        'النظام',
         'فاتح',
         'داكن',
       ]) {
@@ -130,11 +137,15 @@ void main() {
       }
     });
 
-    testWidgets('the selected segments follow the cubits', (tester) async {
-      await pump(tester, locale: const Locale('ar'), themeMode: ThemeMode.dark);
+    testWidgets('the selected segments follow the cubit', (tester) async {
+      await pump(
+        tester,
+        locale: const Locale('ar'),
+        themeMode: AppThemeMode.dark,
+      );
 
-      expect(selectionOf<Locale>(tester), {const Locale('ar')});
-      expect(selectionOf<ThemeMode>(tester), {ThemeMode.dark});
+      expect(selectionOf<AppLanguage>(tester), {AppLanguage.arabic});
+      expect(selectionOf<AppThemeMode>(tester), {AppThemeMode.dark});
     });
   });
 
@@ -145,7 +156,7 @@ void main() {
       await tester.tap(find.text('العربية'));
       await tester.pumpAndSettle();
 
-      expect(localeCubit.state, const Locale('ar'));
+      expect(cubit.state.locale, const Locale('ar'));
       expect(find.text('اللغة'), findsOneWidget);
       expect(Directionality.of(pageContext(tester)), TextDirection.rtl);
     });
@@ -156,7 +167,7 @@ void main() {
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
 
-      expect(localeCubit.state, const Locale('en'));
+      expect(cubit.state.locale, const Locale('en'));
       expect(find.text('Language'), findsOneWidget);
       expect(Directionality.of(pageContext(tester)), TextDirection.ltr);
     });
@@ -167,20 +178,40 @@ void main() {
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
 
-      expect(themeCubit.state, ThemeMode.dark);
+      expect(cubit.state.themeMode, ThemeMode.dark);
       expect(Theme.of(pageContext(tester)).brightness, Brightness.dark);
 
       await tester.tap(find.text('Light'));
       await tester.pumpAndSettle();
 
-      expect(themeCubit.state, ThemeMode.light);
+      expect(cubit.state.themeMode, ThemeMode.light);
       expect(Theme.of(pageContext(tester)).brightness, Brightness.light);
+    });
+
+    testWidgets('picking System saves it', (tester) async {
+      await pump(tester);
+
+      await tester.tap(find.text('System'));
+      await tester.pumpAndSettle();
+
+      expect(repository.stored.themeMode, AppThemeMode.system);
+      expect(cubit.state.themeMode, ThemeMode.system);
+    });
+
+    testWidgets('a failed save is reported', (tester) async {
+      await pump(tester);
+      repository.failure = const DatabaseFailure();
+
+      await tester.tap(find.text('Dark'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Couldn't save your choice"), findsOneWidget);
     });
   });
 
   group('fits a 360 wide phone with big text', () {
     for (final locale in [const Locale('en'), const Locale('ar')]) {
-      for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+      for (final mode in [AppThemeMode.light, AppThemeMode.dark]) {
         testWidgets('${locale.languageCode} ${mode.name}', (tester) async {
           await pump(tester, locale: locale, themeMode: mode, textScale: 1.5);
 

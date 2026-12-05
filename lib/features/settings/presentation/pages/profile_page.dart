@@ -1,8 +1,9 @@
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/l10n.dart';
-import 'package:evolo/core/l10n/locale_cubit.dart';
+import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
-import 'package:evolo/core/theme/theme_mode_cubit.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_header.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
@@ -21,67 +22,75 @@ const _englishName = 'English';
 
 const double _avatarSize = 96;
 
-/// The profile tab: the avatar, the language and the theme.
+/// The profile tab: the avatar, the language and the theme. Both choices are
+/// saved. The name, the avatar picker and the other settings come next.
 ///
-/// Nothing is saved yet, so both choices reset when the app restarts. S11
-/// adds saving, the name, the avatar picker and the other settings here.
-///
-/// There is nothing to load, so it has no loading, empty or error state.
+/// The preferences are loaded before the app starts, so there is no loading or
+/// empty state. A failed save shows a SnackBar.
 class ProfilePage extends StatelessWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final locale = context.watch<LocaleCubit>().state;
-    final themeMode = context.watch<ThemeModeCubit>().state;
+    final state = context.watch<PreferencesCubit>().state;
+    final preferences = context.read<PreferencesCubit>();
 
-    return PageStatusBar(
-      child: Scaffold(
-        body: SafeArea(
-          bottom: false,
-          child: MaxContentWidth(
-            child: SingleChildScrollView(
-              padding: EdgeInsetsDirectional.only(
-                // The SafeArea leaves the bottom open. The page scrolls behind
-                // the bottom bar, and this lets its end rise above it.
-                bottom: AppSpacing.s24 + MediaQuery.paddingOf(context).bottom,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  PageHeader(
-                    title: l10n.navProfile,
-                    trailing: kDebugMode ? const DevMenuButton() : null,
-                  ),
-                  const ProfileAvatarPlaceholder(size: _avatarSize).centered(),
-                  AppSpacing.s32.vSpace,
-                  _Section(
-                    title: l10n.profileLanguage,
-                    child: PillSegmentedButton<Locale>(
-                      // Arabic first. Not a const map: `Locale` overrides
-                      // `==`, which const map keys may not do.
-                      options: {
-                        const Locale('ar'): _arabicName,
-                        const Locale('en'): _englishName,
-                      },
-                      selected: locale,
-                      onChanged: context.read<LocaleCubit>().setLocale,
+    return BlocListener<PreferencesCubit, PreferencesState>(
+      listenWhen: (previous, current) =>
+          current.saveFailure != null &&
+          previous.saveFailure != current.saveFailure,
+      listener: (context, _) => ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.preferencesSaveError))),
+      child: PageStatusBar(
+        child: Scaffold(
+          body: SafeArea(
+            bottom: false,
+            child: MaxContentWidth(
+              child: SingleChildScrollView(
+                padding: EdgeInsetsDirectional.only(
+                  // The SafeArea leaves the bottom open. The page scrolls behind
+                  // the bottom bar, and this lets its end rise above it.
+                  bottom: AppSpacing.s24 + MediaQuery.paddingOf(context).bottom,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PageHeader(
+                      title: l10n.navProfile,
+                      trailing: kDebugMode ? const DevMenuButton() : null,
                     ),
-                  ),
-                  AppSpacing.s24.vSpace,
-                  _Section(
-                    title: l10n.profileAppearance,
-                    child: PillSegmentedButton<ThemeMode>(
-                      options: {
-                        ThemeMode.light: l10n.themeLight,
-                        ThemeMode.dark: l10n.themeDark,
-                      },
-                      selected: themeMode,
-                      onChanged: context.read<ThemeModeCubit>().setMode,
+                    const ProfileAvatarPlaceholder(size: _avatarSize)
+                        .centered(),
+                    AppSpacing.s32.vSpace,
+                    _Section(
+                      title: l10n.profileLanguage,
+                      child: PillSegmentedButton<AppLanguage>(
+                        // Arabic first.
+                        options: const {
+                          AppLanguage.arabic: _arabicName,
+                          AppLanguage.english: _englishName,
+                        },
+                        selected: state.language,
+                        onChanged: preferences.setLanguage,
+                      ),
                     ),
-                  ),
-                ],
+                    AppSpacing.s24.vSpace,
+                    _Section(
+                      title: l10n.profileAppearance,
+                      child: PillSegmentedButton<AppThemeMode>(
+                        options: {
+                          AppThemeMode.system: l10n.themeSystem,
+                          AppThemeMode.light: l10n.themeLight,
+                          AppThemeMode.dark: l10n.themeDark,
+                        },
+                        selected: state.preferences.themeMode,
+                        onChanged: preferences.setThemeMode,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

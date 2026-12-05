@@ -1,5 +1,6 @@
 import 'package:evolo/app.dart';
 import 'package:evolo/core/di/injection.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -11,5 +12,6 @@ Future<void> main() async {
     initializeDateFormatting('en'),
   ]);
   await configureDependencies();
+  await getIt<PreferencesCubit>().load();
   runApp(const EvoloApp());
 }

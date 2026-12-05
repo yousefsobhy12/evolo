@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/app.dart';
 import 'package:evolo/core/di/injection.dart';
 import 'package:evolo/core/l10n/l10n.dart';
+import 'package:evolo/core/preferences/domain/repositories/preferences_repository.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/router/route_error_page.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
@@ -40,6 +41,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'helpers/fake_preferences_repository.dart';
 import 'helpers/fake_reminder_scheduler.dart';
 
 class MockTodayCubit extends MockCubit<TodayState> implements TodayCubit;
@@ -80,6 +82,11 @@ void main() {
     detailsIds = [];
     await getIt.reset();
     await configureDependencies();
+    // Saving a choice must not open the real database.
+    await getIt.unregister<PreferencesRepository>();
+    getIt.registerLazySingleton<PreferencesRepository>(
+      FakePreferencesRepository.new,
+    );
     // Same registration as production, but the cubit is a stub that shows the
     // "no habits" state (it has no endless spinner, so pumpAndSettle ends).
     await getIt.unregister<TodayCubit>();

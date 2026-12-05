@@ -438,6 +438,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsPeriodWeek => 'This week';
 
   @override
+  String get themeSystem => 'System';
+
+  @override
+  String get preferencesSaveError => 'Couldn\'t save your choice';
+
+  @override
   String get statsPeriodMonth => 'This month';
 
   @override

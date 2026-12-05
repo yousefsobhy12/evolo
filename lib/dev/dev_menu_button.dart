@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:evolo/core/database/app_database.dart';
 import 'package:evolo/core/di/injection.dart';
-import 'package:evolo/core/l10n/locale_cubit.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/dev/debug_notifications.dart';
 import 'package:evolo/dev/debug_seeder.dart';
@@ -69,7 +69,8 @@ class DevMenuButton extends StatelessWidget {
   // `unawaited` and read what they need from `context` before any await.
   static void _seed(BuildContext context) {
     final messenger = ScaffoldMessenger.of(context);
-    final arabic = context.read<LocaleCubit>().state.languageCode == 'ar';
+    final arabic =
+        context.read<PreferencesCubit>().state.locale.languageCode == 'ar';
     unawaited(
       _report(messenger, () async {
         final count = await DebugSeeder(getIt<AppDatabase>())
@@ -96,7 +97,9 @@ class DevMenuButton extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final debug = DebugNotifications(
       getIt<LocalNotificationsScheduler>(),
-      reminderTextsFor(getIt<LocaleCubit>().state.languageCode),
+      reminderTextsFor(
+        getIt<PreferencesCubit>().state.locale.languageCode,
+      ),
     );
     unawaited(_report(messenger, () => action(debug)));
   }
