@@ -1,4 +1,5 @@
 import 'package:evolo/core/errors/failure.dart';
+import 'package:evolo/core/l10n/digit_style.dart';
 import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/domain/repositories/preferences_repository.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
@@ -41,6 +42,11 @@ class PreferencesCubit extends Cubit<PreferencesState> {
   Future<void> setThemeMode(AppThemeMode themeMode) => _change(
     state.preferences.copyWith(themeMode: themeMode),
     () => _repository.saveThemeMode(themeMode),
+  );
+
+  Future<void> setDigitStyle(DigitStyle digitStyle) => _change(
+    state.preferences.copyWith(digitStyle: digitStyle),
+    () => _repository.saveDigitStyle(digitStyle),
   );
 
   /// Shows the choice first and saves it after, so the screen never waits.

@@ -1,4 +1,5 @@
 import 'package:evolo/core/extensions/extensions.dart';
+import 'package:evolo/core/l10n/app_formatters.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,7 +43,7 @@ class TargetStepper extends StatelessWidget {
         Semantics(
           liveRegion: true,
           child: Text(
-            l10n.habitTargetSummary(value),
+            context.formatters.digits(l10n.habitTargetSummary(value)),
             style: context.textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),

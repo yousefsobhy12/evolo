@@ -1,4 +1,5 @@
 import 'package:evolo/core/di/injection.dart';
+import 'package:evolo/core/l10n/digit_style_scope.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
@@ -24,7 +25,8 @@ class EvoloApp extends StatelessWidget {
           // A save error must not rebuild the whole app.
           buildWhen: (previous, current) =>
               previous.locale != current.locale ||
-              previous.themeMode != current.themeMode,
+              previous.themeMode != current.themeMode ||
+              previous.preferences.digitStyle != current.preferences.digitStyle,
           builder: (context, state) {
             return MaterialApp.router(
               debugShowCheckedModeBanner: false,
@@ -42,6 +44,11 @@ class EvoloApp extends StatelessWidget {
               themeAnimationDuration: reduceMotion
                   ? Duration.zero
                   : AppMotion.themeChange,
+              // Above the navigator, so pages and dialogs all see it.
+              builder: (context, child) => DigitStyleScope(
+                digitStyle: state.preferences.digitStyle,
+                child: child!,
+              ),
             );
           },
         ),

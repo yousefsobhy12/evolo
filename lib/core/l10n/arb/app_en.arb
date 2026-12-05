@@ -541,6 +541,10 @@
     "@profileAppearance": {
         "description": "Title above the light/dark choice on the profile screen."
     },
+    "profileDigits": "Numbers",
+    "@profileDigits": {
+        "description": "Title above the choice between 123 and Arabic-Indic digits."
+    },
     "themeLight": "Light",
     "@themeLight": {
         "description": "The light theme option."

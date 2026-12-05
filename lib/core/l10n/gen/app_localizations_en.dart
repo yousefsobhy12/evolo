@@ -429,6 +429,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAppearance => 'Appearance';
 
   @override
+  String get profileDigits => 'Numbers';
+
+  @override
   String get themeLight => 'Light';
 
   @override

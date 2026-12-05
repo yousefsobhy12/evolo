@@ -1,4 +1,5 @@
 import 'package:evolo/core/errors/failure.dart';
+import 'package:evolo/core/l10n/digit_style.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
@@ -206,6 +207,34 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text("Couldn't save your choice"), findsOneWidget);
+    });
+  });
+
+  group('digits', () {
+    testWidgets('are not offered in English', (tester) async {
+      await pump(tester);
+
+      expect(find.byType(SegmentedButton<DigitStyle>), findsNothing);
+    });
+
+    testWidgets('appear when Arabic is picked', (tester) async {
+      await pump(tester);
+
+      await tester.tap(find.text('العربية'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('شكل الأرقام'), findsOneWidget);
+      expect(selectionOf<DigitStyle>(tester), {DigitStyle.latin});
+    });
+
+    testWidgets('the choice is saved', (tester) async {
+      await pump(tester, locale: const Locale('ar'));
+
+      await tester.tap(find.text('١٢٣'));
+      await tester.pumpAndSettle();
+
+      expect(repository.stored.digitStyle, DigitStyle.arabicIndic);
+      expect(selectionOf<DigitStyle>(tester), {DigitStyle.arabicIndic});
     });
   });
 

@@ -1,4 +1,5 @@
 import 'package:evolo/core/l10n/digit_style.dart';
+import 'package:evolo/core/l10n/digit_style_scope.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
@@ -88,7 +89,9 @@ class AppFormatters {
 }
 
 extension AppFormattersX on BuildContext {
-  /// Digit style is fixed to Latin until the Settings screen (S11) exists.
-  AppFormatters get formatters =>
-      AppFormatters(locale: Localizations.localeOf(this));
+  /// Follows the app language and the digit style picked in the settings.
+  AppFormatters get formatters => AppFormatters(
+    locale: Localizations.localeOf(this),
+    digitStyle: DigitStyleScope.of(this),
+  );
 }

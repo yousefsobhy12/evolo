@@ -818,6 +818,12 @@ abstract class AppLocalizations {
   /// **'Appearance'**
   String get profileAppearance;
 
+  /// Title above the choice between 123 and Arabic-Indic digits.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers'**
+  String get profileDigits;
+
   /// The light theme option.
   ///
   /// In en, this message translates to:

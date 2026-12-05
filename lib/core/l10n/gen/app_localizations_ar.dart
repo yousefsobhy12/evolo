@@ -441,6 +441,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileAppearance => 'المظهر';
 
   @override
+  String get profileDigits => 'شكل الأرقام';
+
+  @override
   String get themeLight => 'فاتح';
 
   @override

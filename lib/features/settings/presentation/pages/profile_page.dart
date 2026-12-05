@@ -1,8 +1,10 @@
 import 'package:evolo/core/extensions/extensions.dart';
+import 'package:evolo/core/l10n/digit_style.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
+import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_header.dart';
@@ -19,6 +21,10 @@ import 'package:material_ui/material_ui.dart';
 /// not ARB messages.
 const _arabicName = 'العربية';
 const _englishName = 'English';
+
+/// Each option is a sample of its own digits.
+const _latinSample = '123';
+const _arabicIndicSample = '١٢٣';
 
 const double _avatarSize = 96;
 
@@ -76,6 +82,26 @@ class ProfilePage extends StatelessWidget {
                         onChanged: preferences.setLanguage,
                       ),
                     ),
+                    // Only Arabic has a second set of digits.
+                    _Reveal(
+                      visible: state.language == AppLanguage.arabic,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          top: AppSpacing.s24,
+                        ),
+                        child: _Section(
+                          title: l10n.profileDigits,
+                          child: PillSegmentedButton<DigitStyle>(
+                            options: const {
+                              DigitStyle.latin: _latinSample,
+                              DigitStyle.arabicIndic: _arabicIndicSample,
+                            },
+                            selected: state.preferences.digitStyle,
+                            onChanged: preferences.setDigitStyle,
+                          ),
+                        ),
+                      ),
+                    ),
                     AppSpacing.s24.vSpace,
                     _Section(
                       title: l10n.profileAppearance,
@@ -96,6 +122,43 @@ class ProfilePage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Opens [child] from the top while fading it in, and the reverse to hide it.
+/// Switches at once when motion is reduced.
+class _Reveal extends StatelessWidget {
+  const new({required this.visible, required this.child});
+
+  final bool visible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      // No `begin`, so a page that opens with it visible does not animate.
+      tween: Tween(end: visible ? 1 : 0),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppMotion.reveal,
+      curve: Curves.easeInOutCubic,
+      child: child,
+      builder: (context, progress, child) {
+        // Fully closed: not in the tree, so screen readers skip it.
+        if (!visible && progress == 0) return const SizedBox.shrink();
+
+        return ClipRect(
+          child: Align(
+            alignment: AlignmentDirectional.topCenter,
+            heightFactor: progress,
+            child: IgnorePointer(
+              ignoring: !visible,
+              child: Opacity(opacity: progress, child: child),
+            ),
+          ),
+        );
+      },
     );
   }
 }
