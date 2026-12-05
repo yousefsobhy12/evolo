@@ -97,9 +97,7 @@ class DevMenuButton extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final debug = DebugNotifications(
       getIt<LocalNotificationsScheduler>(),
-      reminderTextsFor(
-        getIt<PreferencesCubit>().state.locale.languageCode,
-      ),
+      reminderTextsFor(getIt<PreferencesCubit>().state.locale.languageCode),
     );
     unawaited(_report(messenger, () => action(debug)));
   }

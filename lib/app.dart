@@ -2,6 +2,7 @@ import 'package:evolo/core/di/injection.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
+import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/core/theme/app_theme.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
 import 'package:evolo/features/reminders/presentation/widgets/reminder_sync_host.dart';
@@ -14,6 +15,7 @@ class EvoloApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return BlocProvider.value(
       value: getIt<PreferencesCubit>(),
       child: ReminderSyncHost(
@@ -37,6 +39,9 @@ class EvoloApp extends StatelessWidget {
               themeMode: state.themeMode,
               theme: AppTheme.light(state.locale),
               darkTheme: AppTheme.dark(state.locale),
+              themeAnimationDuration: reduceMotion
+                  ? Duration.zero
+                  : AppMotion.themeChange,
             );
           },
         ),
