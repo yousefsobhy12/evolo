@@ -12,7 +12,7 @@ import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_header.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
 import 'package:evolo/core/widgets/pill_segmented_button.dart';
-import 'package:evolo/core/widgets/profile_avatar_placeholder.dart';
+import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/habits/presentation/utils/week_start_weekday.dart';
 import 'package:flutter/foundation.dart';
@@ -74,8 +74,12 @@ class ProfilePage extends StatelessWidget {
                       title: l10n.navProfile,
                       trailing: kDebugMode ? const DevMenuButton() : null,
                     ),
-                    const ProfileAvatarPlaceholder(size: _avatarSize)
-                        .centered(),
+                    // TEMPORARY: one fixed avatar to check that the SVG draws.
+                    // The picker and the saved choice come next.
+                    const ProfileAvatar(
+                      avatarKey: 'preset:01',
+                      size: _avatarSize,
+                    ).centered(),
                     AppSpacing.s32.vSpace,
                     _Section(
                       title: l10n.profileName,

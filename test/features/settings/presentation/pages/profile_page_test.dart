@@ -6,7 +6,7 @@ import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:evolo/core/theme/app_theme.dart';
-import 'package:evolo/core/widgets/profile_avatar_placeholder.dart';
+import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -98,10 +98,7 @@ void main() {
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      expect(
-        tester.getSize(find.byType(ProfileAvatarPlaceholder)),
-        const Size.square(96),
-      );
+      expect(tester.getSize(find.byType(ProfileAvatar)), const Size.square(96));
     });
 
     testWidgets('in Arabic, each language keeps its own name', (tester) async {
