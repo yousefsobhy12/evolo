@@ -30,6 +30,7 @@ import 'package:evolo/features/reminders/domain/entities/reminder_prompt.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
 import 'package:evolo/features/reminders/presentation/cubit/reminder_prompt_cubit.dart';
 import 'package:evolo/features/reminders/presentation/utils/reminder_texts_builder.dart';
+import 'package:evolo/features/settings/presentation/cubit/export_cubit.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
 import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_cubit.dart';
@@ -44,6 +45,7 @@ import 'package:mocktail/mocktail.dart';
 
 import 'helpers/fake_preferences_repository.dart';
 import 'helpers/fake_reminder_scheduler.dart';
+import 'helpers/mock_export_cubit.dart';
 
 class MockTodayCubit extends MockCubit<TodayState> implements TodayCubit;
 
@@ -172,6 +174,9 @@ void main() {
       );
       return cubit;
     });
+    // The profile page's export button must not open the file dialog.
+    await getIt.unregister<ExportCubit>();
+    getIt.registerFactory<ExportCubit>(mockExportCubit);
     await getIt.unregister<AllHabitsCubit>();
     getIt.registerFactory<AllHabitsCubit>(() {
       final cubit = MockAllHabitsCubit();

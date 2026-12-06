@@ -19,14 +19,11 @@ import 'package:fpdart/fpdart.dart';
 final class GetDataExport {
   /// [now] is injected so a test can fix the time.
   new({
-    required HabitRepository habits,
-    required CompletionRepository completions,
-    required PreferencesRepository preferences,
+    required this._habits,
+    required this._completions,
+    required this._preferences,
     DateTime Function()? now,
-  }) : _habits = habits,
-       _completions = completions,
-       _preferences = preferences,
-       _now = now ?? DateTime.now;
+  }) : _now = now ?? DateTime.now;
 
   final HabitRepository _habits;
   final CompletionRepository _completions;

@@ -667,4 +667,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String habitReminderAt(String time) {
     return 'تذكير الساعة $time';
   }
+
+  @override
+  String get profileData => 'بياناتك';
+
+  @override
+  String get exportData => 'تصدير البيانات';
+
+  @override
+  String get exportDataHint =>
+      'احفظ نسخة من عاداتك وإنجازاتك وإعداداتك في ملف JSON. الاستيراد من الملف غير متاح بعد.';
+
+  @override
+  String get exportDataWorking => 'جارٍ التصدير';
+
+  @override
+  String get exportDataSaved => 'تم تصدير بياناتك';
+
+  @override
+  String get exportDataFailed => 'تعذّر تصدير بياناتك';
 }

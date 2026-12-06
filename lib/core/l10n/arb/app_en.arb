@@ -834,5 +834,29 @@
                 "type": "String"
             }
         }
+    },
+    "profileData": "Your data",
+    "@profileData": {
+        "description": "Heading of the section on the profile page that holds the export button."
+    },
+    "exportData": "Export data",
+    "@exportData": {
+        "description": "Button that saves a copy of the user's data as a file."
+    },
+    "exportDataHint": "Save a copy of your habits, check-ins and settings as a JSON file. Importing it back is not available yet.",
+    "@exportDataHint": {
+        "description": "Explains what the export button saves, under the Your data heading."
+    },
+    "exportDataWorking": "Exporting",
+    "@exportDataWorking": {
+        "description": "Screen-reader label of the export button while it works."
+    },
+    "exportDataSaved": "Your data was exported",
+    "@exportDataSaved": {
+        "description": "Message shown after the export file was saved."
+    },
+    "exportDataFailed": "Couldn't export your data",
+    "@exportDataFailed": {
+        "description": "Message shown when the export file could not be saved."
     }
 }

@@ -176,5 +176,11 @@
     "reminderLateTitle": "قد تتأخر تذكيراتك",
     "reminderLateMessage": "اسمح بالمنبّهات والتذكيرات لتصل في موعدها.",
     "reminderLateAction": "السماح",
-    "habitReminderAt": "تذكير الساعة {time}"
+    "habitReminderAt": "تذكير الساعة {time}",
+    "profileData": "بياناتك",
+    "exportData": "تصدير البيانات",
+    "exportDataHint": "احفظ نسخة من عاداتك وإنجازاتك وإعداداتك في ملف JSON. الاستيراد من الملف غير متاح بعد.",
+    "exportDataWorking": "جارٍ التصدير",
+    "exportDataSaved": "تم تصدير بياناتك",
+    "exportDataFailed": "تعذّر تصدير بياناتك"
 }

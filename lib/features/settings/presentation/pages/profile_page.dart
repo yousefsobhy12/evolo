@@ -15,6 +15,7 @@ import 'package:evolo/core/widgets/pill_segmented_button.dart';
 import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/habits/presentation/utils/week_start_weekday.dart';
+import 'package:evolo/features/settings/presentation/widgets/export_data_section.dart';
 import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -40,7 +41,8 @@ DateTime _sampleOf(WeekStart day) => DateTime(2024, 1, 1 + day.weekday.index);
 /// settings come next.
 ///
 /// The preferences are loaded before the app starts, so there is no loading or
-/// empty state. A failed save shows a SnackBar.
+/// empty state. A failed save shows a SnackBar. The export button needs an
+/// `ExportCubit` above this page.
 class ProfilePage extends StatelessWidget {
   const new({super.key});
 
@@ -166,6 +168,11 @@ class ProfilePage extends StatelessWidget {
                         selected: state.preferences.weekStart,
                         onChanged: preferences.setWeekStart,
                       ),
+                    ),
+                    AppSpacing.s24.vSpace,
+                    _Section(
+                      title: l10n.profileData,
+                      child: const ExportDataSection(),
                     ),
                   ],
                 ),

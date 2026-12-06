@@ -646,4 +646,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String habitReminderAt(String time) {
     return 'Reminder at $time';
   }
+
+  @override
+  String get profileData => 'Your data';
+
+  @override
+  String get exportData => 'Export data';
+
+  @override
+  String get exportDataHint =>
+      'Save a copy of your habits, check-ins and settings as a JSON file. Importing it back is not available yet.';
+
+  @override
+  String get exportDataWorking => 'Exporting';
+
+  @override
+  String get exportDataSaved => 'Your data was exported';
+
+  @override
+  String get exportDataFailed => 'Couldn\'t export your data';
 }

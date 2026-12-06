@@ -151,7 +151,7 @@ void main() {
   });
 
   test('Arabic, emoji and quotes survive a round trip', () {
-    const name = 'قراءة "كتاب" 📚\\';
+    const name = r'قراءة "كتاب" 📚\';
     final json = decode(
       export(
         habits: [habit(name: name)],
@@ -163,7 +163,7 @@ void main() {
     expect((json['profile']! as Map)['name'], 'يوسف');
   });
 
-  test('Arabic is written as it is, not as \\u escapes', () {
+  test(r'Arabic is written as it is, not as \u escapes', () {
     final text = encoder.encode(
       export(preferences: const UserPreferences(name: 'يوسف')),
     );

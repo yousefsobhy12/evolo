@@ -16,9 +16,9 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fake_preferences_repository.dart';
 
-class MockHabitRepository extends Mock implements HabitRepository {}
+class MockHabitRepository extends Mock implements HabitRepository;
 
-class MockCompletionRepository extends Mock implements CompletionRepository {}
+class MockCompletionRepository extends Mock implements CompletionRepository;
 
 void main() {
   late MockHabitRepository habitRepository;

@@ -5,6 +5,7 @@ import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart
 import 'package:evolo/core/router/app_router.dart';
 import 'package:evolo/features/habits/habits_injection.dart';
 import 'package:evolo/features/reminders/reminders_injection.dart';
+import 'package:evolo/features/settings/settings_injection.dart';
 import 'package:evolo/features/stats/stats_injection.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
@@ -34,4 +35,5 @@ Future<void> configureDependencies() async {
   registerHabitsFeature(getIt);
   registerStatsFeature(getIt);
   registerRemindersFeature(getIt);
+  registerSettingsFeature(getIt);
 }

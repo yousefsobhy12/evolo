@@ -8,17 +8,21 @@ import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart
 import 'package:evolo/core/theme/app_theme.dart';
 import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
+import 'package:evolo/features/settings/presentation/cubit/export_cubit.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
 import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fake_preferences_repository.dart';
+import '../../../../helpers/mock_export_cubit.dart';
 
 void main() {
   late FakePreferencesRepository repository;
   late PreferencesCubit cubit;
+  late MockExportCubit exportCubit;
 
   /// The real cubit driving a real app, like `EvoloApp`, so a tap is seen
   /// all the way to the screen. `pumpApp` cannot do this: its language and
@@ -46,6 +50,7 @@ void main() {
       ),
     );
     cubit = PreferencesCubit(repository, deviceLocale: locale);
+    exportCubit = mockExportCubit();
     addTearDown(cubit.close);
     await cubit.load();
 
@@ -68,7 +73,10 @@ void main() {
                   .copyWith(textScaler: TextScaler.linear(textScale)),
               child: child!,
             ),
-            home: const ProfilePage(),
+            home: BlocProvider<ExportCubit>.value(
+              value: exportCubit,
+              child: const ProfilePage(),
+            ),
           ),
         ),
       ),
@@ -397,6 +405,39 @@ void main() {
 
       expect(find.text('الاسم'), findsOneWidget);
       expect(find.text('اختياري'), findsOneWidget);
+    });
+  });
+
+  group('data', () {
+    Future<void> showExport(WidgetTester tester) async {
+      final button = find.text('Export data');
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('has a title and the export button', (tester) async {
+      await pump(tester);
+      await showExport(tester);
+
+      expect(find.text('Your data'), findsOneWidget);
+      expect(find.text('Export data'), findsOneWidget);
+    });
+
+    testWidgets('the button exports', (tester) async {
+      await pump(tester);
+      await showExport(tester);
+
+      await tester.tap(find.text('Export data'));
+
+      verify(exportCubit.export).called(1);
+    });
+
+    testWidgets('in Arabic it has its own title', (tester) async {
+      await pump(tester, locale: const Locale('ar'));
+      await tester.ensureVisible(find.text('تصدير البيانات'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('بياناتك'), findsOneWidget);
     });
   });
 

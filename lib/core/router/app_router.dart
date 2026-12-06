@@ -17,6 +17,7 @@ import 'package:evolo/features/habits/presentation/pages/today_page.dart';
 import 'package:evolo/features/reminders/presentation/cubit/reminder_permission_cubit.dart';
 import 'package:evolo/features/reminders/presentation/cubit/reminder_prompt_cubit.dart';
 import 'package:evolo/features/reminders/presentation/widgets/today_reminder_card.dart';
+import 'package:evolo/features/settings/presentation/cubit/export_cubit.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:evolo/features/stats/presentation/pages/stats_page.dart';
@@ -88,10 +89,14 @@ GoRouter createAppRouter() {
           ),
           StatefulShellBranch(
             routes: [
-              // Its cubit (the preferences) lives above the whole app.
+              // The preferences cubit lives above the whole app. The export
+              // button's cubit belongs to this page.
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (context, state) => const ProfilePage(),
+                builder: (context, state) => BlocProvider(
+                  create: (_) => getIt<ExportCubit>(),
+                  child: const ProfilePage(),
+                ),
               ),
             ],
           ),

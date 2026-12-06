@@ -1165,6 +1165,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminder at {time}'**
   String habitReminderAt(String time);
+
+  /// Heading of the section on the profile page that holds the export button.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get profileData;
+
+  /// Button that saves a copy of the user's data as a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get exportData;
+
+  /// Explains what the export button saves, under the Your data heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy of your habits, check-ins and settings as a JSON file. Importing it back is not available yet.'**
+  String get exportDataHint;
+
+  /// Screen-reader label of the export button while it works.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting'**
+  String get exportDataWorking;
+
+  /// Message shown after the export file was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data was exported'**
+  String get exportDataSaved;
+
+  /// Message shown when the export file could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export your data'**
+  String get exportDataFailed;
 }
 
 class _AppLocalizationsDelegate
