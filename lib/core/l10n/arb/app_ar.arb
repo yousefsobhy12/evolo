@@ -121,6 +121,7 @@
     "profileLanguage": "اللغة",
     "profileAppearance": "المظهر",
     "profileDigits": "شكل الأرقام",
+    "profileWeekStart": "أول يوم في الأسبوع",
     "themeLight": "فاتح",
     "themeDark": "داكن",
     "themeSystem": "النظام",

@@ -190,7 +190,7 @@ void main() {
     }
 
     List<double> centersX(WidgetTester tester) => [
-      for (final day in WeekdayPicker.displayOrder)
+      for (final day in WeekdayPicker.orderFrom(Weekday.saturday))
         tester.getCenter(find.byKey(ValueKey('day-${day.name}'))).dx,
     ];
 
@@ -199,9 +199,14 @@ void main() {
     ) async {
       await pump(tester);
 
-      expect(WeekdayPicker.displayOrder.first, Weekday.saturday);
       final xs = centersX(tester);
       expect(xs, equals(List.of(xs)..sort()));
+    });
+
+    test('the order can start on any of the choices', () {
+      expect(WeekdayPicker.orderFrom(Weekday.monday).first, Weekday.monday);
+      expect(WeekdayPicker.orderFrom(Weekday.monday).last, Weekday.sunday);
+      expect(WeekdayPicker.orderFrom(Weekday.sunday).toSet(), hasLength(7));
     });
 
     testWidgets('starts with Saturday: right to left in Arabic', (

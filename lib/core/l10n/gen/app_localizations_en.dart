@@ -432,6 +432,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDigits => 'Numbers';
 
   @override
+  String get profileWeekStart => 'First day of the week';
+
+  @override
   String get themeLight => 'Light';
 
   @override

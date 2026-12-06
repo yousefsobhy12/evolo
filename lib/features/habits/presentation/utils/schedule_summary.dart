@@ -1,6 +1,8 @@
 import 'package:evolo/core/l10n/app_formatters.dart';
 import 'package:evolo/core/l10n/l10n.dart';
+import 'package:evolo/core/preferences/presentation/week_start_scope.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/presentation/utils/week_start_weekday.dart';
 import 'package:evolo/features/habits/presentation/widgets/weekday_picker.dart';
 import 'package:flutter/widgets.dart';
 
@@ -14,7 +16,9 @@ String scheduleSummary(BuildContext context, Set<Weekday> days) {
       ? '، '
       : ', ';
   return [
-    for (final day in WeekdayPicker.displayOrder)
+    for (final day in WeekdayPicker.orderFrom(
+      WeekStartScope.of(context).weekday,
+    ))
       if (days.contains(day))
         // Any date works, only its weekday matters: 2024-01-01 is a Monday.
         formatters.weekdayShort(DateTime(2024, 1, 1 + day.index)),

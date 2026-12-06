@@ -444,6 +444,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileDigits => 'شكل الأرقام';
 
   @override
+  String get profileWeekStart => 'أول يوم في الأسبوع';
+
+  @override
   String get themeLight => 'فاتح';
 
   @override

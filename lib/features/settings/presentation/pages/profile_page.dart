@@ -1,4 +1,5 @@
 import 'package:evolo/core/extensions/extensions.dart';
+import 'package:evolo/core/l10n/app_formatters.dart';
 import 'package:evolo/core/l10n/digit_style.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
@@ -12,6 +13,7 @@ import 'package:evolo/core/widgets/page_status_bar.dart';
 import 'package:evolo/core/widgets/pill_segmented_button.dart';
 import 'package:evolo/core/widgets/profile_avatar_placeholder.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
+import 'package:evolo/features/habits/presentation/utils/week_start_weekday.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,8 +30,12 @@ const _arabicIndicSample = '١٢٣';
 
 const double _avatarSize = 96;
 
-/// The profile tab: the avatar, the language and the theme. Both choices are
-/// saved. The name, the avatar picker and the other settings come next.
+/// Any date with that weekday: 2024-01-01 is a Monday.
+DateTime _sampleOf(WeekStart day) => DateTime(2024, 1, 1 + day.weekday.index);
+
+/// The profile tab: the avatar, the language, the theme and the week start.
+/// Every choice is saved. The name, the avatar picker and the other settings
+/// come next.
 ///
 /// The preferences are loaded before the app starts, so there is no loading or
 /// empty state. A failed save shows a SnackBar.
@@ -113,6 +119,18 @@ class ProfilePage extends StatelessWidget {
                         },
                         selected: state.preferences.themeMode,
                         onChanged: preferences.setThemeMode,
+                      ),
+                    ),
+                    AppSpacing.s24.vSpace,
+                    _Section(
+                      title: l10n.profileWeekStart,
+                      child: PillSegmentedButton<WeekStart>(
+                        options: {
+                          for (final day in WeekStart.values)
+                            day: context.formatters.weekdayFull(_sampleOf(day)),
+                        },
+                        selected: state.preferences.weekStart,
+                        onChanged: preferences.setWeekStart,
                       ),
                     ),
                   ],

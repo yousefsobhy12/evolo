@@ -1,10 +1,13 @@
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/app_formatters.dart';
+import 'package:evolo/core/preferences/presentation/week_start_scope.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
+import 'package:evolo/features/habits/presentation/utils/week_start_weekday.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Seven day circles, Saturday first (same order as the Today day strip; the
-/// row mirrors by itself in RTL). Tapping toggles a day.
+/// Seven day circles, starting with the chosen first day of the week (same
+/// order as the Today day strip; the row mirrors by itself in RTL). Tapping
+/// toggles a day.
 class WeekdayPicker extends StatelessWidget {
   const new({
     required this.selected,
@@ -17,15 +20,10 @@ class WeekdayPicker extends StatelessWidget {
   final ValueChanged<Weekday> onToggle;
   final bool enabled;
 
-  /// Saturday first.
-  static const List<Weekday> displayOrder = [
-    Weekday.saturday,
-    Weekday.sunday,
-    Weekday.monday,
-    Weekday.tuesday,
-    Weekday.wednesday,
-    Weekday.thursday,
-    Weekday.friday,
+  /// The seven days, starting with [first].
+  static List<Weekday> orderFrom(Weekday first) => [
+    for (var i = 0; i < Weekday.values.length; i++)
+      Weekday.values[(first.index + i) % Weekday.values.length],
   ];
 
   @override
@@ -34,7 +32,7 @@ class WeekdayPicker extends StatelessWidget {
       opacity: enabled ? 1 : 0.5,
       child: Row(
         children: [
-          for (final day in displayOrder)
+          for (final day in orderFrom(WeekStartScope.of(context).weekday))
             _DayOption(
               key: ValueKey('day-${day.name}'),
               weekday: day,

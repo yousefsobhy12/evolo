@@ -238,6 +238,18 @@ void main() {
     });
   });
 
+  testWidgets('the week start is saved', (tester) async {
+    await pump(tester);
+    await tester.ensureVisible(find.text('Monday'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Monday'));
+    await tester.pumpAndSettle();
+
+    expect(repository.stored.weekStart, WeekStart.monday);
+    expect(selectionOf<WeekStart>(tester), {WeekStart.monday});
+  });
+
   group('fits a 360 wide phone with big text', () {
     for (final locale in [const Locale('en'), const Locale('ar')]) {
       for (final mode in [AppThemeMode.light, AppThemeMode.dark]) {

@@ -81,6 +81,24 @@ void main() {
     expect(await loaded(), const UserPreferences());
   });
 
+  test('watches the week start, skipping writes to other settings', () async {
+    final seen = <WeekStart>[];
+    final subscription = repository.watchWeekStart().listen(
+      (result) => result.fold((failure) => fail('$failure'), seen.add),
+    );
+    addTearDown(subscription.cancel);
+    Future<void> settle() =>
+        Future<void>.delayed(const Duration(milliseconds: 50));
+
+    await settle();
+    await repository.saveThemeMode(AppThemeMode.dark);
+    await settle();
+    await repository.saveWeekStart(WeekStart.monday);
+    await settle();
+
+    expect(seen, [WeekStart.saturday, WeekStart.monday]);
+  });
+
   test('a database error comes back as a failure', () async {
     await database.customStatement('DROP TABLE app_settings');
 

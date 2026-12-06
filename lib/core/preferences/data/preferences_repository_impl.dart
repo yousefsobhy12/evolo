@@ -41,6 +41,21 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   });
 
   @override
+  Stream<Either<Failure, WeekStart>> watchWeekStart() {
+    final query = _database.select(_database.appSettings)
+      ..where((row) => row.settingKey.equals(weekStartKey));
+    return query
+        .watchSingleOrNull()
+        .mapToEither(
+          (row) =>
+              WeekStart.values.asNameMap()[row?.settingValue] ??
+              const UserPreferences().weekStart,
+        )
+        // Drift runs the query again after any write to the table.
+        .distinct();
+  }
+
+  @override
   Future<Either<Failure, Unit>> saveLanguage(AppLanguage language) =>
       _write(languageKey, language.name);
 

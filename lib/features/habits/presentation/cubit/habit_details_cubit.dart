@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:evolo/core/errors/failure.dart';
+import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
+import 'package:evolo/core/preferences/domain/repositories/preferences_repository.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/features/habits/domain/entities/completion.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
@@ -10,6 +12,7 @@ import 'package:evolo/features/habits/domain/repositories/completion_repository.
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:evolo/features/habits/domain/usecases/get_habit_history.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_details_state.dart';
+import 'package:evolo/features/habits/presentation/utils/week_start_weekday.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 
@@ -22,7 +25,8 @@ class HabitDetailsCubit extends Cubit<HabitDetailsState> {
   new(
     this._habitRepository,
     this._completionRepository,
-    this._getHabitHistory, {
+    this._getHabitHistory,
+    PreferencesRepository preferences, {
     required this._habitId,
     this._weekStart = Weekday.saturday,
     DateTime Function()? now,
@@ -30,13 +34,14 @@ class HabitDetailsCubit extends Cubit<HabitDetailsState> {
        _today = CalendarDay.fromDateTime((now ?? DateTime.now)()),
        super(const HabitDetailsState()) {
     _subscribe();
+    _watchWeekStart(preferences);
   }
 
   final HabitRepository _habitRepository;
   final CompletionRepository _completionRepository;
   final GetHabitHistory _getHabitHistory;
   final String _habitId;
-  final Weekday _weekStart;
+  Weekday _weekStart;
   final DateTime Function() _now;
 
   CalendarDay _today;
@@ -52,6 +57,7 @@ class HabitDetailsCubit extends Cubit<HabitDetailsState> {
   bool _isClosing = false;
 
   StreamSubscription<Either<Failure, List<Habit>>>? _habitsSubscription;
+  StreamSubscription<Either<Failure, WeekStart>>? _weekStartSubscription;
   StreamSubscription<Either<Failure, List<Completion>>>?
   _completionsSubscription;
 
@@ -98,6 +104,7 @@ class HabitDetailsCubit extends Cubit<HabitDetailsState> {
   @override
   Future<void> close() async {
     _isClosing = true;
+    await _weekStartSubscription?.cancel();
     await _cancelSubscriptions();
     return await super.close();
   }
@@ -114,6 +121,17 @@ class HabitDetailsCubit extends Cubit<HabitDetailsState> {
     await _completionsSubscription?.cancel();
     _habitsSubscription = null;
     _completionsSubscription = null;
+  }
+
+  void _watchWeekStart(PreferencesRepository preferences) {
+    _weekStartSubscription = preferences.watchWeekStart().listen(
+      // A failed read keeps the week as it is: it must not break the screen.
+      (result) => result.fold((_) {}, (weekStart) {
+        if (weekStart.weekday == _weekStart) return;
+        _weekStart = weekStart.weekday;
+        _publish();
+      }),
+    );
   }
 
   void _onHabits(Either<Failure, List<Habit>> result) {

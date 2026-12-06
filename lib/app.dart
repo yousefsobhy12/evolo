@@ -3,6 +3,7 @@ import 'package:evolo/core/l10n/digit_style_scope.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
+import 'package:evolo/core/preferences/presentation/week_start_scope.dart';
 import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/core/theme/app_theme.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
@@ -25,8 +26,7 @@ class EvoloApp extends StatelessWidget {
           // A save error must not rebuild the whole app.
           buildWhen: (previous, current) =>
               previous.locale != current.locale ||
-              previous.themeMode != current.themeMode ||
-              previous.preferences.digitStyle != current.preferences.digitStyle,
+              previous.preferences != current.preferences,
           builder: (context, state) {
             return MaterialApp.router(
               debugShowCheckedModeBanner: false,
@@ -47,7 +47,10 @@ class EvoloApp extends StatelessWidget {
               // Above the navigator, so pages and dialogs all see it.
               builder: (context, child) => DigitStyleScope(
                 digitStyle: state.preferences.digitStyle,
-                child: child!,
+                child: WeekStartScope(
+                  weekStart: state.preferences.weekStart,
+                  child: child!,
+                ),
               ),
             );
           },

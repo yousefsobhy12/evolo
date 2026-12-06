@@ -545,6 +545,10 @@
     "@profileDigits": {
         "description": "Title above the choice between 123 and Arabic-Indic digits."
     },
+    "profileWeekStart": "First day of the week",
+    "@profileWeekStart": {
+        "description": "Title above the choice of the day a week starts on."
+    },
     "themeLight": "Light",
     "@themeLight": {
         "description": "The light theme option."

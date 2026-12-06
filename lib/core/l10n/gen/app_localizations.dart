@@ -824,6 +824,12 @@ abstract class AppLocalizations {
   /// **'Numbers'**
   String get profileDigits;
 
+  /// Title above the choice of the day a week starts on.
+  ///
+  /// In en, this message translates to:
+  /// **'First day of the week'**
+  String get profileWeekStart;
+
   /// The light theme option.
   ///
   /// In en, this message translates to:

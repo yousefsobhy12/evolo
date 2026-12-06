@@ -1,4 +1,6 @@
 import 'package:evolo/core/database/app_database.dart';
+import 'package:evolo/core/preferences/domain/repositories/preferences_repository.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/features/habits/data/repositories/completion_repository_impl.dart';
 import 'package:evolo/features/habits/data/repositories/habit_repository_impl.dart';
 import 'package:evolo/features/habits/domain/repositories/completion_repository.dart';
@@ -12,6 +14,7 @@ import 'package:evolo/features/habits/presentation/cubit/habit_details_cubit.dar
 import 'package:evolo/features/habits/presentation/cubit/habit_form_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_cubit.dart';
 import 'package:evolo/features/habits/presentation/utils/habit_icons.dart';
+import 'package:evolo/features/habits/presentation/utils/week_start_weekday.dart';
 import 'package:get_it/get_it.dart';
 
 /// Registers everything the habits feature needs.
@@ -46,6 +49,9 @@ void registerHabitsFeature(GetIt getIt) {
         getIt<HabitRepository>(),
         getIt<CompletionRepository>(),
         getIt<GetTodayItems>(),
+        getIt<PreferencesRepository>(),
+        weekStart:
+            getIt<PreferencesCubit>().state.preferences.weekStart.weekday,
       ),
     )
     ..registerFactory<AllHabitsCubit>(
@@ -57,6 +63,9 @@ void registerHabitsFeature(GetIt getIt) {
         getIt<HabitRepository>(),
         getIt<CompletionRepository>(),
         getIt<GetHabitHistory>(),
+        getIt<PreferencesRepository>(),
+        weekStart:
+            getIt<PreferencesCubit>().state.preferences.weekStart.weekday,
         habitId: habitId,
       ),
     )

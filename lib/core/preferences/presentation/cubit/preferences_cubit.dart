@@ -49,6 +49,11 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     () => _repository.saveDigitStyle(digitStyle),
   );
 
+  Future<void> setWeekStart(WeekStart weekStart) => _change(
+    state.preferences.copyWith(weekStart: weekStart),
+    () => _repository.saveWeekStart(weekStart),
+  );
+
   /// Shows the choice first and saves it after, so the screen never waits.
   Future<void> _change(
     UserPreferences preferences,

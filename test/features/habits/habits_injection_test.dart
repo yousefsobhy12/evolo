@@ -17,6 +17,8 @@ import 'package:evolo/features/habits/presentation/cubit/today_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../helpers/register_preferences.dart';
+
 void main() {
   late GetIt getIt;
 
@@ -32,6 +34,7 @@ void main() {
       ),
       dispose: (database) => database.close(),
     );
+    registerPreferences(getIt);
     registerHabitsFeature(getIt);
   });
 

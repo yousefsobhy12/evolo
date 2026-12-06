@@ -13,6 +13,8 @@ import 'package:evolo/features/habits/presentation/cubit/habit_details_state.dar
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 
+import '../../helpers/register_preferences.dart';
+
 /// The details Cubit as the Router will get it:
 /// `getIt<HabitDetailsCubit>(param1: habitId)`, on a real database.
 void main() {
@@ -30,6 +32,7 @@ void main() {
       ),
       dispose: (database) => database.close(),
     );
+    registerPreferences(getIt);
     registerHabitsFeature(getIt);
   });
 

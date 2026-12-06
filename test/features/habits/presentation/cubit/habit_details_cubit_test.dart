@@ -17,6 +17,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fake_preferences_repository.dart';
+
 class MockHabitRepository extends Mock implements HabitRepository;
 
 class MockCompletionRepository extends Mock implements CompletionRepository;
@@ -51,8 +53,10 @@ void main() {
   late StreamController<Either<Failure, List<Habit>>> habitsStream;
   late StreamController<Either<Failure, List<Completion>>> completionsStream;
   late DateTime currentTime;
+  late FakePreferencesRepository preferences;
 
   setUp(() {
+    preferences = FakePreferencesRepository();
     currentTime = DateTime(2026, 3, 18, 14);
     habitRepository = MockHabitRepository();
     completionRepository = MockCompletionRepository();
@@ -75,6 +79,7 @@ void main() {
     habitRepository,
     completionRepository,
     const GetHabitHistory(),
+    preferences,
     habitId: 'h1',
     now: () => currentTime,
   );

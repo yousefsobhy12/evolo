@@ -8,6 +8,10 @@ import 'package:fpdart/fpdart.dart';
 abstract interface class PreferencesRepository {
   Future<Either<Failure, UserPreferences>> load();
 
+  /// The saved week start, and again each time it changes. The screens that
+  /// are already open follow it.
+  Stream<Either<Failure, WeekStart>> watchWeekStart();
+
   Future<Either<Failure, Unit>> saveLanguage(AppLanguage language);
 
   Future<Either<Failure, Unit>> saveThemeMode(AppThemeMode themeMode);

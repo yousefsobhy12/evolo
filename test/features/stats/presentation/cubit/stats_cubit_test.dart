@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/core/errors/failure.dart';
+import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/features/habits/domain/entities/completion.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
@@ -17,6 +18,8 @@ import 'package:evolo/features/stats/presentation/cubit/stats_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/fake_preferences_repository.dart';
 
 class MockHabitRepository extends Mock implements HabitRepository;
 
@@ -50,8 +53,10 @@ void main() {
   late StreamController<Either<Failure, List<Habit>>> habitsStream;
   late StreamController<Either<Failure, List<Completion>>> completionsStream;
   late DateTime currentTime;
+  late FakePreferencesRepository preferences;
 
   setUp(() {
+    preferences = FakePreferencesRepository();
     currentTime = DateTime(2026, 3, 18, 14);
     habitRepository = MockHabitRepository();
     completionRepository = MockCompletionRepository();
@@ -74,6 +79,7 @@ void main() {
     habitRepository,
     completionRepository,
     const GetHabitStats(),
+    preferences,
     weekStart: weekStart,
     now: () => currentTime,
   );
@@ -128,7 +134,9 @@ void main() {
       expect(cubit.state.isEmpty, isFalse);
     });
 
-    test('the week start is a parameter', () async {
+    test('starts on the saved week start', () async {
+      // In the app both come from the same saved setting.
+      preferences.stored = const UserPreferences(weekStart: WeekStart.sunday);
       final cubit = buildCubit(weekStart: Weekday.sunday);
       addTearDown(cubit.close);
       deliver();
@@ -136,6 +144,15 @@ void main() {
 
       expect(cubit.state.report?.start, march(15));
       expect(cubit.state.report?.rate, rate(3, 3));
+    });
+
+    test('an open screen follows a new week start', () async {
+      final cubit = await loaded();
+
+      await preferences.saveWeekStart(WeekStart.sunday);
+      await pump();
+
+      expect(cubit.state.report?.start, march(15));
     });
 
     test('no habits is a loaded, empty state', () async {
