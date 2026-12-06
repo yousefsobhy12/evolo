@@ -66,6 +66,15 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     );
   }
 
+  /// A null [avatarKey] removes the avatar.
+  Future<void> setAvatarKey(String? avatarKey) {
+    final key = UserPreferences.normalizeName(avatarKey ?? '');
+    return _change(
+      state.preferences.copyWith(avatarKey: () => key),
+      () => _repository.saveAvatarKey(key),
+    );
+  }
+
   /// Shows the choice first and saves it after, so the screen never waits.
   Future<void> _change(
     UserPreferences preferences,

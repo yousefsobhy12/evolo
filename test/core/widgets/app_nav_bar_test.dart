@@ -1,6 +1,7 @@
 import 'package:evolo/core/theme/app_colors.dart';
 import 'package:evolo/core/utils/breakpoints.dart';
 import 'package:evolo/core/widgets/app_nav_bar.dart';
+import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +13,7 @@ void main() {
     AppNavTab currentTab = AppNavTab.home,
     ValueChanged<AppNavTab>? onTabSelected,
     VoidCallback? onAddPressed,
+    String? avatarKey,
   }) {
     return Scaffold(
       body: const SizedBox.expand(),
@@ -19,6 +21,7 @@ void main() {
         currentTab: currentTab,
         onTabSelected: onTabSelected ?? (_) {},
         onAddPressed: onAddPressed ?? () {},
+        avatarKey: avatarKey,
       ),
     );
   }
@@ -32,6 +35,43 @@ void main() {
         .first;
     return tester.widget<Semantics>(finder);
   }
+
+  group('profile avatar', () {
+    testWidgets('without a key the profile tab is the person icon', (
+      tester,
+    ) async {
+      await pumpApp(tester, home: host());
+
+      expect(find.byIcon(Icons.person_outline), findsOneWidget);
+      expect(find.byType(ProfileAvatar), findsNothing);
+    });
+
+    testWidgets('with a key the profile tab shows the avatar', (tester) async {
+      await pumpApp(tester, home: host(avatarKey: 'preset:03'));
+
+      expect(find.byType(ProfileAvatar), findsOneWidget);
+      expect(find.byIcon(Icons.person_outline), findsNothing);
+      expect(find.byIcon(Icons.person), findsNothing);
+    });
+
+    testWidgets('an unknown key falls back to the person icon', (tester) async {
+      await pumpApp(tester, home: host(avatarKey: 'file:/x.png'));
+
+      expect(find.byIcon(Icons.person_outline), findsOneWidget);
+    });
+
+    testWidgets('the tab is still tappable with an avatar', (tester) async {
+      final tapped = <AppNavTab>[];
+      await pumpApp(
+        tester,
+        home: host(avatarKey: 'preset:03', onTabSelected: tapped.add),
+      );
+
+      await tester.tap(item(AppNavTab.profile));
+
+      expect(tapped, [AppNavTab.profile]);
+    });
+  });
 
   group('taps', () {
     testWidgets('each tab reports itself, the open one too', (tester) async {

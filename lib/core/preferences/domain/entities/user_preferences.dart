@@ -18,6 +18,7 @@ class UserPreferences extends Equatable {
     this.digitStyle = DigitStyle.latin,
     this.weekStart = WeekStart.saturday,
     this.name,
+    this.avatarKey,
   });
 
   static const int maxNameLength = 30;
@@ -49,6 +50,11 @@ class UserPreferences extends Equatable {
   /// never blank and never padded with spaces (see [normalizeName]).
   final String? name;
 
+  /// The avatar the user picked, as a key the UI understands (`preset:03`).
+  /// Null when none. The domain does not know the keys, so a key from a
+  /// newer version of the app is kept as it is.
+  final String? avatarKey;
+
   UserPreferences copyWith({
     AppLanguage? language,
     AppThemeMode? themeMode,
@@ -57,6 +63,7 @@ class UserPreferences extends Equatable {
     // A function, so `() => null` can remove the name: a plain `String?`
     // could not tell "keep it" from "remove it".
     String? Function()? name,
+    String? Function()? avatarKey,
   }) {
     return UserPreferences(
       language: language ?? this.language,
@@ -64,9 +71,17 @@ class UserPreferences extends Equatable {
       digitStyle: digitStyle ?? this.digitStyle,
       weekStart: weekStart ?? this.weekStart,
       name: name != null ? name() : this.name,
+      avatarKey: avatarKey != null ? avatarKey() : this.avatarKey,
     );
   }
 
   @override
-  List<Object?> get props => [language, themeMode, digitStyle, weekStart, name];
+  List<Object?> get props => [
+    language,
+    themeMode,
+    digitStyle,
+    weekStart,
+    name,
+    avatarKey,
+  ];
 }

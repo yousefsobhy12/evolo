@@ -168,6 +168,43 @@ void main() {
     });
   });
 
+  group('avatar key', () {
+    Future<List<AppSettingRow>> rows() =>
+        database.select(database.appSettings).get();
+
+    test('is saved and loaded again', () async {
+      final result = await repository.saveAvatarKey('preset:03');
+
+      expect(result, const Right<Failure, Unit>(unit));
+      expect((await loaded()).avatarKey, 'preset:03');
+    });
+
+    test('a key this version does not know is kept as it is', () async {
+      await repository.saveAvatarKey('file:/avatars/me.png');
+
+      expect((await loaded()).avatarKey, 'file:/avatars/me.png');
+    });
+
+    test('null or a blank key removes it', () async {
+      await repository.saveAvatarKey('preset:03');
+      await repository.saveAvatarKey(null);
+      expect((await loaded()).avatarKey, isNull);
+      expect(await rows(), isEmpty);
+
+      await repository.saveAvatarKey('preset:03');
+      await repository.saveAvatarKey('  ');
+      expect(await rows(), isEmpty);
+    });
+
+    test('does not touch the name', () async {
+      await repository.saveName('Joe');
+      await repository.saveAvatarKey('preset:03');
+      await repository.saveAvatarKey(null);
+
+      expect((await loaded()).name, 'Joe');
+    });
+  });
+
   test('a database error comes back as a failure', () async {
     await database.customStatement('DROP TABLE app_settings');
 
@@ -175,10 +212,12 @@ void main() {
     final write = await repository.saveWeekStart(WeekStart.monday);
     final writeName = await repository.saveName('Joe');
     final removeName = await repository.saveName(null);
+    final avatar = await repository.saveAvatarKey('preset:01');
 
     expect(read, const Left<Failure, UserPreferences>(DatabaseFailure()));
     expect(write, const Left<Failure, Unit>(DatabaseFailure()));
     expect(writeName, const Left<Failure, Unit>(DatabaseFailure()));
     expect(removeName, const Left<Failure, Unit>(DatabaseFailure()));
+    expect(avatar, const Left<Failure, Unit>(DatabaseFailure()));
   });
 }

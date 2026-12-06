@@ -561,6 +561,23 @@
     "@profileWeekStart": {
         "description": "Title above the choice of the day a week starts on."
     },
+    "profileAvatar": "Avatar",
+    "@profileAvatar": {
+        "description": "Title above the avatar choices on the profile screen."
+    },
+    "profileAvatarNone": "No avatar",
+    "@profileAvatarNone": {
+        "description": "Spoken name of the choice that removes the avatar."
+    },
+    "profileAvatarOption": "Avatar {number}",
+    "@profileAvatarOption": {
+        "description": "Spoken name of one avatar choice, numbered from 1.",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
     "profileName": "Name",
     "@profileName": {
         "description": "Title above the optional name field on the profile screen."

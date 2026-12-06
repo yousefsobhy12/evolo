@@ -24,4 +24,7 @@ abstract interface class PreferencesRepository {
   /// [UserPreferences.maxNameLength] is a `ValidationFailure` and nothing is
   /// written.
   Future<Either<Failure, Unit>> saveName(String? name);
+
+  /// A null or blank [avatarKey] removes the avatar.
+  Future<Either<Failure, Unit>> saveAvatarKey(String? avatarKey);
 }

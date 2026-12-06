@@ -836,6 +836,24 @@ abstract class AppLocalizations {
   /// **'First day of the week'**
   String get profileWeekStart;
 
+  /// Title above the avatar choices on the profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar'**
+  String get profileAvatar;
+
+  /// Spoken name of the choice that removes the avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'No avatar'**
+  String get profileAvatarNone;
+
+  /// Spoken name of one avatar choice, numbered from 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar {number}'**
+  String profileAvatarOption(int number);
+
   /// Title above the optional name field on the profile screen.
   ///
   /// In en, this message translates to:

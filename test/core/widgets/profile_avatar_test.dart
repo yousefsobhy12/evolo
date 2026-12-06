@@ -29,6 +29,15 @@ void main() {
       expect(AvatarPresets.assetOf('file:/x.png'), isNull);
     });
 
+    test('there are 12, each with its own file', () {
+      expect(AvatarPresets.keys, hasLength(12));
+      expect(AvatarPresets.keys.toSet(), hasLength(12));
+      expect(
+        AvatarPresets.keys.map(AvatarPresets.assetOf).toSet(),
+        hasLength(12),
+      );
+    });
+
     test('every key has its file in the app', () async {
       for (final key in AvatarPresets.keys) {
         final asset = AvatarPresets.assetOf(key)!;

@@ -9,6 +9,7 @@ import 'package:evolo/core/theme/app_theme.dart';
 import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
+import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +29,7 @@ void main() {
     AppThemeMode themeMode = AppThemeMode.light,
     double textScale = 1,
     String? name,
+    String? avatarKey,
   }) async {
     tester.view
       ..physicalSize = const Size(360, 800)
@@ -40,6 +42,7 @@ void main() {
             : AppLanguage.english,
         themeMode: themeMode,
         name: name,
+        avatarKey: avatarKey,
       ),
     );
     cubit = PreferencesCubit(repository, deviceLocale: locale);
@@ -98,7 +101,10 @@ void main() {
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-      expect(tester.getSize(find.byType(ProfileAvatar)), const Size.square(96));
+      expect(
+        tester.getSize(find.byKey(ProfilePage.largeAvatarKey)),
+        const Size.square(96),
+      );
     });
 
     testWidgets('in Arabic, each language keeps its own name', (tester) async {
@@ -207,6 +213,83 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text("Couldn't save your choice"), findsOneWidget);
+    });
+  });
+
+  group('avatar', () {
+    Future<void> choose(WidgetTester tester, String? key) async {
+      final option = find.byKey(ProfileAvatarPicker.optionKey(key));
+      await tester.ensureVisible(option);
+      await tester.pump();
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+    }
+
+    String? shown(WidgetTester tester) => tester
+        .widget<ProfileAvatar>(
+          find.descendant(
+            of: find.byKey(ProfilePage.largeAvatarKey),
+            matching: find.byType(ProfileAvatar),
+          ),
+        )
+        .avatarKey;
+
+    testWidgets('has a title and 13 options', (tester) async {
+      await pump(tester);
+
+      expect(find.text('Avatar'), findsOneWidget);
+      expect(find.byType(ProfileAvatarPicker), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w.key.toString().contains('avatar-option-'),
+        ),
+        findsNWidgets(13),
+      );
+    });
+
+    testWidgets('starts with no avatar', (tester) async {
+      await pump(tester);
+
+      expect(shown(tester), isNull);
+    });
+
+    testWidgets('shows the saved avatar', (tester) async {
+      await pump(tester, avatarKey: 'preset:05');
+
+      expect(shown(tester), 'preset:05');
+    });
+
+    testWidgets('picking one saves it and shows it large', (tester) async {
+      await pump(tester);
+
+      await choose(tester, 'preset:03');
+
+      expect(repository.stored.avatarKey, 'preset:03');
+      expect(shown(tester), 'preset:03');
+    });
+
+    testWidgets('picking none removes it', (tester) async {
+      await pump(tester, avatarKey: 'preset:03');
+
+      await choose(tester, null);
+
+      expect(repository.stored.avatarKey, isNull);
+      expect(shown(tester), isNull);
+    });
+
+    testWidgets('a failed save is reported', (tester) async {
+      await pump(tester);
+      repository.failure = const DatabaseFailure();
+
+      await choose(tester, 'preset:02');
+
+      expect(find.text("Couldn't save your choice"), findsOneWidget);
+    });
+
+    testWidgets('in Arabic it has its own title', (tester) async {
+      await pump(tester, locale: const Locale('ar'));
+
+      expect(find.text('الصورة الشخصية'), findsOneWidget);
     });
   });
 

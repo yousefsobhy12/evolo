@@ -440,6 +440,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileWeekStart => 'First day of the week';
 
   @override
+  String get profileAvatar => 'Avatar';
+
+  @override
+  String get profileAvatarNone => 'No avatar';
+
+  @override
+  String profileAvatarOption(int number) {
+    return 'Avatar $number';
+  }
+
+  @override
   String get profileName => 'Name';
 
   @override

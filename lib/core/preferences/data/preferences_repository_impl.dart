@@ -16,6 +16,7 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   static const String digitStyleKey = 'digit_style';
   static const String weekStartKey = 'week_start';
   static const String nameKey = 'profile_name';
+  static const String avatarKeyKey = 'profile_avatar';
 
   final AppDatabase _database;
 
@@ -39,6 +40,7 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
             defaults.weekStart,
         // A blank value in the table is read as no name.
         name: UserPreferences.normalizeName(stored[nameKey] ?? ''),
+        avatarKey: UserPreferences.normalizeName(stored[avatarKeyKey] ?? ''),
       ),
     );
   });
@@ -82,6 +84,15 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
 
     final normalized = UserPreferences.normalizeName(raw);
     return normalized == null ? _delete(nameKey) : _write(nameKey, normalized);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> saveAvatarKey(String? avatarKey) {
+    // The same trim-or-nothing rule as the name, without a length limit.
+    final normalized = UserPreferences.normalizeName(avatarKey ?? '');
+    return normalized == null
+        ? _delete(avatarKeyKey)
+        : _write(avatarKeyKey, normalized);
   }
 
   Future<Either<Failure, Unit>> _delete(String key) => guard(() async {

@@ -31,6 +31,7 @@ import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
 import 'package:evolo/features/reminders/presentation/cubit/reminder_prompt_cubit.dart';
 import 'package:evolo/features/reminders/presentation/utils/reminder_texts_builder.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
+import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_state.dart';
 import 'package:evolo/features/stats/presentation/pages/stats_page.dart';
@@ -240,6 +241,8 @@ void main() {
     await pumpApp(tester);
 
     await openTab(tester, AppNavTab.profile);
+    await tester.ensureVisible(find.text('English'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
     await openTab(tester, AppNavTab.home);
@@ -264,6 +267,25 @@ void main() {
 
     // The greeting depends on the real clock, so only the name is checked.
     expect(find.textContaining('\u2068يوسف\u2069'), findsOneWidget);
+  });
+
+  testWidgets('the avatar picked on the profile reaches the tab bar', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(tester.widget<AppNavBar>(find.byType(AppNavBar)).avatarKey, isNull);
+
+    await openTab(tester, AppNavTab.profile);
+    final option = find.byKey(ProfileAvatarPicker.optionKey('preset:03'));
+    await tester.ensureVisible(option);
+    await tester.pump();
+    await tester.tap(option);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<AppNavBar>(find.byType(AppNavBar)).avatarKey,
+      'preset:03',
+    );
   });
 
   testWidgets('opens Theme Showcase and comes back', (tester) async {

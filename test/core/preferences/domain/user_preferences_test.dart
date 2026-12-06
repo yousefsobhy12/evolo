@@ -12,6 +12,7 @@ void main() {
     expect(preferences.digitStyle, DigitStyle.latin);
     expect(preferences.weekStart, WeekStart.saturday);
     expect(preferences.name, isNull);
+    expect(preferences.avatarKey, isNull);
   });
 
   test('copyWith changes each field and keeps the others', () {
@@ -83,6 +84,29 @@ void main() {
       expect(
         UserPreferences.validateName('a' * 31),
         ValidationReason.nameTooLong,
+      );
+    });
+  });
+
+  group('avatar key', () {
+    test('copyWith sets it, keeps it, and a function removes it', () {
+      final picked = const UserPreferences().copyWith(
+        avatarKey: () => 'preset:03',
+      );
+
+      expect(picked.avatarKey, 'preset:03');
+      expect(picked.copyWith(name: () => 'Joe').avatarKey, 'preset:03');
+      expect(picked.copyWith(avatarKey: () => null).avatarKey, isNull);
+    });
+
+    test('is part of the equality', () {
+      expect(
+        const UserPreferences(avatarKey: 'preset:03'),
+        isNot(const UserPreferences(avatarKey: 'preset:04')),
+      );
+      expect(
+        const UserPreferences(avatarKey: 'preset:03'),
+        isNot(const UserPreferences()),
       );
     });
   });

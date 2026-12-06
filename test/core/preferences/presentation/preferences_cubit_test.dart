@@ -162,4 +162,63 @@ void main() {
       expect(next.state.preferences.name, 'Joe');
     });
   });
+
+  group('avatar key', () {
+    blocTest<PreferencesCubit, PreferencesState>(
+      'is saved',
+      build: build,
+      act: (cubit) => cubit.setAvatarKey('preset:03'),
+      expect: () => const [
+        PreferencesState(
+          deviceLanguage: AppLanguage.arabic,
+          preferences: UserPreferences(avatarKey: 'preset:03'),
+        ),
+      ],
+      verify: (_) => expect(repository.stored.avatarKey, 'preset:03'),
+    );
+
+    blocTest<PreferencesCubit, PreferencesState>(
+      'null removes it',
+      setUp: () =>
+          repository.stored = const UserPreferences(avatarKey: 'preset:03'),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.setAvatarKey(null);
+      },
+      skip: 1,
+      expect: () => const [
+        PreferencesState(deviceLanguage: AppLanguage.arabic),
+      ],
+      verify: (_) => expect(repository.stored.avatarKey, isNull),
+    );
+
+    blocTest<PreferencesCubit, PreferencesState>(
+      'the same key again does not save again',
+      build: build,
+      act: (cubit) async {
+        await cubit.setAvatarKey('preset:03');
+        await cubit.setAvatarKey('preset:03');
+      },
+      verify: (_) => expect(repository.saves, 1),
+    );
+
+    blocTest<PreferencesCubit, PreferencesState>(
+      'a failed save keeps the choice and reports the failure',
+      setUp: () => repository.failure = const DatabaseFailure(),
+      build: build,
+      act: (cubit) => cubit.setAvatarKey('preset:03'),
+      expect: () => const [
+        PreferencesState(
+          deviceLanguage: AppLanguage.arabic,
+          preferences: UserPreferences(avatarKey: 'preset:03'),
+        ),
+        PreferencesState(
+          deviceLanguage: AppLanguage.arabic,
+          preferences: UserPreferences(avatarKey: 'preset:03'),
+          saveFailure: DatabaseFailure(),
+        ),
+      ],
+    );
+  });
 }

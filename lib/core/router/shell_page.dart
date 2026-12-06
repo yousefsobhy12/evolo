@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/widgets/app_nav_bar.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,15 +37,21 @@ class ShellPage extends StatelessWidget {
         extendBody: true,
         body: navigationShell,
         // SnackBars still show above a bar in this slot.
-        bottomNavigationBar: AppNavBar(
-          currentTab: currentTab,
-          onTabSelected: (tab) => navigationShell.goBranch(
-            tab.index,
-            // Tapping the open tab goes back to its first page.
-            initialLocation: tab == currentTab,
-          ),
-          onAddPressed: () => unawaited(context.push(AppRoutes.newHabit)),
-        ),
+        // The preferences cubit lives above the whole app.
+        bottomNavigationBar:
+            BlocSelector<PreferencesCubit, PreferencesState, String?>(
+              selector: (state) => state.preferences.avatarKey,
+              builder: (context, avatarKey) => AppNavBar(
+                currentTab: currentTab,
+                avatarKey: avatarKey,
+                onTabSelected: (tab) => navigationShell.goBranch(
+                  tab.index,
+                  // Tapping the open tab goes back to its first page.
+                  initialLocation: tab == currentTab,
+                ),
+                onAddPressed: () => unawaited(context.push(AppRoutes.newHabit)),
+              ),
+            ),
       ),
     );
   }

@@ -15,6 +15,7 @@ import 'package:evolo/core/widgets/pill_segmented_button.dart';
 import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/habits/presentation/utils/week_start_weekday.dart';
+import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,14 +35,17 @@ const double _avatarSize = 96;
 /// Any date with that weekday: 2024-01-01 is a Monday.
 DateTime _sampleOf(WeekStart day) => DateTime(2024, 1, 1 + day.weekday.index);
 
-/// The profile tab: the avatar, the name, the language, the theme and the
-/// week start. Every choice is saved as it is made. The avatar picker and the
-/// other settings come next.
+/// The profile tab: the avatar and its picker, the name, the language, the
+/// theme and the week start. Every choice is saved as it is made. The other
+/// settings come next.
 ///
 /// The preferences are loaded before the app starts, so there is no loading or
 /// empty state. A failed save shows a SnackBar.
 class ProfilePage extends StatelessWidget {
   const new({super.key});
+
+  /// The large avatar at the top, for tests.
+  static const ValueKey<String> largeAvatarKey = ValueKey('profile-avatar');
 
   @override
   Widget build(BuildContext context) {
@@ -74,13 +78,30 @@ class ProfilePage extends StatelessWidget {
                       title: l10n.navProfile,
                       trailing: kDebugMode ? const DevMenuButton() : null,
                     ),
-                    // TEMPORARY: one fixed avatar to check that the SVG draws.
-                    // The picker and the saved choice come next.
-                    const ProfileAvatar(
-                      avatarKey: 'preset:01',
-                      size: _avatarSize,
+                    SizedBox.square(
+                      key: largeAvatarKey,
+                      dimension: _avatarSize,
+                      // A new avatar fades in over the old one.
+                      child: AnimatedSwitcher(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : AppMotion.select,
+                        child: ProfileAvatar(
+                          key: ValueKey(state.preferences.avatarKey),
+                          avatarKey: state.preferences.avatarKey,
+                          size: _avatarSize,
+                        ),
+                      ),
                     ).centered(),
-                    AppSpacing.s32.vSpace,
+                    AppSpacing.s24.vSpace,
+                    _Section(
+                      title: l10n.profileAvatar,
+                      child: ProfileAvatarPicker(
+                        selectedKey: state.preferences.avatarKey,
+                        onSelected: preferences.setAvatarKey,
+                      ),
+                    ),
+                    AppSpacing.s24.vSpace,
                     _Section(
                       title: l10n.profileName,
                       child: _NameField(

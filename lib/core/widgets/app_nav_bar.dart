@@ -3,6 +3,8 @@ import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/utils/breakpoints.dart';
+import 'package:evolo/core/widgets/avatar_presets.dart';
+import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The tabs of the bottom bar, in the order they are drawn from the start
@@ -22,10 +24,14 @@ class AppNavBar extends StatelessWidget {
     required this.currentTab,
     required this.onTabSelected,
     required this.onAddPressed,
+    this.avatarKey,
     super.key,
   });
 
   final AppNavTab currentTab;
+
+  /// The avatar the profile tab shows, or null for the person icon.
+  final String? avatarKey;
 
   /// Also called for the tab that is already open.
   final ValueChanged<AppNavTab> onTabSelected;
@@ -165,6 +171,7 @@ class AppNavBar extends StatelessWidget {
       key: ValueKey(tab),
       tab: tab,
       isSelected: tab == currentTab,
+      avatarKey: avatarKey,
       onTap: () => onTabSelected(tab),
     );
   }
@@ -223,11 +230,13 @@ class _NavItem extends StatelessWidget {
     required this.tab,
     required this.isSelected,
     required this.onTap,
+    this.avatarKey,
     super.key,
   });
 
   final AppNavTab tab;
   final bool isSelected;
+  final String? avatarKey;
   final VoidCallback onTap;
 
   @override
@@ -268,15 +277,52 @@ class _NavItem extends StatelessWidget {
                     : Icons.insert_chart_outlined,
                 isSelected: isSelected,
               ),
-              // An icon until there is a real picture (S11). The filled
-              // placeholder circle looked like a second selected tab.
-              AppNavTab.profile => _TabIcon(
-                icon: isSelected ? Icons.person : Icons.person_outline,
-                isSelected: isSelected,
-              ),
+              // The picked avatar, else the person icon. A filled placeholder
+              // circle looked like a second selected tab, so there is none.
+              AppNavTab.profile =>
+                AvatarPresets.assetOf(avatarKey) == null
+                    ? _TabIcon(
+                        icon: isSelected ? Icons.person : Icons.person_outline,
+                        isSelected: isSelected,
+                      )
+                    : _TabAvatar(avatarKey: avatarKey, isSelected: isSelected),
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The avatar as a tab icon. Selected: a dark ring on the light circle. Not
+/// selected: a thin light ring on the bar. So the state is not color alone.
+class _TabAvatar extends StatelessWidget {
+  const new({required this.avatarKey, required this.isSelected});
+
+  final String? avatarKey;
+  final bool isSelected;
+
+  static const double _size = 30;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
+    return AnimatedSwitcher(
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 200),
+      child: DecoratedBox(
+        key: ValueKey('$avatarKey-$isSelected'),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isSelected ? colors.onNavHighlight : colors.onNavBar,
+            width: isSelected ? 2 : 1.5,
+          ),
+        ),
+        child: ProfileAvatar(avatarKey: avatarKey, size: _size),
       ),
     );
   }

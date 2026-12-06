@@ -52,6 +52,10 @@ class FakePreferencesRepository implements PreferencesRepository {
   Future<Either<Failure, Unit>> saveName(String? name) =>
       _save(stored.copyWith(name: () => name));
 
+  @override
+  Future<Either<Failure, Unit>> saveAvatarKey(String? avatarKey) =>
+      _save(stored.copyWith(avatarKey: () => avatarKey));
+
   Future<Either<Failure, Unit>> _save(UserPreferences next) async {
     saves++;
     final failure = this.failure;

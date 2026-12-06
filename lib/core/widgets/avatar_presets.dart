@@ -11,7 +11,20 @@ abstract final class AvatarPresets {
   static const String _prefix = 'preset:';
 
   /// The keys that can be picked, in the order they are shown.
-  static const List<String> keys = ['preset:01'];
+  static const List<String> keys = [
+    'preset:01',
+    'preset:02',
+    'preset:03',
+    'preset:04',
+    'preset:05',
+    'preset:06',
+    'preset:07',
+    'preset:08',
+    'preset:09',
+    'preset:10',
+    'preset:11',
+    'preset:12',
+  ];
 
   /// The asset of [key], or null when [key] is null or is not one of ours (a
   /// value from a newer version of the app, say).
