@@ -53,6 +53,18 @@
     "@greetingEvening": {
         "description": "Title of the Today screen from 17:00 to 4:59."
     },
+    "greetingWithName": "{greeting}, {name}",
+    "@greetingWithName": {
+        "description": "The Today greeting followed by the name of the user, for example Good morning, Joe. The greeting is one of the greeting messages above.",
+        "placeholders": {
+            "greeting": {
+                "type": "String"
+            },
+            "name": {
+                "type": "String"
+            }
+        }
+    },
     "todayDailyRoutine": "Daily routine",
     "@todayDailyRoutine": {
         "description": "Section heading above the list of habits on the Today screen."
@@ -548,6 +560,35 @@
     "profileWeekStart": "First day of the week",
     "@profileWeekStart": {
         "description": "Title above the choice of the day a week starts on."
+    },
+    "profileName": "Name",
+    "@profileName": {
+        "description": "Title above the optional name field on the profile screen."
+    },
+    "profileNameHint": "Optional",
+    "@profileNameHint": {
+        "description": "Placeholder of the profile name field, saying the name is optional."
+    },
+    "profileNameCounter": "{count}/{max}",
+    "@profileNameCounter": {
+        "description": "Character counter under the profile name field, for example 12/30.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "profileNameTooLongError": "{max, plural, =1{Up to 1 character} other{Up to {max} characters}}",
+    "@profileNameTooLongError": {
+        "description": "Validation error when the profile name is longer than the limit.",
+        "placeholders": {
+            "max": {
+                "type": "int"
+            }
+        }
     },
     "themeLight": "Light",
     "@themeLight": {

@@ -1,6 +1,7 @@
 import 'package:evolo/core/di/injection.dart';
 import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/router/route_error_page.dart';
 import 'package:evolo/core/router/shell_page.dart';
@@ -50,7 +51,15 @@ GoRouter createAppRouter() {
                       create: (_) => getIt<ReminderPromptCubit>(),
                     ),
                   ],
-                  child: const TodayPage(reminderCard: TodayReminderCard()),
+                  // Its cubit (the preferences) lives above the whole app.
+                  child:
+                      BlocSelector<PreferencesCubit, PreferencesState, String?>(
+                        selector: (state) => state.preferences.name,
+                        builder: (context, name) => TodayPage(
+                          userName: name,
+                          reminderCard: const TodayReminderCard(),
+                        ),
+                      ),
                 ),
               ),
             ],

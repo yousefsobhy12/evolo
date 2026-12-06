@@ -18,10 +18,19 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TodayPage extends StatefulWidget {
-  const new({this.now = DateTime.now, this.reminderCard, super.key});
+  const new({
+    this.now = DateTime.now,
+    this.userName,
+    this.reminderCard,
+    super.key,
+  });
 
   /// The clock behind the greeting. Tests pass a fixed one.
   final DateTime Function() now;
+
+  /// What the greeting calls the user, or null. The router fills it from the
+  /// preferences, so this page knows nothing about them.
+  final String? userName;
 
   /// Shown between the day strip and the list. The router fills it, so this
   /// page knows nothing about the reminders feature.
@@ -90,7 +99,11 @@ class _TodayPageState extends State<TodayPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _Header(state: state, now: widget.now()),
+                            _Header(
+                              state: state,
+                              now: widget.now(),
+                              userName: widget.userName,
+                            ),
                             DayStrip(
                               days: state.days,
                               canGoPrevious: state.canGoPrevious,
@@ -131,21 +144,28 @@ class _TodayPageState extends State<TodayPage> {
 
 /// The greeting and the date of the day being shown.
 class _Header extends StatelessWidget {
-  const new({required this.state, required this.now});
+  const new({required this.state, required this.now, this.userName});
 
   final TodayState state;
   final DateTime now;
+  final String? userName;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final greeting = switch (Greeting.at(now)) {
+      Greeting.morning => l10n.greetingMorning,
+      Greeting.afternoon => l10n.greetingAfternoon,
+      Greeting.evening => l10n.greetingEvening,
+    };
+    final name = userName;
 
     return PageHeader(
-      title: switch (Greeting.at(now)) {
-        Greeting.morning => l10n.greetingMorning,
-        Greeting.afternoon => l10n.greetingAfternoon,
-        Greeting.evening => l10n.greetingEvening,
-      },
+      // The name is what the user typed: it is isolated so its own direction
+      // does not move the punctuation, and it never goes through `digits()`.
+      title: name == null
+          ? greeting
+          : l10n.greetingWithName(greeting, name.isolated),
       // The selected day, not always today: the strip has no month title, so
       // this line is what tells which month is on screen.
       subtitle: context.formatters.fullDate(state.selectedDay.toDateTime()),

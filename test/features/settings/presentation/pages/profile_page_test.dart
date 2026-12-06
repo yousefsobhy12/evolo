@@ -1,4 +1,5 @@
 import 'package:evolo/core/errors/failure.dart';
+import 'package:evolo/core/extensions/text_direction_extension.dart';
 import 'package:evolo/core/l10n/digit_style.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
@@ -26,6 +27,7 @@ void main() {
     Locale locale = const Locale('en'),
     AppThemeMode themeMode = AppThemeMode.light,
     double textScale = 1,
+    String? name,
   }) async {
     tester.view
       ..physicalSize = const Size(360, 800)
@@ -37,6 +39,7 @@ void main() {
             ? AppLanguage.arabic
             : AppLanguage.english,
         themeMode: themeMode,
+        name: name,
       ),
     );
     cubit = PreferencesCubit(repository, deviceLocale: locale);
@@ -207,6 +210,113 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text("Couldn't save your choice"), findsOneWidget);
+    });
+  });
+
+  // A focused field blinks its caret forever, so these tests step the clock
+  // with `pump` and never use `pumpAndSettle` after typing.
+  group('name', () {
+    TextField field(WidgetTester tester) =>
+        tester.widget<TextField>(find.byType(TextField));
+
+    Future<void> type(WidgetTester tester, String text) async {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    testWidgets('has a title and an empty field', (tester) async {
+      await pump(tester);
+
+      expect(find.text('Name'), findsOneWidget);
+      expect(find.text('Optional'), findsOneWidget);
+      expect(field(tester).controller!.text, isEmpty);
+      expect(find.text('0/30'), findsOneWidget);
+    });
+
+    testWidgets('shows the saved name', (tester) async {
+      await pump(tester, name: 'Joe');
+
+      expect(field(tester).controller!.text, 'Joe');
+      expect(find.text('3/30'), findsOneWidget);
+    });
+
+    testWidgets('typing saves it trimmed', (tester) async {
+      await pump(tester);
+
+      await type(tester, '  Joe ');
+
+      expect(repository.stored.name, 'Joe');
+      expect(cubit.state.preferences.name, 'Joe');
+      expect(find.text('3/30'), findsOneWidget);
+    });
+
+    testWidgets('does not put the trimmed name back while typing', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await type(tester, 'Joe ');
+
+      expect(field(tester).controller!.text, 'Joe ');
+    });
+
+    testWidgets('clearing the field removes the name', (tester) async {
+      await pump(tester, name: 'Joe');
+
+      await type(tester, '');
+
+      expect(repository.stored.name, isNull);
+      expect(cubit.state.preferences.name, isNull);
+    });
+
+    testWidgets('too long shows the error and saves nothing', (tester) async {
+      await pump(tester);
+
+      await type(tester, 'a' * 31);
+
+      expect(find.text('Up to 30 characters'), findsOneWidget);
+      expect(find.text('31/30'), findsOneWidget);
+      expect(repository.saves, 0);
+      expect(cubit.state.preferences.name, isNull);
+    });
+
+    testWidgets('going back under the limit saves again', (tester) async {
+      await pump(tester);
+      await type(tester, 'a' * 31);
+
+      await type(tester, 'a' * 30);
+
+      expect(find.text('Up to 30 characters'), findsNothing);
+      expect(repository.stored.name, 'a' * 30);
+    });
+
+    testWidgets('reads in the direction of what is typed', (tester) async {
+      await pump(tester);
+
+      await type(tester, 'يوسف');
+
+      expect(field(tester).textDirection, TextDirection.rtl);
+      expect(
+        field(tester).controller!.text.detectedTextDirection,
+        TextDirection.rtl,
+      );
+    });
+
+    testWidgets('a failed save is reported', (tester) async {
+      await pump(tester);
+      repository.failure = const DatabaseFailure();
+
+      await type(tester, 'Joe');
+
+      expect(find.text("Couldn't save your choice"), findsOneWidget);
+    });
+
+    testWidgets('in Arabic it has its own title and hint', (tester) async {
+      await pump(tester, locale: const Locale('ar'));
+
+      expect(find.text('الاسم'), findsOneWidget);
+      expect(find.text('اختياري'), findsOneWidget);
     });
   });
 

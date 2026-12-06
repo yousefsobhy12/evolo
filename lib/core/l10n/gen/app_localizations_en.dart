@@ -55,6 +55,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get greetingEvening => 'Good evening';
 
   @override
+  String greetingWithName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
   String get todayDailyRoutine => 'Daily routine';
 
   @override
@@ -433,6 +438,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileWeekStart => 'First day of the week';
+
+  @override
+  String get profileName => 'Name';
+
+  @override
+  String get profileNameHint => 'Optional';
+
+  @override
+  String profileNameCounter(int count, int max) {
+    return '$count/$max';
+  }
+
+  @override
+  String profileNameTooLongError(int max) {
+    String _temp0 = intl.Intl.pluralLogic(
+      max,
+      locale: localeName,
+      other: 'Up to $max characters',
+      one: 'Up to 1 character',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get themeLight => 'Light';

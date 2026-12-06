@@ -249,6 +249,23 @@ void main() {
     expect(direction(tester), TextDirection.ltr);
   });
 
+  testWidgets('the name typed on the profile is in the Today greeting', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    await openTab(tester, AppNavTab.profile);
+    await tester.enterText(find.byType(TextField), 'يوسف');
+    await tester.pump();
+    // A focused field blinks forever, which pumpAndSettle cannot wait for.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    await openTab(tester, AppNavTab.home);
+
+    // The greeting depends on the real clock, so only the name is checked.
+    expect(find.textContaining('\u2068يوسف\u2069'), findsOneWidget);
+  });
+
   testWidgets('opens Theme Showcase and comes back', (tester) async {
     await pumpApp(tester);
 

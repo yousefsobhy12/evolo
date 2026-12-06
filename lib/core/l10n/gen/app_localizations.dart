@@ -170,6 +170,12 @@ abstract class AppLocalizations {
   /// **'Good evening'**
   String get greetingEvening;
 
+  /// The Today greeting followed by the name of the user, for example Good morning, Joe. The greeting is one of the greeting messages above.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}, {name}'**
+  String greetingWithName(String greeting, String name);
+
   /// Section heading above the list of habits on the Today screen.
   ///
   /// In en, this message translates to:
@@ -829,6 +835,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'First day of the week'**
   String get profileWeekStart;
+
+  /// Title above the optional name field on the profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get profileName;
+
+  /// Placeholder of the profile name field, saying the name is optional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get profileNameHint;
+
+  /// Character counter under the profile name field, for example 12/30.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{max}'**
+  String profileNameCounter(int count, int max);
+
+  /// Validation error when the profile name is longer than the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{max, plural, =1{Up to 1 character} other{Up to {max} characters}}'**
+  String profileNameTooLongError(int max);
 
   /// The light theme option.
   ///

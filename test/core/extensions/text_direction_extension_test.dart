@@ -32,4 +32,17 @@ void main() {
       expect('😀 Read'.detectedTextDirection, TextDirection.ltr);
     });
   });
+
+  group('isolated', () {
+    test('wraps the text in an isolate that opens and closes', () {
+      expect('Joe'.isolated, '\u2068Joe\u2069');
+      expect('يوسف'.isolated, '\u2068يوسف\u2069');
+    });
+
+    test('keeps the text itself unchanged inside the marks', () {
+      const name = 'Joe Sobhy';
+
+      expect(name.isolated.substring(1, name.length + 1), name);
+    });
+  });
 }

@@ -54,6 +54,8 @@ void main() {
   late MockTodayCubit cubit;
   // The greeting reads this clock on every build.
   late DateTime clock;
+  // What the router passes from the preferences.
+  String? userName;
   // False while the tab of Today is hidden, as the shell does it.
   late ValueNotifier<bool> shown;
   setUpAll(() async {
@@ -64,6 +66,7 @@ void main() {
 
   setUp(() {
     clock = DateTime(2026, 11, 22, 9);
+    userName = null;
     shown = ValueNotifier(true);
     cubit = MockTodayCubit();
     when(() => cubit.tapCheck(any())).thenAnswer((_) async {});
@@ -82,7 +85,7 @@ void main() {
                 TickerMode(enabled: enabled, child: child!),
             child: BlocProvider<TodayCubit>.value(
               value: cubit,
-              child: TodayPage(now: () => clock),
+              child: TodayPage(now: () => clock, userName: userName),
             ),
           ),
         ),
@@ -204,6 +207,35 @@ void main() {
 
       verify(() => cubit.refreshToday()).called(1);
       expect(find.text('Good evening'), findsOneWidget);
+    });
+
+    testWidgets('adds the name to the greeting, isolated', (tester) async {
+      userName = 'Joe';
+      await pump(tester, stateOf(items: [read]));
+
+      expect(find.text('Good morning, \u2068Joe\u2069'), findsOneWidget);
+      expect(find.text('Good morning'), findsNothing);
+    });
+
+    testWidgets('in Arabic the name follows the Arabic comma', (tester) async {
+      userName = 'يوسف';
+      await pump(tester, stateOf(items: [read]), locale: const Locale('ar'));
+
+      expect(find.text('صباح الخير، \u2068يوسف\u2069'), findsOneWidget);
+    });
+
+    testWidgets('a name with digits keeps them as typed', (tester) async {
+      userName = 'Joe 123';
+      await pump(tester, stateOf(items: [read]), locale: const Locale('ar'));
+
+      expect(find.textContaining('Joe 123'), findsOneWidget);
+    });
+
+    testWidgets('the longest name fits 360 wide with big text', (tester) async {
+      userName = 'a' * 30;
+      await pump(tester, stateOf(items: [read]), textScale: 1.5);
+
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('the date follows the selected day', (tester) async {
