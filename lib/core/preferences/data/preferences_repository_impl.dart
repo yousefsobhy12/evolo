@@ -15,6 +15,7 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   static const String themeModeKey = 'theme_mode';
   static const String digitStyleKey = 'digit_style';
   static const String weekStartKey = 'week_start';
+  static const String nameKey = 'profile_name';
 
   final AppDatabase _database;
 
@@ -36,6 +37,8 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
         weekStart:
             WeekStart.values.asNameMap()[stored[weekStartKey]] ??
             defaults.weekStart,
+        // A blank value in the table is read as no name.
+        name: UserPreferences.normalizeName(stored[nameKey] ?? ''),
       ),
     );
   });
@@ -70,6 +73,23 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   @override
   Future<Either<Failure, Unit>> saveWeekStart(WeekStart weekStart) =>
       _write(weekStartKey, weekStart.name);
+
+  @override
+  Future<Either<Failure, Unit>> saveName(String? name) {
+    final raw = name ?? '';
+    final reason = UserPreferences.validateName(raw);
+    if (reason != null) return Future.value(Left(ValidationFailure(reason)));
+
+    final normalized = UserPreferences.normalizeName(raw);
+    return normalized == null ? _delete(nameKey) : _write(nameKey, normalized);
+  }
+
+  Future<Either<Failure, Unit>> _delete(String key) => guard(() async {
+    final delete = _database.delete(_database.appSettings)
+      ..where((row) => row.settingKey.equals(key));
+    await delete.go();
+    return const Right(unit);
+  });
 
   Future<Either<Failure, Unit>> _write(String key, String value) =>
       guard(() async {

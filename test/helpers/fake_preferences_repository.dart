@@ -48,6 +48,10 @@ class FakePreferencesRepository implements PreferencesRepository {
     return result;
   }
 
+  @override
+  Future<Either<Failure, Unit>> saveName(String? name) =>
+      _save(stored.copyWith(name: () => name));
+
   Future<Either<Failure, Unit>> _save(UserPreferences next) async {
     saves++;
     final failure = this.failure;

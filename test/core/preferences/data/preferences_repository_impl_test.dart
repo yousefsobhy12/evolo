@@ -99,13 +99,86 @@ void main() {
     expect(seen, [WeekStart.saturday, WeekStart.monday]);
   });
 
+  group('name', () {
+    Future<List<AppSettingRow>> rows() =>
+        database.select(database.appSettings).get();
+
+    test('is saved trimmed and loaded again', () async {
+      final result = await repository.saveName('  Joe  ');
+
+      expect(result, const Right<Failure, Unit>(unit));
+      expect((await loaded()).name, 'Joe');
+    });
+
+    test('is kept with its capitals, inner spaces and any script', () async {
+      await repository.saveName('يوسف Sobhy');
+
+      expect((await loaded()).name, 'يوسف Sobhy');
+    });
+
+    test('a blank name or null removes it', () async {
+      await repository.saveName('Joe');
+      await repository.saveName('   ');
+      expect((await loaded()).name, isNull);
+      expect(await rows(), isEmpty);
+
+      await repository.saveName('Joe');
+      await repository.saveName(null);
+      expect((await loaded()).name, isNull);
+      expect(await rows(), isEmpty);
+    });
+
+    test('removing a name that was never saved is not an error', () async {
+      expect(await repository.saveName(null), const Right<Failure, Unit>(unit));
+    });
+
+    test('a name that is too long is refused and nothing changes', () async {
+      await repository.saveName('Joe');
+
+      final result = await repository.saveName('a' * 31);
+
+      expect(
+        result,
+        const Left<Failure, Unit>(
+          ValidationFailure(ValidationReason.nameTooLong),
+        ),
+      );
+      expect((await loaded()).name, 'Joe');
+    });
+
+    test('a blank value in the table loads as no name', () async {
+      await database
+          .into(database.appSettings)
+          .insert(
+            AppSettingsCompanion.insert(
+              settingKey: PreferencesRepositoryImpl.nameKey,
+              settingValue: '   ',
+            ),
+          );
+
+      expect((await loaded()).name, isNull);
+    });
+
+    test('saving it does not write the other choices', () async {
+      await repository.saveName('Joe');
+
+      expect((await rows()).map((row) => row.settingKey), [
+        PreferencesRepositoryImpl.nameKey,
+      ]);
+    });
+  });
+
   test('a database error comes back as a failure', () async {
     await database.customStatement('DROP TABLE app_settings');
 
     final read = await repository.load();
     final write = await repository.saveWeekStart(WeekStart.monday);
+    final writeName = await repository.saveName('Joe');
+    final removeName = await repository.saveName(null);
 
     expect(read, const Left<Failure, UserPreferences>(DatabaseFailure()));
     expect(write, const Left<Failure, Unit>(DatabaseFailure()));
+    expect(writeName, const Left<Failure, Unit>(DatabaseFailure()));
+    expect(removeName, const Left<Failure, Unit>(DatabaseFailure()));
   });
 }

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/l10n/digit_style.dart';
 
 // The names of these values are stored on the user's phone: never rename one.
@@ -16,7 +17,27 @@ class UserPreferences extends Equatable {
     this.themeMode = AppThemeMode.system,
     this.digitStyle = DigitStyle.latin,
     this.weekStart = WeekStart.saturday,
+    this.name,
   });
+
+  static const int maxNameLength = 30;
+
+  /// How long [raw] is for the length rule. [validateName] uses this same
+  /// measure, so a character counter in the UI can never disagree with the
+  /// rule. Surrounding whitespace is not counted (the name is kept trimmed).
+  /// It counts UTF-16 code units, so an emoji counts as 2, as in a habit name.
+  static int nameLength(String raw) => raw.trim().length;
+
+  /// Why [raw] cannot be the name, or null when it can. A blank text is fine:
+  /// it means "no name".
+  static ValidationReason? validateName(String raw) =>
+      nameLength(raw) > maxNameLength ? ValidationReason.nameTooLong : null;
+
+  /// The name as it is kept: trimmed, or null when nothing is left.
+  static String? normalizeName(String raw) {
+    final name = raw.trim();
+    return name.isEmpty ? null : name;
+  }
 
   /// Null until the user picks one: the app then follows the device.
   final AppLanguage? language;
@@ -24,20 +45,28 @@ class UserPreferences extends Equatable {
   final DigitStyle digitStyle;
   final WeekStart weekStart;
 
+  /// What the Today greeting calls the user. Null when the user gave none,
+  /// never blank and never padded with spaces (see [normalizeName]).
+  final String? name;
+
   UserPreferences copyWith({
     AppLanguage? language,
     AppThemeMode? themeMode,
     DigitStyle? digitStyle,
     WeekStart? weekStart,
+    // A function, so `() => null` can remove the name: a plain `String?`
+    // could not tell "keep it" from "remove it".
+    String? Function()? name,
   }) {
     return UserPreferences(
       language: language ?? this.language,
       themeMode: themeMode ?? this.themeMode,
       digitStyle: digitStyle ?? this.digitStyle,
       weekStart: weekStart ?? this.weekStart,
+      name: name != null ? name() : this.name,
     );
   }
 
   @override
-  List<Object?> get props => [language, themeMode, digitStyle, weekStart];
+  List<Object?> get props => [language, themeMode, digitStyle, weekStart, name];
 }

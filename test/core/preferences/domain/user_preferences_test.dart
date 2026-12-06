@@ -1,15 +1,17 @@
+import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/l10n/digit_style.dart';
 import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('defaults: device language, system theme, Latin, Saturday', () {
+  test('defaults: device language, system theme, Latin, Saturday, no name', () {
     const preferences = UserPreferences();
 
     expect(preferences.language, isNull);
     expect(preferences.themeMode, AppThemeMode.system);
     expect(preferences.digitStyle, DigitStyle.latin);
     expect(preferences.weekStart, WeekStart.saturday);
+    expect(preferences.name, isNull);
   });
 
   test('copyWith changes each field and keeps the others', () {
@@ -32,5 +34,56 @@ void main() {
     );
     expect(changed.copyWith(), changed);
     expect(changed, isNot(start));
+  });
+
+  group('name', () {
+    test('copyWith sets it, keeps it, and a function removes it', () {
+      final named = const UserPreferences().copyWith(name: () => 'Joe');
+
+      expect(named.name, 'Joe');
+      expect(named.copyWith(themeMode: AppThemeMode.dark).name, 'Joe');
+      expect(named.copyWith(name: () => null).name, isNull);
+    });
+
+    test('is part of the equality', () {
+      expect(
+        const UserPreferences(name: 'Joe'),
+        const UserPreferences(name: 'Joe'),
+      );
+      expect(
+        const UserPreferences(name: 'Joe'),
+        isNot(const UserPreferences(name: 'Sam')),
+      );
+      expect(
+        const UserPreferences(name: 'Joe'),
+        isNot(const UserPreferences()),
+      );
+    });
+
+    test('normalizeName trims, and a blank text is no name', () {
+      expect(UserPreferences.normalizeName('  Joe  '), 'Joe');
+      expect(UserPreferences.normalizeName('Joe Sobhy'), 'Joe Sobhy');
+      expect(UserPreferences.normalizeName(''), isNull);
+      expect(UserPreferences.normalizeName(' \n\t '), isNull);
+    });
+
+    test('the length ignores the spaces around the name', () {
+      expect(UserPreferences.nameLength('  Joe '), 3);
+      expect(UserPreferences.nameLength('   '), 0);
+    });
+
+    test('up to 30 characters are valid, and a blank text too', () {
+      expect(UserPreferences.validateName('a' * 30), isNull);
+      expect(UserPreferences.validateName(' ${'a' * 30} '), isNull);
+      expect(UserPreferences.validateName(''), isNull);
+      expect(UserPreferences.validateName('   '), isNull);
+    });
+
+    test('more than 30 characters are too long', () {
+      expect(
+        UserPreferences.validateName('a' * 31),
+        ValidationReason.nameTooLong,
+      );
+    });
   });
 }

@@ -54,6 +54,18 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     () => _repository.saveWeekStart(weekStart),
   );
 
+  /// [raw] is what the name field holds. A blank text removes the name. One
+  /// that is too long is ignored: the field shows the error, and the last
+  /// valid name stays saved.
+  Future<void> setName(String raw) {
+    if (UserPreferences.validateName(raw) != null) return Future.value();
+    final name = UserPreferences.normalizeName(raw);
+    return _change(
+      state.preferences.copyWith(name: () => name),
+      () => _repository.saveName(name),
+    );
+  }
+
   /// Shows the choice first and saves it after, so the screen never waits.
   Future<void> _change(
     UserPreferences preferences,

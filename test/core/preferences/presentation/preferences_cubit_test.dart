@@ -80,4 +80,86 @@ void main() {
 
     expect(repository.stored.language, AppLanguage.arabic);
   });
+
+  group('name', () {
+    blocTest<PreferencesCubit, PreferencesState>(
+      'is saved trimmed',
+      build: build,
+      act: (cubit) => cubit.setName('  Joe '),
+      expect: () => const [
+        PreferencesState(
+          deviceLanguage: AppLanguage.arabic,
+          preferences: UserPreferences(name: 'Joe'),
+        ),
+      ],
+      verify: (_) => expect(repository.stored.name, 'Joe'),
+    );
+
+    blocTest<PreferencesCubit, PreferencesState>(
+      'a blank text removes it',
+      setUp: () => repository.stored = const UserPreferences(name: 'Joe'),
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        await cubit.setName('   ');
+      },
+      skip: 1,
+      expect: () => const [
+        PreferencesState(deviceLanguage: AppLanguage.arabic),
+      ],
+      verify: (_) => expect(repository.stored.name, isNull),
+    );
+
+    blocTest<PreferencesCubit, PreferencesState>(
+      'one that is too long is ignored: no change and no save',
+      build: build,
+      act: (cubit) => cubit.setName('a' * 31),
+      expect: () => <PreferencesState>[],
+      verify: (_) => expect(repository.saves, 0),
+    );
+
+    blocTest<PreferencesCubit, PreferencesState>(
+      'the same name again, or only more spaces, does not save again',
+      build: build,
+      act: (cubit) async {
+        await cubit.setName('Joe');
+        await cubit.setName('Joe ');
+        await cubit.setName(' Joe');
+      },
+      expect: () => const [
+        PreferencesState(
+          deviceLanguage: AppLanguage.arabic,
+          preferences: UserPreferences(name: 'Joe'),
+        ),
+      ],
+      verify: (_) => expect(repository.saves, 1),
+    );
+
+    blocTest<PreferencesCubit, PreferencesState>(
+      'a failed save keeps the name and reports the failure',
+      setUp: () => repository.failure = const DatabaseFailure(),
+      build: build,
+      act: (cubit) => cubit.setName('Joe'),
+      expect: () => const [
+        PreferencesState(
+          deviceLanguage: AppLanguage.arabic,
+          preferences: UserPreferences(name: 'Joe'),
+        ),
+        PreferencesState(
+          deviceLanguage: AppLanguage.arabic,
+          preferences: UserPreferences(name: 'Joe'),
+          saveFailure: DatabaseFailure(),
+        ),
+      ],
+    );
+
+    test('is there at the next start', () async {
+      await build().setName('Joe');
+
+      final next = build();
+      await next.load();
+
+      expect(next.state.preferences.name, 'Joe');
+    });
+  });
 }

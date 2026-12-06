@@ -19,4 +19,9 @@ abstract interface class PreferencesRepository {
   Future<Either<Failure, Unit>> saveDigitStyle(DigitStyle digitStyle);
 
   Future<Either<Failure, Unit>> saveWeekStart(WeekStart weekStart);
+
+  /// A null or blank [name] removes the name. One longer than
+  /// [UserPreferences.maxNameLength] is a `ValidationFailure` and nothing is
+  /// written.
+  Future<Either<Failure, Unit>> saveName(String? name);
 }
