@@ -71,6 +71,8 @@ flutter:
 
   assets:
     - assets/avatars/
+    - assets/fonts/licenses/Outfit/OFL.txt
+    - assets/fonts/licenses/ReadexPro/OFL.txt
 
   fonts:
     - family: Outfit
