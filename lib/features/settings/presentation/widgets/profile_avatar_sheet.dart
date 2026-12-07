@@ -3,6 +3,7 @@ import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
+import 'package:evolo/core/widgets/glass_sheet.dart';
 import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,13 +17,8 @@ Future<void> showProfileAvatarSheet(BuildContext context) {
   // The sheet is a separate route, so the cubit is handed over by value.
   final cubit = context.read<PreferencesCubit>();
 
-  return showModalBottomSheet<void>(
-    context: context,
-    // Lets the sheet be taller than half the screen with big text.
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    backgroundColor: context.colors.background,
+  return showGlassSheet<void>(
+    context,
     builder: (_) => BlocProvider<PreferencesCubit>.value(
       value: cubit,
       child: const _AvatarSheet(),

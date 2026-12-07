@@ -1,6 +1,7 @@
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
+import 'package:evolo/core/widgets/glass_sheet.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_state.dart';
 import 'package:evolo/features/habits/presentation/widgets/habit_color_picker.dart';
@@ -17,13 +18,8 @@ Future<void> showHabitAppearanceSheet(BuildContext context) {
   // the cubit is handed over by value (the page still owns and closes it).
   final cubit = context.read<HabitFormCubit>();
 
-  return showModalBottomSheet<void>(
-    context: context,
-    // Lets the sheet be taller than half the screen.
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    backgroundColor: context.colors.background,
+  return showGlassSheet<void>(
+    context,
     builder: (_) => BlocProvider<HabitFormCubit>.value(
       value: cubit,
       child: const _AppearanceSheet(),

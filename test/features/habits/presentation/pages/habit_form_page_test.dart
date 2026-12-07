@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/router/app_routes.dart';
+import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/widgets/circle_icon_button.dart';
 import 'package:evolo/core/widgets/evolo_button.dart';
+import 'package:evolo/core/widgets/glass_surface.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
@@ -206,6 +208,20 @@ void main() {
   });
 
   group('icon and color sheet', () {
+    testWidgets('the sheet is glass with a top-only radius', (tester) async {
+      await openForm(tester);
+
+      await tester.tap(find.byType(HabitAppearanceField));
+      await settle(tester);
+
+      final surface = tester.widget<GlassSurface>(find.byType(GlassSurface));
+      expect(
+        surface.borderRadius,
+        const BorderRadius.vertical(top: Radius.circular(AppRadius.glass)),
+      );
+      expect(find.byType(BackdropFilter), findsOneWidget);
+    });
+
     testWidgets('a choice shows on the form and is saved', (tester) async {
       when(anyCreate).thenAnswer((_) async => Right<Failure, Habit>(stored));
       await openForm(tester);

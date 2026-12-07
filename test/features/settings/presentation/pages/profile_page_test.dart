@@ -4,7 +4,9 @@ import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
+import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_theme.dart';
+import 'package:evolo/core/widgets/glass_surface.dart';
 import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/settings/presentation/cubit/export_cubit.dart';
@@ -272,6 +274,19 @@ void main() {
         ),
         findsNWidgets(13),
       );
+    });
+
+    testWidgets('the sheet is glass with a top-only radius', (tester) async {
+      await pump(tester);
+
+      await openSheet(tester);
+
+      final surface = tester.widget<GlassSurface>(find.byType(GlassSurface));
+      expect(
+        surface.borderRadius,
+        const BorderRadius.vertical(top: Radius.circular(AppRadius.glass)),
+      );
+      expect(find.byType(BackdropFilter), findsOneWidget);
     });
 
     testWidgets('tapping the picture opens it too', (tester) async {
