@@ -286,6 +286,56 @@ void main() {
         expect(repository.stored.onboardingSeen, isTrue);
       },
     );
+
+    testWidgets('the language button switches the onboarding language live', (
+      tester,
+    ) async {
+      // The device locale is Arabic, so onboarding starts in Arabic.
+      await firstStart(tester);
+
+      expect(find.text('ابنِ عادات تدوم'), findsOneWidget);
+
+      await tester.tap(find.byKey(OnboardingPage.languageButtonKey));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Form habits that last'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.byType(OnboardingPage))),
+        TextDirection.ltr,
+      );
+      final repository =
+          getIt<PreferencesRepository>() as FakePreferencesRepository;
+      expect(repository.stored.language, AppLanguage.english);
+    });
+
+    testWidgets('the theme button switches the theme live', (tester) async {
+      await firstStart(tester);
+
+      // System follows the test platform, which is light.
+      expect(
+        Theme.of(tester.element(find.byType(OnboardingPage))).brightness,
+        Brightness.light,
+      );
+
+      // First tap: system -> light, still light.
+      await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.byType(OnboardingPage))).brightness,
+        Brightness.light,
+      );
+
+      // Second tap: light -> dark.
+      await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.byType(OnboardingPage))).brightness,
+        Brightness.dark,
+      );
+      final repository =
+          getIt<PreferencesRepository>() as FakePreferencesRepository;
+      expect(repository.stored.themeMode, AppThemeMode.dark);
+    });
   });
 
   testWidgets('the language picked on the profile reaches every tab', (

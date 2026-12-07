@@ -1,4 +1,5 @@
 import 'package:evolo/core/errors/failure.dart';
+import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/router/app_router.dart';
 import 'package:evolo/core/router/app_routes.dart';
@@ -213,6 +214,118 @@ void main() {
 
     expect(find.text('Track and be aware'), findsOneWidget);
   });
+
+  testWidgets('the language and theme buttons are on every page', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    expect(find.byKey(OnboardingPage.languageButtonKey), findsOneWidget);
+    expect(find.byKey(OnboardingPage.themeButtonKey), findsOneWidget);
+
+    await nextTimes(tester, 1);
+    expect(find.byKey(OnboardingPage.languageButtonKey), findsOneWidget);
+    expect(find.byKey(OnboardingPage.themeButtonKey), findsOneWidget);
+
+    await nextTimes(tester, 1);
+    expect(find.byKey(OnboardingPage.languageButtonKey), findsOneWidget);
+    expect(find.byKey(OnboardingPage.themeButtonKey), findsOneWidget);
+  });
+
+  testWidgets('the language button switches language and saves it', (
+    tester,
+  ) async {
+    // The cubit starts on the device language, English here, so the button
+    // offers Arabic.
+    await pump(tester);
+
+    expect(find.text('عربي'), findsOneWidget);
+
+    await tester.tap(find.byKey(OnboardingPage.languageButtonKey));
+    await tester.pumpAndSettle();
+
+    expect(repository.stored.language, AppLanguage.arabic);
+    expect(cubit.state.language, AppLanguage.arabic);
+    // The button now offers the way back.
+    expect(find.text('EN'), findsOneWidget);
+    // This harness keeps the MaterialApp locale fixed, so the page text
+    // stays English here; the live switch is covered in app_test.dart.
+    expect(find.text('Form habits that last'), findsOneWidget);
+
+    await tester.tap(find.byKey(OnboardingPage.languageButtonKey));
+    await tester.pumpAndSettle();
+
+    expect(repository.stored.language, AppLanguage.english);
+    expect(cubit.state.language, AppLanguage.english);
+    expect(find.text('عربي'), findsOneWidget);
+  });
+
+  testWidgets('the theme button cycles through the modes and saves them', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    // The default is System.
+    expect(cubit.state.preferences.themeMode, AppThemeMode.system);
+    expect(find.byIcon(Icons.brightness_auto), findsOneWidget);
+
+    await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
+    await tester.pumpAndSettle();
+    expect(repository.stored.themeMode, AppThemeMode.light);
+    expect(cubit.state.preferences.themeMode, AppThemeMode.light);
+    expect(find.byIcon(Icons.light_mode), findsOneWidget);
+
+    await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
+    await tester.pumpAndSettle();
+    expect(repository.stored.themeMode, AppThemeMode.dark);
+    expect(cubit.state.preferences.themeMode, AppThemeMode.dark);
+    expect(find.byIcon(Icons.dark_mode), findsOneWidget);
+
+    await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
+    await tester.pumpAndSettle();
+    expect(repository.stored.themeMode, AppThemeMode.system);
+    expect(cubit.state.preferences.themeMode, AppThemeMode.system);
+    expect(find.byIcon(Icons.brightness_auto), findsOneWidget);
+  });
+
+  testWidgets(
+    'in Arabic the switches sit at the start side and Skip at the end',
+    (tester) async {
+      await pump(tester, locale: const Locale('ar'));
+
+      final languageLeft = tester
+          .getTopLeft(find.byKey(OnboardingPage.languageButtonKey))
+          .dx;
+      final skipLeft = tester
+          .getTopLeft(find.byKey(OnboardingPage.skipButtonKey))
+          .dx;
+      // RTL: the start side is the right, so the switches are right of Skip.
+      expect(languageLeft, greaterThan(skipLeft));
+    },
+  );
+
+  testWidgets(
+    'the top row at 360 with large text in Arabic dark does not overflow',
+    (tester) async {
+      await pump(
+        tester,
+        locale: const Locale('ar'),
+        brightness: Brightness.dark,
+        textScale: 1.5,
+      );
+
+      expect(find.byKey(OnboardingPage.languageButtonKey), findsOneWidget);
+      expect(find.byKey(OnboardingPage.themeButtonKey), findsOneWidget);
+      await nextTimes(tester, 1);
+      expect(find.byKey(OnboardingPage.languageButtonKey), findsOneWidget);
+      expect(find.byKey(OnboardingPage.themeButtonKey), findsOneWidget);
+      await nextTimes(tester, 1);
+      expect(find.byKey(OnboardingPage.languageButtonKey), findsOneWidget);
+      expect(find.byKey(OnboardingPage.themeButtonKey), findsOneWidget);
+
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   /// Goes to the last page and switches to variant B.
   Future<void> openVariantB(WidgetTester tester) async {

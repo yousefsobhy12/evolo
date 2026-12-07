@@ -1,10 +1,12 @@
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/l10n.dart';
+import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
+import 'package:evolo/core/widgets/circle_icon_button.dart';
 import 'package:evolo/core/widgets/evolo_button.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
@@ -16,9 +18,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Each language is written in its own language, in every locale, so a user
+/// who cannot read the current one still finds theirs. That is why these are
+/// not ARB messages. Both names are short here because the button sits in
+/// the top row next to the theme switch and Skip, which must fit a 360
+/// screen even with large text.
+const _arabicName = 'عربي';
+const _englishName = 'EN';
+
 /// The first thing a new user sees: three intro pages in a PageView, in the
 /// spirit of the Tangerine reference (one flat illustration, one title, one
 /// line per page), drawn from Evolo's own tokens and icons.
+///
+/// The top row, outside the PageView so it stays on every page, holds the
+/// language and theme switches at the start side and Skip at the end side.
+/// Both switches save through the PreferencesCubit at once, like on the
+/// profile page, so the language and the theme change live.
 ///
 /// Page 1: forming habits. Page 2: tracking streaks and stats. Page 3:
 /// reminders (variant A) or a name and an avatar (variant B), switched by
@@ -42,6 +57,14 @@ class OnboardingPage extends StatefulWidget {
 
   /// The Skip button (pages 1-2), for tests.
   static const ValueKey<String> skipButtonKey = ValueKey('onboardingSkip');
+
+  /// The language switch in the top row, for tests.
+  static const ValueKey<String> languageButtonKey = ValueKey(
+    'onboardingLanguage',
+  );
+
+  /// The theme switch in the top row, for tests.
+  static const ValueKey<String> themeButtonKey = ValueKey('onboardingTheme');
 
   /// The temporary A/B switch on the last page, for tests.
   static const ValueKey<String> variantToggleKey = ValueKey(
@@ -101,19 +124,32 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // A fixed height, so the pages do not jump when Skip
-                  // disappears on the last page.
+                  // disappears on the last page. The switches sit at the
+                  // start side, Skip at the end side. The row runs edge to
+                  // edge, like Skip did before, and the text buttons use
+                  // slim padding: at 360 with large text the three controls
+                  // only just fit.
                   SizedBox(
                     height: 48,
-                    child: _isLast
-                        ? null
-                        : Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: TextButton(
-                              key: OnboardingPage.skipButtonKey,
-                              onPressed: () => _finish(context),
-                              child: Text(l10n.onboardingSkip),
+                    child: Row(
+                      children: [
+                        const _LanguageButton(),
+                        AppSpacing.s8.hSpace,
+                        const _ThemeButton(),
+                        const Spacer(),
+                        if (!_isLast)
+                          TextButton(
+                            key: OnboardingPage.skipButtonKey,
+                            onPressed: () => _finish(context),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsetsDirectional.symmetric(
+                                horizontal: AppSpacing.s8,
+                              ),
                             ),
+                            child: Text(l10n.onboardingSkip),
                           ),
+                      ],
+                    ),
                   ),
                   Expanded(
                     child: PageView(
@@ -228,5 +264,67 @@ class _OnboardingPageState extends State<OnboardingPage> {
     if (!context.mounted) return;
     if (preferences.state.saveFailure != null) return;
     context.go(AppRoutes.today);
+  }
+}
+
+/// The language switch in the onboarding top row: a compact button showing
+/// the other language, in its own language, like the profile page does — so
+/// a user who cannot read the current one still finds theirs. Tapping
+/// switches the language at once and saves it through the PreferencesCubit,
+/// and the whole app (including this page) re-renders in the new language.
+class _LanguageButton extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final state = context.watch<PreferencesCubit>().state;
+    final other = state.language == AppLanguage.arabic
+        ? AppLanguage.english
+        : AppLanguage.arabic;
+    return Tooltip(
+      message: l10n.profileLanguage,
+      child: TextButton.icon(
+        key: OnboardingPage.languageButtonKey,
+        onPressed: () => context.read<PreferencesCubit>().setLanguage(other),
+        style: TextButton.styleFrom(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: AppSpacing.s8,
+          ),
+        ),
+        icon: const Icon(Icons.language, size: 20),
+        label: Text(other == AppLanguage.arabic ? _arabicName : _englishName),
+      ),
+    );
+  }
+}
+
+/// The theme switch in the onboarding top row: the app's round surface
+/// button, whose icon shows the current mode. Tapping cycles system, light,
+/// dark, applies the mode at once and saves it through the PreferencesCubit.
+class _ThemeButton extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final mode = context.watch<PreferencesCubit>().state.preferences.themeMode;
+    final next =
+        AppThemeMode.values[(mode.index + 1) % AppThemeMode.values.length];
+    return CircleIconButton(
+      key: OnboardingPage.themeButtonKey,
+      size: 48,
+      icon: switch (mode) {
+        AppThemeMode.system => Icons.brightness_auto,
+        AppThemeMode.light => Icons.light_mode,
+        AppThemeMode.dark => Icons.dark_mode,
+      },
+      tooltip: switch (mode) {
+        AppThemeMode.system => l10n.themeSystem,
+        AppThemeMode.light => l10n.themeLight,
+        AppThemeMode.dark => l10n.themeDark,
+      },
+      onPressed: () => context.read<PreferencesCubit>().setThemeMode(next),
+    );
   }
 }
