@@ -21,16 +21,17 @@ void main() {
   setUp(() {
     getIt = GetIt.asNewInstance();
     addTearDown(getIt.reset);
-    getIt..registerSingleton<AppDatabase>(
-      AppDatabase(
-        DatabaseConnection(
-          NativeDatabase.memory(),
-          closeStreamsSynchronously: true,
+    getIt
+      ..registerSingleton<AppDatabase>(
+        AppDatabase(
+          DatabaseConnection(
+            NativeDatabase.memory(),
+            closeStreamsSynchronously: true,
+          ),
         ),
-      ),
-      dispose: (database) => database.close(),
-    )
-    ..registerLazySingleton<Entitlements>(() => const AllUnlocked());
+        dispose: (database) => database.close(),
+      )
+      ..registerLazySingleton<Entitlements>(() => const AllUnlocked());
     registerHabitsFeature(getIt);
   });
 
