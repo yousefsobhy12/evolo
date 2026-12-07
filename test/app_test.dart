@@ -12,6 +12,7 @@ import 'package:evolo/core/router/route_error_page.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/core/widgets/app_nav_bar.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
+import 'package:evolo/core/widgets/state_message.dart';
 import 'package:evolo/dev/theme_showcase_page.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
 import 'package:evolo/features/habits/domain/repositories/completion_repository.dart';
@@ -625,6 +626,26 @@ void main() {
     expect(find.text('الصفحة غير موجودة'), findsOneWidget);
 
     await tester.tap(find.text('العودة للرئيسية'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TodayPage), findsOneWidget);
+  });
+
+  testWidgets('unknown route shows the error page in English', (tester) async {
+    (getIt<PreferencesRepository>() as FakePreferencesRepository).stored =
+        const UserPreferences(
+          onboardingSeen: true,
+          language: AppLanguage.english,
+        );
+    await pumpApp(tester);
+
+    getIt<GoRouter>().go('/nope');
+    await tester.pumpAndSettle();
+    expect(find.byType(RouteErrorPage), findsOneWidget);
+    expect(find.byType(StateMessage), findsOneWidget);
+    expect(find.text('Page not found'), findsOneWidget);
+    expect(find.text('Go home'), findsOneWidget);
+
+    await tester.tap(find.text('Go home'));
     await tester.pumpAndSettle();
     expect(find.byType(TodayPage), findsOneWidget);
   });
