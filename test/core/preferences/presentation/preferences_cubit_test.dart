@@ -221,4 +221,56 @@ void main() {
       ],
     );
   });
+
+  group('onboarding seen', () {
+    blocTest<PreferencesCubit, PreferencesState>(
+      'is saved',
+      build: build,
+      act: (cubit) => cubit.markOnboardingSeen(),
+      expect: () => const [
+        PreferencesState(
+          deviceLanguage: AppLanguage.arabic,
+          preferences: UserPreferences(onboardingSeen: true),
+        ),
+      ],
+      verify: (_) => expect(repository.stored.onboardingSeen, isTrue),
+    );
+
+    blocTest<PreferencesCubit, PreferencesState>(
+      'marking it again does not save again',
+      build: build,
+      act: (cubit) async {
+        await cubit.markOnboardingSeen();
+        await cubit.markOnboardingSeen();
+      },
+      verify: (_) => expect(repository.saves, 1),
+    );
+
+    blocTest<PreferencesCubit, PreferencesState>(
+      'a failed save keeps the choice and reports the failure',
+      setUp: () => repository.failure = const DatabaseFailure(),
+      build: build,
+      act: (cubit) => cubit.markOnboardingSeen(),
+      expect: () => const [
+        PreferencesState(
+          deviceLanguage: AppLanguage.arabic,
+          preferences: UserPreferences(onboardingSeen: true),
+        ),
+        PreferencesState(
+          deviceLanguage: AppLanguage.arabic,
+          preferences: UserPreferences(onboardingSeen: true),
+          saveFailure: DatabaseFailure(),
+        ),
+      ],
+    );
+
+    test('is there at the next start', () async {
+      await build().markOnboardingSeen();
+
+      final next = build();
+      await next.load();
+
+      expect(next.state.preferences.onboardingSeen, isTrue);
+    });
+  });
 }

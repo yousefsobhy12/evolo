@@ -19,6 +19,7 @@ class UserPreferences extends Equatable {
     this.weekStart = WeekStart.saturday,
     this.name,
     this.avatarKey,
+    this.onboardingSeen = false,
   });
 
   static const int maxNameLength = 30;
@@ -55,6 +56,10 @@ class UserPreferences extends Equatable {
   /// newer version of the app is kept as it is.
   final String? avatarKey;
 
+  /// Whether the user has finished onboarding. False on a fresh install:
+  /// the router sends the user to onboarding until this is true.
+  final bool onboardingSeen;
+
   UserPreferences copyWith({
     AppLanguage? language,
     AppThemeMode? themeMode,
@@ -64,6 +69,7 @@ class UserPreferences extends Equatable {
     // could not tell "keep it" from "remove it".
     String? Function()? name,
     String? Function()? avatarKey,
+    bool? onboardingSeen,
   }) {
     return UserPreferences(
       language: language ?? this.language,
@@ -72,6 +78,7 @@ class UserPreferences extends Equatable {
       weekStart: weekStart ?? this.weekStart,
       name: name != null ? name() : this.name,
       avatarKey: avatarKey != null ? avatarKey() : this.avatarKey,
+      onboardingSeen: onboardingSeen ?? this.onboardingSeen,
     );
   }
 
@@ -83,5 +90,6 @@ class UserPreferences extends Equatable {
     weekStart,
     name,
     avatarKey,
+    onboardingSeen,
   ];
 }

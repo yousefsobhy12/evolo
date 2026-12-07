@@ -75,6 +75,15 @@ class PreferencesCubit extends Cubit<PreferencesState> {
     );
   }
 
+  /// Marks onboarding as finished. Like the other setters, the choice shows
+  /// first and is saved after; a failed save keeps the choice visible and
+  /// reports it in [PreferencesState.saveFailure], so the next start shows
+  /// onboarding again.
+  Future<void> markOnboardingSeen() => _change(
+    state.preferences.copyWith(onboardingSeen: true),
+    () => _repository.saveOnboardingSeen(true),
+  );
+
   /// Shows the choice first and saves it after, so the screen never waits.
   Future<void> _change(
     UserPreferences preferences,

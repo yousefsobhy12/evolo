@@ -17,6 +17,7 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
   static const String weekStartKey = 'week_start';
   static const String nameKey = 'profile_name';
   static const String avatarKeyKey = 'profile_avatar';
+  static const String onboardingSeenKey = 'onboarding_seen';
 
   final AppDatabase _database;
 
@@ -41,6 +42,8 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
         // A blank value in the table is read as no name.
         name: UserPreferences.normalizeName(stored[nameKey] ?? ''),
         avatarKey: UserPreferences.normalizeName(stored[avatarKeyKey] ?? ''),
+        // Missing, blank or anything but 'true' means not seen.
+        onboardingSeen: stored[onboardingSeenKey] == 'true',
       ),
     );
   });
@@ -94,6 +97,10 @@ class PreferencesRepositoryImpl implements PreferencesRepository {
         ? _delete(avatarKeyKey)
         : _write(avatarKeyKey, normalized);
   }
+
+  @override
+  Future<Either<Failure, Unit>> saveOnboardingSeen(bool seen) =>
+      _write(onboardingSeenKey, seen ? 'true' : 'false');
 
   Future<Either<Failure, Unit>> _delete(String key) => guard(() async {
     final delete = _database.delete(_database.appSettings)

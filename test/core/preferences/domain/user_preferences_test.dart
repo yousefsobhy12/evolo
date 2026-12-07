@@ -13,6 +13,7 @@ void main() {
     expect(preferences.weekStart, WeekStart.saturday);
     expect(preferences.name, isNull);
     expect(preferences.avatarKey, isNull);
+    expect(preferences.onboardingSeen, isFalse);
   });
 
   test('copyWith changes each field and keeps the others', () {
@@ -22,7 +23,8 @@ void main() {
         .copyWith(language: AppLanguage.english)
         .copyWith(themeMode: AppThemeMode.dark)
         .copyWith(digitStyle: DigitStyle.arabicIndic)
-        .copyWith(weekStart: WeekStart.monday);
+        .copyWith(weekStart: WeekStart.monday)
+        .copyWith(onboardingSeen: true);
 
     expect(
       changed,
@@ -31,6 +33,7 @@ void main() {
         themeMode: AppThemeMode.dark,
         digitStyle: DigitStyle.arabicIndic,
         weekStart: WeekStart.monday,
+        onboardingSeen: true,
       ),
     );
     expect(changed.copyWith(), changed);
@@ -84,6 +87,27 @@ void main() {
       expect(
         UserPreferences.validateName('a' * 31),
         ValidationReason.nameTooLong,
+      );
+    });
+  });
+
+  group('onboarding seen', () {
+    test('copyWith sets it, keeps it, and clears it again', () {
+      final seen = const UserPreferences().copyWith(onboardingSeen: true);
+
+      expect(seen.onboardingSeen, isTrue);
+      expect(seen.copyWith(name: () => 'Joe').onboardingSeen, isTrue);
+      expect(seen.copyWith(onboardingSeen: false).onboardingSeen, isFalse);
+    });
+
+    test('is part of the equality', () {
+      expect(
+        const UserPreferences(onboardingSeen: true),
+        isNot(const UserPreferences()),
+      );
+      expect(
+        const UserPreferences(onboardingSeen: true),
+        const UserPreferences(onboardingSeen: true),
       );
     });
   });

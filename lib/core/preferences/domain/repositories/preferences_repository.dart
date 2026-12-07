@@ -27,4 +27,7 @@ abstract interface class PreferencesRepository {
 
   /// A null or blank [avatarKey] removes the avatar.
   Future<Either<Failure, Unit>> saveAvatarKey(String? avatarKey);
+
+  /// Whether the user has finished onboarding. False until they do.
+  Future<Either<Failure, Unit>> saveOnboardingSeen(bool seen);
 }

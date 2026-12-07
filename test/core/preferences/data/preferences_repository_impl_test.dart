@@ -35,6 +35,7 @@ void main() {
     await repository.saveThemeMode(AppThemeMode.dark);
     await repository.saveDigitStyle(DigitStyle.arabicIndic);
     await repository.saveWeekStart(WeekStart.sunday);
+    await repository.saveOnboardingSeen(true);
 
     expect(
       await loaded(),
@@ -43,6 +44,7 @@ void main() {
         themeMode: AppThemeMode.dark,
         digitStyle: DigitStyle.arabicIndic,
         weekStart: WeekStart.sunday,
+        onboardingSeen: true,
       ),
     );
   });
@@ -70,6 +72,7 @@ void main() {
       PreferencesRepositoryImpl.themeModeKey,
       PreferencesRepositoryImpl.digitStyleKey,
       PreferencesRepositoryImpl.weekStartKey,
+      PreferencesRepositoryImpl.onboardingSeenKey,
     ]) {
       await database
           .into(database.appSettings)
@@ -205,6 +208,46 @@ void main() {
     });
   });
 
+  group('onboarding seen', () {
+    Future<List<AppSettingRow>> rows() =>
+        database.select(database.appSettings).get();
+
+    test('is saved and loaded again', () async {
+      final result = await repository.saveOnboardingSeen(true);
+
+      expect(result, const Right<Failure, Unit>(unit));
+      expect((await loaded()).onboardingSeen, isTrue);
+    });
+
+    test('saving false again clears it', () async {
+      await repository.saveOnboardingSeen(true);
+      await repository.saveOnboardingSeen(false);
+
+      expect((await loaded()).onboardingSeen, isFalse);
+    });
+
+    test('a value that is not true loads as not seen', () async {
+      await database
+          .into(database.appSettings)
+          .insert(
+            AppSettingsCompanion.insert(
+              settingKey: PreferencesRepositoryImpl.onboardingSeenKey,
+              settingValue: 'yes',
+            ),
+          );
+
+      expect((await loaded()).onboardingSeen, isFalse);
+    });
+
+    test('saving it does not write the other choices', () async {
+      await repository.saveOnboardingSeen(true);
+
+      expect((await rows()).map((row) => row.settingKey), [
+        PreferencesRepositoryImpl.onboardingSeenKey,
+      ]);
+    });
+  });
+
   test('a database error comes back as a failure', () async {
     await database.customStatement('DROP TABLE app_settings');
 
@@ -213,11 +256,13 @@ void main() {
     final writeName = await repository.saveName('Joe');
     final removeName = await repository.saveName(null);
     final avatar = await repository.saveAvatarKey('preset:01');
+    final seen = await repository.saveOnboardingSeen(true);
 
     expect(read, const Left<Failure, UserPreferences>(DatabaseFailure()));
     expect(write, const Left<Failure, Unit>(DatabaseFailure()));
     expect(writeName, const Left<Failure, Unit>(DatabaseFailure()));
     expect(removeName, const Left<Failure, Unit>(DatabaseFailure()));
     expect(avatar, const Left<Failure, Unit>(DatabaseFailure()));
+    expect(seen, const Left<Failure, Unit>(DatabaseFailure()));
   });
 }
