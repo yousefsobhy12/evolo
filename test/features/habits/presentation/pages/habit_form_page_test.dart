@@ -708,14 +708,49 @@ void main() {
   });
 
   group('loading problems', () {
+    testWidgets('shows a spinner while loading, with the header still there', (
+      tester,
+    ) async {
+      final loading = Completer<Either<Failure, Habit>>();
+      when(() => repository.getHabit('h1')).thenAnswer((_) => loading.future);
+      await openForm(tester, habitId: 'h1');
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(closeButton(), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+
+      loading.complete(Right<Failure, Habit>(stored));
+      await settle(tester);
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(nameField(tester).controller!.text, 'Read');
+    });
+
     testWidgets('a missing habit says so and Go back closes', (tester) async {
       stubGet(const Left<Failure, Habit>(NotFoundFailure()));
       await openForm(tester, habitId: 'h1', locale: const Locale('ar'));
 
       expect(find.text('هذه العادة لم تعد موجودة'), findsOneWidget);
+      expect(find.text('ربما تم حذفها.'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
 
       await tester.tap(find.text('رجوع'));
+      await settle(tester);
+
+      expect(find.byType(HabitFormPage), findsNothing);
+    });
+
+    testWidgets('a missing habit says so in English and Go back closes', (
+      tester,
+    ) async {
+      stubGet(const Left<Failure, Habit>(NotFoundFailure()));
+      await openForm(tester, habitId: 'h1');
+
+      expect(find.text('This habit is gone'), findsOneWidget);
+      expect(find.text('It may have been deleted.'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+
+      await tester.tap(find.text('Go back'));
       await settle(tester);
 
       expect(find.byType(HabitFormPage), findsNothing);
@@ -725,6 +760,13 @@ void main() {
       stubGet(const Left<Failure, Habit>(DatabaseFailure()));
       await openForm(tester, habitId: 'h1');
 
+      expect(find.text("Couldn't load your habits"), findsOneWidget);
+      expect(
+        find.text(
+          'Something went wrong while reading your data. Please try again.',
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Try again'), findsOneWidget);
 
       stubGet(Right<Failure, Habit>(stored));
@@ -732,6 +774,56 @@ void main() {
       await settle(tester);
 
       expect(nameField(tester).controller!.text, 'Read');
+    });
+
+    testWidgets('a read error in Arabic can be retried', (tester) async {
+      stubGet(const Left<Failure, Habit>(DatabaseFailure()));
+      await openForm(tester, habitId: 'h1', locale: const Locale('ar'));
+
+      expect(find.text('تعذّر تحميل عاداتك'), findsOneWidget);
+      expect(
+        find.text('حدث خطأ أثناء قراءة بياناتك. حاول مرة أخرى.'),
+        findsOneWidget,
+      );
+      expect(find.text('حاول مرة أخرى'), findsOneWidget);
+
+      stubGet(Right<Failure, Habit>(stored));
+      await tester.tap(find.text('حاول مرة أخرى'));
+      await settle(tester);
+
+      expect(nameField(tester).controller!.text, 'Read');
+    });
+
+    testWidgets('a read error fits a 360 wide phone in Arabic Dark x1.5', (
+      tester,
+    ) async {
+      stubGet(const Left<Failure, Habit>(DatabaseFailure()));
+      await openForm(
+        tester,
+        habitId: 'h1',
+        locale: const Locale('ar'),
+        brightness: Brightness.dark,
+        textScale: 1.5,
+        size: const Size(360, 800),
+      );
+
+      expect(find.text('تعذّر تحميل عاداتك'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a missing habit fits a 360 wide phone in English x1.5', (
+      tester,
+    ) async {
+      stubGet(const Left<Failure, Habit>(NotFoundFailure()));
+      await openForm(
+        tester,
+        habitId: 'h1',
+        textScale: 1.5,
+        size: const Size(360, 800),
+      );
+
+      expect(find.text('This habit is gone'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 
