@@ -878,5 +878,17 @@
     "profileAvatarEdit": "Edit avatar",
     "@profileAvatarEdit": {
         "description": "Name of the button on the profile avatar that opens the avatar choices."
+    },
+    "onboardingTitle": "Welcome to Evolo",
+    "@onboardingTitle": {
+        "description": "Title of the onboarding placeholder page (Part 1)."
+    },
+    "onboardingMessage": "Build small habits, one day at a time.",
+    "@onboardingMessage": {
+        "description": "Short introduction on the onboarding placeholder page."
+    },
+    "onboardingContinue": "Continue",
+    "@onboardingContinue": {
+        "description": "Button that finishes onboarding and opens Today."
     }
 }

@@ -1,5 +1,6 @@
 abstract final class AppRoutes {
   static const today = '/';
+  static const onboarding = '/onboarding';
   static const allHabits = '/habits';
   static const stats = '/stats';
   static const profile = '/profile';

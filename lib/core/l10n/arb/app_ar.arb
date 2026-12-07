@@ -187,5 +187,8 @@
     "profileAbout": "حول التطبيق",
     "licensesTitle": "تراخيص المصادر المفتوحة",
     "licensesSubtitle": "الخطوط والصور الشخصية والحزم المستخدمة في التطبيق",
-    "profileAvatarEdit": "تعديل الصورة الشخصية"
+    "profileAvatarEdit": "تعديل الصورة الشخصية",
+    "onboardingTitle": "أهلاً بك في Evolo",
+    "onboardingMessage": "ابنِ عادات صغيرة، يومًا بعد يوم.",
+    "onboardingContinue": "متابعة"
 }
