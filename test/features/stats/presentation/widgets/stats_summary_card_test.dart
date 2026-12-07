@@ -1,3 +1,4 @@
+import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/features/stats/presentation/widgets/stats_summary_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,6 +54,32 @@ void main() {
       ),
     );
     expect(find.text('days (all time)'), findsOneWidget);
+  });
+
+  testWidgets('a changed number swaps with a fade, not a jump', (tester) async {
+    usePhoneSize(tester);
+    await tester.pumpWidget(
+      statsHost(
+        const StatsSummaryCard(percent: 50, bestStreak: 1, totalCheckIns: 3),
+      ),
+    );
+    expect(find.text('1'), findsOneWidget);
+
+    await tester.pumpWidget(
+      statsHost(
+        const StatsSummaryCard(percent: 50, bestStreak: 30, totalCheckIns: 3),
+      ),
+    );
+    await tester.pump();
+    // Mid-swap: the old number is still fading out.
+    await tester.pump(AppMotion.select ~/ 2);
+
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('30'), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(find.text('1'), findsNothing);
+    expect(find.text('30'), findsOneWidget);
   });
 
   testWidgets('the three numbers sit side by side at the normal font', (

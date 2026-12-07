@@ -1,3 +1,4 @@
+import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/features/habits/domain/entities/today_item.dart';
 import 'package:evolo/features/habits/presentation/widgets/habit_check_button.dart';
 import 'package:evolo/features/habits/presentation/widgets/habit_timeline_row.dart';
@@ -225,6 +226,108 @@ void main() {
       await pump(tester, todayItem(streak: 7));
 
       expect(find.byIcon(Icons.ac_unit), findsNothing);
+    });
+  });
+
+  group('animated values', () {
+    /// A card whose item can change under it, like the list does after a tap.
+    Future<void> pumpChanging(
+      WidgetTester tester,
+      ValueNotifier<TodayItem> item,
+    ) {
+      return pumpApp(
+        tester,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: ValueListenableBuilder<TodayItem>(
+                valueListenable: item,
+                builder: (_, value, _) => HabitTimelineRow(
+                  item: value,
+                  isFirst: true,
+                  isLast: true,
+                  onTap: () {},
+                  onDecrement: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('the count swaps with a fade, not a jump', (tester) async {
+      final item = ValueNotifier(todayItem(count: 3, target: 8));
+      addTearDown(item.dispose);
+      await pumpChanging(tester, item);
+
+      expect(find.text('3 / 8'), findsOneWidget);
+
+      item.value = todayItem(count: 4, target: 8);
+      await tester.pump();
+      // Mid-swap: the old number is still fading out.
+      await tester.pump(AppMotion.select ~/ 2);
+
+      expect(find.text('3 / 8'), findsOneWidget);
+      expect(find.text('4 / 8'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('3 / 8'), findsNothing);
+      expect(find.text('4 / 8'), findsOneWidget);
+    });
+
+    testWidgets('the streak swaps with a fade, not a jump', (tester) async {
+      final item = ValueNotifier(todayItem(streak: 5));
+      addTearDown(item.dispose);
+      await pumpChanging(tester, item);
+
+      expect(find.text('Streak: 5 days'), findsOneWidget);
+
+      item.value = todayItem(streak: 6);
+      await tester.pump();
+      await tester.pump(AppMotion.select ~/ 2);
+
+      expect(find.text('Streak: 5 days'), findsOneWidget);
+      expect(find.text('Streak: 6 days'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('Streak: 5 days'), findsNothing);
+      expect(find.text('Streak: 6 days'), findsOneWidget);
+    });
+
+    testWidgets('with Reduce Motion the count swaps at once', (tester) async {
+      final item = ValueNotifier(todayItem(count: 3, target: 8));
+      addTearDown(item.dispose);
+      await pumpApp(
+        tester,
+        disableAnimations: true,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: ValueListenableBuilder<TodayItem>(
+                valueListenable: item,
+                builder: (_, value, _) => HabitTimelineRow(
+                  item: value,
+                  isFirst: true,
+                  isLast: true,
+                  onTap: () {},
+                  onDecrement: () {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      item.value = todayItem(count: 4, target: 8);
+      await tester.pump();
+
+      expect(find.text('3 / 8'), findsNothing);
+      expect(find.text('4 / 8'), findsOneWidget);
     });
   });
 

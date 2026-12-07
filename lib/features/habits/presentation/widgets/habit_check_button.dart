@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:evolo/core/extensions/extensions.dart';
+import 'package:evolo/core/theme/app_motion.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The round button beside a habit card, on the start side.
@@ -12,7 +15,12 @@ import 'package:material_ui/material_ui.dart';
 /// It only draws what it is told. The rules (what a tap does) live in
 /// `TodayItem`, and the screen passes [onPressed] already decided
 /// (null = disabled).
-class HabitCheckButton extends StatelessWidget {
+///
+/// Completing a habit pops the circle and buzzes once, lightly — only when
+/// the tap on this button is what completed it. A day opened already
+/// completed stays still, and a failed write buzzes nothing: the state
+/// never becomes completed.
+class HabitCheckButton extends StatefulWidget {
   const new({
     required this.progress,
     required this.isCompleted,
@@ -36,64 +44,133 @@ class HabitCheckButton extends StatelessWidget {
   // Looks are fixed (like the other tokens): 36 drawn inside a 48 tap target.
   static const double _size = 36;
   static const double _tapTarget = 48;
-  static const Duration _duration = Duration(milliseconds: 200);
+
+  @override
+  State<HabitCheckButton> createState() => _HabitCheckButtonState();
+}
+
+class _HabitCheckButtonState extends State<HabitCheckButton>
+    with SingleTickerProviderStateMixin {
+  /// Set by a tap on this button, read (and cleared) on the next update:
+  /// only a completion that follows a tap gets the pop and the buzz.
+  bool _tapped = false;
+
+  late final AnimationController _pop = AnimationController(
+    vsync: this,
+    duration: AppMotion.pop,
+  );
+
+  /// 1 -> 1.15 -> 1, out fast and back slower.
+  late final Animation<double> _popScale = TweenSequence<double>([
+    TweenSequenceItem(
+      tween: Tween<double>(
+        begin: 1,
+        end: 1.15,
+      ).chain(CurveTween(curve: Curves.easeOut)),
+      weight: 40,
+    ),
+    TweenSequenceItem(
+      tween: Tween<double>(
+        begin: 1.15,
+        end: 1,
+      ).chain(CurveTween(curve: Curves.easeIn)),
+      weight: 60,
+    ),
+  ]).animate(_pop);
+
+  @override
+  void didUpdateWidget(covariant HabitCheckButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final tapped = _tapped;
+    _tapped = false;
+    if (tapped && !oldWidget.isCompleted && widget.isCompleted) {
+      unawaited(HapticFeedback.lightImpact());
+      if (!MediaQuery.disableAnimationsOf(context)) {
+        _pop.forward(from: 0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _pop.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    // "Remove animations" in the system settings: the ring fills and the
+    // circle fills at once, with no pop.
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion ? Duration.zero : AppMotion.select;
 
     return Semantics(
       button: true,
-      enabled: onPressed != null,
-      label: semanticLabel,
+      enabled: widget.onPressed != null,
+      label: widget.semanticLabel,
       excludeSemantics: true,
-      onTap: onPressed,
+      onTap: widget.onPressed,
       child: InkResponse(
-        onTap: onPressed,
-        radius: _tapTarget / 2,
+        onTap: widget.onPressed == null
+            ? null
+            : () {
+                _tapped = true;
+                widget.onPressed!();
+              },
+        radius: HabitCheckButton._tapTarget / 2,
         child: SizedBox.square(
-          dimension: _tapTarget,
+          dimension: HabitCheckButton._tapTarget,
           child: Center(
-            child: SizedBox.square(
-              dimension: _size,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // The circle sits on the screen background, so it brings
-                  // its own surface. First in the stack: under the ring.
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: colors.surface,
-                    ),
-                    child: const SizedBox.square(dimension: _size),
-                  ),
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(end: isCounter ? progress : 0),
-                    duration: _duration,
-                    builder: (context, value, _) => CustomPaint(
-                      size: const Size.square(_size),
-                      painter: _RingPainter(
-                        progress: value,
-                        trackColor: colors.checkRing,
-                        arcColor: colors.primary,
+            child: ScaleTransition(
+              scale: _popScale,
+              child: SizedBox.square(
+                dimension: HabitCheckButton._size,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // The circle sits on the screen background, so it brings
+                    // its own surface. First in the stack: under the ring.
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colors.surface,
+                      ),
+                      child: const SizedBox.square(
+                        dimension: HabitCheckButton._size,
                       ),
                     ),
-                  ),
-                  AnimatedContainer(
-                    duration: _duration,
-                    width: _size,
-                    height: _size,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isCompleted ? colors.primary : Colors.transparent,
+                    TweenAnimationBuilder<double>(
+                      tween: Tween<double>(
+                        end: widget.isCounter ? widget.progress : 0,
+                      ),
+                      duration: duration,
+                      builder: (context, value, _) => CustomPaint(
+                        size: const Size.square(HabitCheckButton._size),
+                        painter: _RingPainter(
+                          progress: value,
+                          trackColor: colors.checkRing,
+                          arcColor: colors.primary,
+                        ),
+                      ),
                     ),
-                  ),
-                  if (isCompleted)
-                    Icon(Icons.check, size: 20, color: colors.onPrimary)
-                  else if (isCounter)
-                    Icon(Icons.add, size: 20, color: colors.textSecondary),
-                ],
+                    AnimatedContainer(
+                      duration: duration,
+                      width: HabitCheckButton._size,
+                      height: HabitCheckButton._size,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: widget.isCompleted
+                            ? colors.primary
+                            : Colors.transparent,
+                      ),
+                    ),
+                    if (widget.isCompleted)
+                      Icon(Icons.check, size: 20, color: colors.onPrimary)
+                    else if (widget.isCounter)
+                      Icon(Icons.add, size: 20, color: colors.textSecondary),
+                  ],
+                ),
               ),
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:evolo/core/l10n/app_formatters.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
+import 'package:evolo/core/widgets/animated_value.dart';
 import 'package:evolo/features/habits/domain/entities/today_item.dart';
 import 'package:evolo/features/habits/presentation/widgets/habit_icon_tile.dart';
 import 'package:evolo/features/habits/presentation/widgets/reminder_time_label.dart';
@@ -122,12 +123,15 @@ class _CounterColumn extends StatelessWidget {
                   excludeSemantics: true,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${formatters.number(item.count)} / '
-                      '${formatters.number(item.target)}',
-                      maxLines: 1,
-                      style: context.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
+                    child: AnimatedValue(
+                      value: '${item.count} / ${item.target}',
+                      child: Text(
+                        '${formatters.number(item.count)} / '
+                        '${formatters.number(item.target)}',
+                        maxLines: 1,
+                        style: context.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -178,11 +182,16 @@ class _Details extends StatelessWidget {
           spacing: AppSpacing.s8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              streak.current > 0
+            AnimatedValue(
+              value: streak.current > 0
                   ? formatters.digits(l10n.streakCurrent(streak.current))
                   : l10n.streakStart,
-              style: caption,
+              child: Text(
+                streak.current > 0
+                    ? formatters.digits(l10n.streakCurrent(streak.current))
+                    : l10n.streakStart,
+                style: caption,
+              ),
             ),
             if (item.isStreakAtRisk)
               Text(

@@ -1,6 +1,7 @@
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
+import 'package:evolo/core/widgets/animated_value.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One number of a [StatSummaryCard].
@@ -102,12 +103,15 @@ class _Stat extends StatelessWidget {
           Semantics(
             label: item.valueSemantics,
             excludeSemantics: item.valueSemantics != null,
-            child: Text(
-              item.value,
-              // `textAccent`, not `primary`: orange text on white needs the
-              // darker orange to reach 4.5:1.
-              style: context.textTheme.headlineMedium?.copyWith(
-                color: colors.textAccent,
+            child: AnimatedValue(
+              value: item.value,
+              child: Text(
+                item.value,
+                // `textAccent`, not `primary`: orange text on white needs the
+                // darker orange to reach 4.5:1.
+                style: context.textTheme.headlineMedium?.copyWith(
+                  color: colors.textAccent,
+                ),
               ),
             ),
           ),
