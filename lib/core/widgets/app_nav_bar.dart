@@ -4,6 +4,7 @@ import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/utils/breakpoints.dart';
 import 'package:evolo/core/widgets/avatar_presets.dart';
+import 'package:evolo/core/widgets/glass_surface.dart';
 import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -117,51 +118,57 @@ class AppNavBar extends StatelessWidget {
     // "Remove animations" in the system settings: the circle jumps.
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    return Material(
-      color: colors.navBar,
-      elevation: 8,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.navBar)),
-        side: BorderSide(color: colors.navBarBorder),
-      ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          AnimatedAlign(
-            duration: reduceMotion ? Duration.zero : slideDuration,
-            curve: Curves.easeOutCubic,
-            // The highlight is one slot wide. -1 puts it on the first slot
-            // from the start side and 1 on the last one, so it mirrors itself
-            // in Arabic.
-            alignment: AlignmentDirectional(
-              _slotOf(currentTab) / (_slotCount - 1) * 2 - 1,
-              0,
+    // The capsule is glass tinted with the bar color, so the page shows
+    // blurred through it while it stays dark brown. The transparent
+    // Material inside is what the tab ripples paint on.
+    return GlassSurface(
+      tint: colors.navBar,
+      borderRadius: const BorderRadius.all(Radius.circular(AppRadius.navBar)),
+      child: Material(
+        type: MaterialType.transparency,
+        clipBehavior: Clip.antiAlias,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.navBar)),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            AnimatedAlign(
+              duration: reduceMotion ? Duration.zero : slideDuration,
+              curve: Curves.easeOutCubic,
+              // The highlight is one slot wide. -1 puts it on the first slot
+              // from the start side and 1 on the last one, so it mirrors itself
+              // in Arabic.
+              alignment: AlignmentDirectional(
+                _slotOf(currentTab) / (_slotCount - 1) * 2 - 1,
+                0,
+              ),
+              child: FractionallySizedBox(
+                widthFactor: 1 / _slotCount,
+                child: Container(
+                  key: highlightKey,
+                  width: highlightSize,
+                  height: highlightSize,
+                  decoration: BoxDecoration(
+                    color: colors.navHighlight,
+                    shape: BoxShape.circle,
+                  ),
+                ).centered(),
+              ),
             ),
-            child: FractionallySizedBox(
-              widthFactor: 1 / _slotCount,
-              child: Container(
-                key: highlightKey,
-                width: highlightSize,
-                height: highlightSize,
-                decoration: BoxDecoration(
-                  color: colors.navHighlight,
-                  shape: BoxShape.circle,
-                ),
-              ).centered(),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var slot = 0; slot < _slotCount; slot++)
+                  if (slot == _addSlot)
+                    const Spacer()
+                  else
+                    _item(AppNavTab.values[slot < _addSlot ? slot : slot - 1])
+                        .expanded(),
+              ],
             ),
-          ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var slot = 0; slot < _slotCount; slot++)
-                if (slot == _addSlot)
-                  const Spacer()
-                else
-                  _item(AppNavTab.values[slot < _addSlot ? slot : slot - 1])
-                      .expanded(),
-            ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -188,36 +195,27 @@ class _AddButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.navBar,
-        shape: BoxShape.circle,
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 14,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: EdgeInsetsDirectional.all(ring),
-        child: FloatingActionButton(
-          onPressed: onPressed,
-          tooltip: context.l10n.addHabit,
-          backgroundColor: colors.primary,
-          foregroundColor: colors.onPrimary,
-          // The shadow is drawn around the ring, not inside it.
-          elevation: 0,
-          focusElevation: 0,
-          hoverElevation: 0,
-          highlightElevation: 0,
-          shape: const CircleBorder(),
-          // It does not fly between pages, and a Hero tag shared with another
-          // button would throw during a transition.
-          heroTag: null,
-          child: const Icon(Icons.add, size: 28),
-        ),
+    // The same glass as the capsule, so the ring and the bar read as one
+    // surface. The FAB itself is solid orange inside it.
+    return GlassSurface(
+      tint: colors.navBar,
+      borderRadius: const BorderRadius.all(Radius.circular(32)),
+      padding: EdgeInsetsDirectional.all(ring),
+      child: FloatingActionButton(
+        onPressed: onPressed,
+        tooltip: context.l10n.addHabit,
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
+        // The shadow is drawn around the ring, not inside it.
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        shape: const CircleBorder(),
+        // It does not fly between pages, and a Hero tag shared with another
+        // button would throw during a transition.
+        heroTag: null,
+        child: const Icon(Icons.add, size: 28),
       ),
     );
   }

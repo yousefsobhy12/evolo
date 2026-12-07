@@ -1,6 +1,7 @@
 import 'package:evolo/core/theme/app_colors.dart';
 import 'package:evolo/core/utils/breakpoints.dart';
 import 'package:evolo/core/widgets/app_nav_bar.dart';
+import 'package:evolo/core/widgets/glass_surface.dart';
 import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +36,60 @@ void main() {
         .first;
     return tester.widget<Semantics>(finder);
   }
+
+  group('glass', () {
+    for (final (brightness, colors) in [
+      (Brightness.light, AppColors.light),
+      (Brightness.dark, AppColors.dark),
+    ]) {
+      testWidgets(
+        'the capsule and the add ring are glass tinted navBar (${brightness.name})',
+        (tester) async {
+          await pumpApp(tester, home: host(), brightness: brightness);
+
+          final surfaces = find.byType(GlassSurface);
+          expect(surfaces, findsNWidgets(2));
+          for (var i = 0; i < 2; i++) {
+            final surface = surfaces.at(i);
+            expect(
+              find.descendant(
+                of: surface,
+                matching: find.byType(BackdropFilter),
+              ),
+              findsOneWidget,
+            );
+            // The one box inside the glass washed with the bar tint.
+            final tinted = find.descendant(
+              of: surface,
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is DecoratedBox &&
+                    (widget.decoration as BoxDecoration?)?.color ==
+                        colors.navBar.withValues(alpha: 0.8),
+              ),
+            );
+            expect(tinted, findsOneWidget);
+          }
+        },
+      );
+    }
+
+    testWidgets('the capsule keeps the navBar radius, not the glass one', (
+      tester,
+    ) async {
+      await pumpApp(tester, home: host());
+
+      final capsule = tester.widget<GlassSurface>(
+        find
+            .ancestor(
+              of: find.byKey(AppNavBar.highlightKey),
+              matching: find.byType(GlassSurface),
+            )
+            .first,
+      );
+      expect(capsule.borderRadius, const BorderRadius.all(Radius.circular(28)));
+    });
+  });
 
   group('profile avatar', () {
     testWidgets('without a key the profile tab is the person icon', (

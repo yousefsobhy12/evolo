@@ -21,6 +21,7 @@ class GlassSurface extends StatelessWidget {
       Radius.circular(AppRadius.glass),
     ),
     this.blurSigma = 16,
+    this.tint,
     this.padding,
   });
 
@@ -30,6 +31,11 @@ class GlassSurface extends StatelessWidget {
   /// Blur of the backdrop, in logical pixels. One value for both axes, so
   /// the frost looks the same in every direction.
   final double blurSigma;
+
+  /// The color washed over the blur, at 0.8 alpha. Defaults to the theme
+  /// surface; a dark surface (the bottom bar) passes its own tint, so the
+  /// glass keeps its identity instead of turning pale.
+  final Color? tint;
 
   final Widget child;
 
@@ -62,7 +68,7 @@ class GlassSurface extends StatelessWidget {
           filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: colors.surface.withValues(alpha: 0.8),
+              color: (tint ?? colors.surface).withValues(alpha: 0.8),
               borderRadius: borderRadius,
               border: Border.all(
                 color: dark
