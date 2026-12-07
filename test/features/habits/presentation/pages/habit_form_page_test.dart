@@ -380,6 +380,73 @@ void main() {
       verifyNever(scheduler.requestNotificationPermission);
     });
 
+    testWidgets('a failed permission check shows a neutral hint', (
+      tester,
+    ) async {
+      const hint =
+          "We couldn't check the notification permission, so this reminder may not show.";
+      when(scheduler.checkStatus).thenAnswer(
+        (_) async =>
+            const Left<Failure, NotificationStatus>(UnexpectedFailure()),
+      );
+      stubGet(
+        Right<Failure, Habit>(
+          stored.copyWith(reminderTime: () => ReminderTime(18, 30)),
+        ),
+      );
+
+      await openForm(tester, habitId: 'h1');
+
+      expect(find.textContaining('6:30'), findsOneWidget);
+      expect(find.text(hint), findsOneWidget);
+      // Neutral, not the denied warning: no error icon, no settings button.
+      expect(find.byIcon(Icons.info_outline), findsOneWidget);
+      expect(find.byIcon(Icons.notifications_off_outlined), findsNothing);
+      expect(find.text(warning), findsNothing);
+      expect(find.text('Open settings'), findsNothing);
+    });
+
+    testWidgets('the hint fits a 360 wide phone in Arabic Dark x1.5', (
+      tester,
+    ) async {
+      when(scheduler.checkStatus).thenAnswer(
+        (_) async =>
+            const Left<Failure, NotificationStatus>(UnexpectedFailure()),
+      );
+      stubGet(
+        Right<Failure, Habit>(
+          stored.copyWith(reminderTime: () => ReminderTime(18, 30)),
+        ),
+      );
+
+      await openForm(
+        tester,
+        habitId: 'h1',
+        locale: const Locale('ar'),
+        brightness: Brightness.dark,
+        textScale: 1.5,
+        size: const Size(360, 800),
+      );
+
+      await tester.scrollUntilVisible(
+        find.text('تعذّر التحقق من إذن الإشعارات، فقد لا يظهر هذا التذكير.'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pump();
+
+      expect(
+        find.text('تعذّر التحقق من إذن الإشعارات، فقد لا يظهر هذا التذكير.'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('appears at once with Reduce Motion', (tester) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);

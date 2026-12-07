@@ -642,6 +642,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الإشعارات مغلقة، لذلك لن يظهر هذا التذكير.';
 
   @override
+  String get reminderPermissionCheckFailed =>
+      'تعذّر التحقق من إذن الإشعارات، فقد لا يظهر هذا التذكير.';
+
+  @override
   String get reminderOpenSettings => 'فتح الإعدادات';
 
   @override

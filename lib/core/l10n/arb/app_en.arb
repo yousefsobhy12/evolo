@@ -798,6 +798,10 @@
     "@reminderPermissionDenied": {
         "description": "Habit form: warning shown when notifications are not allowed."
     },
+    "reminderPermissionCheckFailed": "We couldn't check the notification permission, so this reminder may not show.",
+    "@reminderPermissionCheckFailed": {
+        "description": "Habit form: neutral hint shown when reading the notification permission failed."
+    },
     "reminderOpenSettings": "Open settings",
     "@reminderOpenSettings": {
         "description": "Habit form: opens the system notification settings."

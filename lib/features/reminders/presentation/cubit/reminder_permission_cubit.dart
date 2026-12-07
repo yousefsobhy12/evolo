@@ -3,8 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Whether reminders can show at all, as far as the form knows.
 enum ReminderPermission {
-  /// Not read yet, or reading it failed: nothing is claimed either way.
+  /// Not read yet: nothing is claimed either way.
   unknown,
+
+  /// A read or ask was tried and failed. The permission is still unknown,
+  /// but the failure itself is shown, so the user knows the reminder may
+  /// not fire — unlike [unknown], which only means "not checked yet".
+  checkFailed,
   allowed,
   denied,
 }
@@ -26,7 +31,7 @@ class ReminderPermissionCubit extends Cubit<ReminderPermission> {
     if (_requesting) return;
     final result = await _scheduler.checkStatus();
     result.fold<void>(
-      (_) => _set(ReminderPermission.unknown),
+      (_) => _set(ReminderPermission.checkFailed),
       (status) => _set(_from(allowed: status.notificationsAllowed)),
     );
   }
@@ -47,7 +52,7 @@ class ReminderPermissionCubit extends Cubit<ReminderPermission> {
       }
       final answer = await _scheduler.requestNotificationPermission();
       answer.fold<void>(
-        (_) => _set(ReminderPermission.unknown),
+        (_) => _set(ReminderPermission.checkFailed),
         (allowed) => _set(_from(allowed: allowed)),
       );
     } finally {

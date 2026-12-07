@@ -103,10 +103,12 @@ class _HabitReminderFieldState extends State<HabitReminderField> {
             onTap: () => unawaited(_pickTime(time)),
           ),
           BlocBuilder<ReminderPermissionCubit, ReminderPermission>(
-            builder: (context, permission) =>
-                permission == ReminderPermission.denied
-                ? const _DeniedWarning()
-                : const SizedBox.shrink(),
+            builder: (context, permission) => switch (permission) {
+              ReminderPermission.denied => const _DeniedWarning(),
+              ReminderPermission.checkFailed => const _CheckFailedHint(),
+              ReminderPermission.allowed ||
+              ReminderPermission.unknown => const SizedBox.shrink(),
+            },
           ),
         ],
       ],
@@ -125,6 +127,45 @@ class _HabitReminderFieldState extends State<HabitReminderField> {
               alignment: AlignmentDirectional.topStart,
               child: content,
             ),
+    );
+  }
+}
+
+/// A neutral hint, not an error: reading the permission failed, so the
+/// reminder is saved but may never fire. There is nothing for the user to
+/// fix in the settings — the next check (app resume, toggling the switch)
+/// reads it again.
+class _CheckFailedHint extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.s16,
+        AppSpacing.s8,
+        AppSpacing.s16,
+        AppSpacing.s8,
+      ),
+      child: Semantics(
+        liveRegion: true,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline, size: 20, color: colors.textSecondary),
+            AppSpacing.s8.hSpace,
+            Text(
+              l10n.reminderPermissionCheckFailed,
+              style: context.textTheme.bodySmall?.copyWith(
+                color: colors.textSecondary,
+              ),
+            ).expanded(),
+          ],
+        ),
+      ),
     );
   }
 }

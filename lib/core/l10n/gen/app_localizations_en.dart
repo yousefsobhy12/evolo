@@ -620,6 +620,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications are off, so this reminder will not show.';
 
   @override
+  String get reminderPermissionCheckFailed =>
+      'We couldn\'t check the notification permission, so this reminder may not show.';
+
+  @override
   String get reminderOpenSettings => 'Open settings';
 
   @override

@@ -1118,6 +1118,12 @@ abstract class AppLocalizations {
   /// **'Notifications are off, so this reminder will not show.'**
   String get reminderPermissionDenied;
 
+  /// Habit form: neutral hint shown when reading the notification permission failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t check the notification permission, so this reminder may not show.'**
+  String get reminderPermissionCheckFailed;
+
   /// Habit form: opens the system notification settings.
   ///
   /// In en, this message translates to:

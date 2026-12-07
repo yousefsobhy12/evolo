@@ -34,6 +34,10 @@ void main() {
       when(scheduler.requestNotificationPermission)
           .thenAnswer((_) async => answer);
 
+  void stubStatusFailure() => when(scheduler.checkStatus).thenAnswer(
+    (_) async => const Left<Failure, NotificationStatus>(UnexpectedFailure()),
+  );
+
   test('starts unknown', () {
     expect(cubit.state, ReminderPermission.unknown);
   });
@@ -70,13 +74,42 @@ void main() {
     });
   }
 
-  test('a failed request claims nothing', () async {
+  test('a failed check is a failed check, not an unknown one', () async {
+    stubStatusFailure();
+
+    await cubit.check();
+
+    expect(cubit.state, ReminderPermission.checkFailed);
+    verifyNever(scheduler.requestNotificationPermission);
+  });
+
+  test('a failed check can be retried', () async {
+    stubStatusFailure();
+    await cubit.check();
+    expect(cubit.state, ReminderPermission.checkFailed);
+
+    stubStatus(allowed: false);
+    await cubit.check();
+
+    expect(cubit.state, ReminderPermission.denied);
+  });
+
+  test('a failed request is a failed check', () async {
     stubStatus(allowed: false);
     stubRequest(const Left<Failure, bool>(UnexpectedFailure()));
 
     await cubit.request();
 
-    expect(cubit.state, ReminderPermission.unknown);
+    expect(cubit.state, ReminderPermission.checkFailed);
+  });
+
+  test('request asks even when the first check fails', () async {
+    stubStatusFailure();
+    stubRequest(const Right<Failure, bool>(true));
+
+    await cubit.request();
+
+    expect(cubit.state, ReminderPermission.allowed);
   });
 
   test('only one request at a time', () async {
