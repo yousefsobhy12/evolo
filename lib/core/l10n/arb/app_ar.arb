@@ -183,5 +183,8 @@
     "exportDataWorking": "جارٍ التصدير",
     "exportDataSaved": "تم تصدير بياناتك",
     "exportDataFailed": "تعذّر تصدير بياناتك",
-    "habitLimitReached": "وصلت إلى الحد الأقصى من العادات في خطتك"
+    "habitLimitReached": "وصلت إلى الحد الأقصى من العادات في خطتك",
+    "profileAbout": "حول التطبيق",
+    "licensesTitle": "تراخيص المصادر المفتوحة",
+    "licensesSubtitle": "الخطوط والصور الشخصية والحزم المستخدمة في التطبيق"
 }

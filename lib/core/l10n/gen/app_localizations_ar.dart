@@ -689,4 +689,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get habitLimitReached => 'وصلت إلى الحد الأقصى من العادات في خطتك';
+
+  @override
+  String get profileAbout => 'حول التطبيق';
+
+  @override
+  String get licensesTitle => 'تراخيص المصادر المفتوحة';
+
+  @override
+  String get licensesSubtitle =>
+      'الخطوط والصور الشخصية والحزم المستخدمة في التطبيق';
 }

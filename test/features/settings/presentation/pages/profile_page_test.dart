@@ -481,6 +481,16 @@ void main() {
     expect(selectionOf<WeekStart>(tester), {WeekStart.monday});
   });
 
+  testWidgets('the licenses row is at the end of the page', (tester) async {
+    await pump(tester);
+
+    await tester.ensureVisible(find.text('Open-source licenses'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('About'), findsOneWidget);
+    expect(find.text('Open-source licenses'), findsOneWidget);
+  });
+
   group('fits a 360 wide phone with big text', () {
     for (final locale in [const Locale('en'), const Locale('ar')]) {
       for (final mode in [AppThemeMode.light, AppThemeMode.dark]) {

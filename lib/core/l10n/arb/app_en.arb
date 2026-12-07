@@ -862,5 +862,17 @@
     "habitLimitReached": "You've reached the habit limit of your plan",
     "@habitLimitReached": {
         "description": "Message shown when a new habit cannot be added because the plan's habit limit is reached."
+    },
+    "profileAbout": "About",
+    "@profileAbout": {
+        "description": "Heading of the section on the profile page that holds the licenses row."
+    },
+    "licensesTitle": "Open-source licenses",
+    "@licensesTitle": {
+        "description": "Row on the profile page that opens the licenses page."
+    },
+    "licensesSubtitle": "Fonts, avatars and packages used in the app",
+    "@licensesSubtitle": {
+        "description": "Second line of the licenses row, saying what the licenses page lists."
     }
 }

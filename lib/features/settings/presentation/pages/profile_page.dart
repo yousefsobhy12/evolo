@@ -16,6 +16,7 @@ import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/habits/presentation/utils/week_start_weekday.dart';
 import 'package:evolo/features/settings/presentation/widgets/export_data_section.dart';
+import 'package:evolo/features/settings/presentation/widgets/licenses_tile.dart';
 import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,8 +38,8 @@ const double _avatarSize = 96;
 DateTime _sampleOf(WeekStart day) => DateTime(2024, 1, 1 + day.weekday.index);
 
 /// The profile tab: the avatar and its picker, the name, the language, the
-/// theme and the week start. Every choice is saved as it is made. The other
-/// settings come next.
+/// theme and the week start. Every choice is saved as it is made. Below them
+/// are the export of the user's data and the licenses.
 ///
 /// The preferences are loaded before the app starts, so there is no loading or
 /// empty state. A failed save shows a SnackBar. The export button needs an
@@ -173,6 +174,11 @@ class ProfilePage extends StatelessWidget {
                     _Section(
                       title: l10n.profileData,
                       child: const ExportDataSection(),
+                    ),
+                    AppSpacing.s24.vSpace,
+                    _Section(
+                      title: l10n.profileAbout,
+                      child: const LicensesTile(),
                     ),
                   ],
                 ),

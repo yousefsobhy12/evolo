@@ -669,4 +669,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get habitLimitReached =>
       'You\'ve reached the habit limit of your plan';
+
+  @override
+  String get profileAbout => 'About';
+
+  @override
+  String get licensesTitle => 'Open-source licenses';
+
+  @override
+  String get licensesSubtitle => 'Fonts, avatars and packages used in the app';
 }

@@ -1207,6 +1207,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'ve reached the habit limit of your plan'**
   String get habitLimitReached;
+
+  /// Heading of the section on the profile page that holds the licenses row.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get profileAbout;
+
+  /// Row on the profile page that opens the licenses page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get licensesTitle;
+
+  /// Second line of the licenses row, saying what the licenses page lists.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts, avatars and packages used in the app'**
+  String get licensesSubtitle;
 }
 
 class _AppLocalizationsDelegate
