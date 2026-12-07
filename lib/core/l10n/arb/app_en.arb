@@ -907,20 +907,12 @@
     "@onboardingPage2Body": {
         "description": "Body of the second onboarding page."
     },
-    "onboardingPage3Title": "Easy reminders",
-    "@onboardingPage3Title": {
-        "description": "Title of the third onboarding page (variant A)."
-    },
-    "onboardingPage3Body": "A gentle nudge at the right time — never a nag.",
-    "@onboardingPage3Body": {
-        "description": "Body of the third onboarding page (variant A)."
-    },
     "onboardingProfileTitle": "Make it yours",
     "@onboardingProfileTitle": {
-        "description": "Title of the third onboarding page (variant B), where the user can add a name and an avatar."
+        "description": "Title of the third onboarding page, where the user can add a name and an avatar."
     },
     "onboardingProfileBody": "Add your name and a picture if you like. Optional — you can change them later in Profile.",
     "@onboardingProfileBody": {
-        "description": "Body of the third onboarding page (variant B)."
+        "description": "Body of the third onboarding page."
     }
 }

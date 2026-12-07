@@ -10,10 +10,10 @@ import 'package:evolo/features/settings/presentation/widgets/profile_avatar_shee
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The last onboarding page, variant B: the user can add a name and pick an
-/// avatar. Both are optional and save as they are picked, like on the
-/// profile page, so skipping them keeps no name and no avatar. The title
-/// and body below say so.
+/// The last onboarding page: the user can add a name and pick an avatar.
+/// Both are optional and save as they are picked, like on the profile
+/// page, so skipping them keeps no name and no avatar. The title and body
+/// below say so.
 class OnboardingProfileContent extends StatelessWidget {
   const new({super.key});
 

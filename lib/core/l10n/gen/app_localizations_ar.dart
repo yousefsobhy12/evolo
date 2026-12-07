@@ -726,13 +726,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'السلسلة والإحصائيات بيكبروا مع كل يوم تلتزم فيه.';
 
   @override
-  String get onboardingPage3Title => 'تذكيرات سهلة في وقتها';
-
-  @override
-  String get onboardingPage3Body =>
-      'تذكير خفيف في الوقت المناسب، من غير إزعاج.';
-
-  @override
   String get onboardingProfileTitle => 'خلّيها بتاعتك';
 
   @override

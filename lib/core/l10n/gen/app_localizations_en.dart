@@ -705,13 +705,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your streaks and stats grow with every day you show up.';
 
   @override
-  String get onboardingPage3Title => 'Easy reminders';
-
-  @override
-  String get onboardingPage3Body =>
-      'A gentle nudge at the right time — never a nag.';
-
-  @override
   String get onboardingProfileTitle => 'Make it yours';
 
   @override

@@ -116,7 +116,9 @@ void main() {
     await tester.tap(find.byKey(OnboardingPage.nextButtonKey));
     await tester.pumpAndSettle();
 
-    expect(find.text('Easy reminders'), findsOneWidget);
+    // The last page is the name and the avatar.
+    expect(find.text('Make it yours'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
     expect(find.text('Get started'), findsOneWidget);
     expect(find.text('Next'), findsNothing);
     expect(find.text('Skip'), findsNothing);
@@ -183,7 +185,7 @@ void main() {
 
     expect(repository.stored.onboardingSeen, isFalse);
     expect(find.byType(OnboardingPage), findsOneWidget);
-    expect(find.text('Easy reminders'), findsOneWidget);
+    expect(find.text('Make it yours'), findsOneWidget);
     expect(find.text("Couldn't save your choice"), findsOneWidget);
   });
 
@@ -327,41 +329,26 @@ void main() {
     },
   );
 
-  /// Goes to the last page and switches to variant B.
-  Future<void> openVariantB(WidgetTester tester) async {
+  /// Goes to the last page: the name and the avatar.
+  Future<void> openLastPage(WidgetTester tester) async {
     await nextTimes(tester, 2);
-    await tester.tap(find.text('B'));
-    await tester.pumpAndSettle();
   }
 
-  testWidgets('the last page switches between the two variants', (
-    tester,
-  ) async {
+  testWidgets('the last page asks for a name and an avatar', (tester) async {
     await pump(tester);
-    await nextTimes(tester, 2);
-
-    // Variant A by default: the reminders intro, no name field.
-    expect(find.text('Easy reminders'), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
-
-    await tester.tap(find.text('B'));
-    await tester.pumpAndSettle();
+    await openLastPage(tester);
 
     expect(find.text('Make it yours'), findsOneWidget);
     expect(find.byType(TextField), findsOneWidget);
     expect(find.byKey(ProfileAvatarHeader.editButtonKey), findsOneWidget);
-    expect(find.text('Easy reminders'), findsNothing);
-
-    await tester.tap(find.text('A'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Easy reminders'), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
+    // No variant switch is left: this is the only last page.
+    expect(find.text('A'), findsNothing);
+    expect(find.text('B'), findsNothing);
   });
 
-  testWidgets('a name typed in variant B is saved', (tester) async {
+  testWidgets('a name typed on the last page is saved', (tester) async {
     await pump(tester);
-    await openVariantB(tester);
+    await openLastPage(tester);
 
     await tester.enterText(find.byType(TextField), 'يوسف');
     await tester.pump();
@@ -372,9 +359,9 @@ void main() {
     expect(repository.stored.name, 'يوسف');
   });
 
-  testWidgets('an avatar picked in variant B is saved', (tester) async {
+  testWidgets('an avatar picked on the last page is saved', (tester) async {
     await pump(tester);
-    await openVariantB(tester);
+    await openLastPage(tester);
 
     await tester.tap(find.byKey(ProfileAvatarHeader.editButtonKey));
     await tester.pumpAndSettle();
@@ -386,11 +373,11 @@ void main() {
     expect(repository.stored.avatarKey, 'preset:03');
   });
 
-  testWidgets('Start in variant B without a name keeps no name', (
+  testWidgets('Start on the last page without a name keeps no name', (
     tester,
   ) async {
     await pump(tester);
-    await openVariantB(tester);
+    await openLastPage(tester);
 
     await tester.tap(find.byKey(OnboardingPage.startButtonKey));
     await tester.pumpAndSettle();
@@ -401,7 +388,7 @@ void main() {
   });
 
   testWidgets(
-    'variant B at 360 with large text in Arabic dark does not overflow',
+    'the last page at 360 with large text in Arabic dark does not overflow',
     (tester) async {
       await pump(
         tester,
@@ -409,7 +396,7 @@ void main() {
         brightness: Brightness.dark,
         textScale: 1.5,
       );
-      await openVariantB(tester);
+      await openLastPage(tester);
 
       expect(find.byType(OnboardingPage), findsOneWidget);
       expect(tester.takeException(), isNull);

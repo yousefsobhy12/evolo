@@ -10,7 +10,6 @@ import 'package:evolo/core/widgets/circle_icon_button.dart';
 import 'package:evolo/core/widgets/evolo_button.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
-import 'package:evolo/core/widgets/pill_segmented_button.dart';
 import 'package:evolo/features/onboarding/presentation/widgets/onboarding_dots.dart';
 import 'package:evolo/features/onboarding/presentation/widgets/onboarding_intro.dart';
 import 'package:evolo/features/onboarding/presentation/widgets/onboarding_profile.dart';
@@ -35,17 +34,16 @@ const _englishName = 'EN';
 /// Both switches save through the PreferencesCubit at once, like on the
 /// profile page, so the language and the theme change live.
 ///
-/// Page 1: forming habits. Page 2: tracking streaks and stats. Page 3:
-/// reminders (variant A) or a name and an avatar (variant B), switched by
-/// the temporary A/B toggle on that page — remove the toggle with the
-/// losing variant once Yousef picks one. The notification permission is
-/// never asked here — it is asked when the reminder switch is turned on in
-/// the habit form (S10). The preferences cubit lives above the whole app.
+/// Page 1: forming habits. Page 2: tracking streaks and stats. Page 3: a
+/// name and an avatar — variant B won the comparison, so variant A and the
+/// temporary A/B toggle were removed. The notification permission is never
+/// asked here — it is asked when the reminder switch is turned on in the
+/// habit form (S10). The preferences cubit lives above the whole app.
 ///
 /// The page index is local UI state: there is no OnboardingCubit, because
 /// nothing here needs to survive the page or be shared. The name and the
-/// avatar (variant B) save through the PreferencesCubit as they are picked,
-/// like on the profile page.
+/// avatar save through the PreferencesCubit as they are picked, like on
+/// the profile page.
 class OnboardingPage extends StatefulWidget {
   const new({super.key});
 
@@ -66,29 +64,15 @@ class OnboardingPage extends StatefulWidget {
   /// The theme switch in the top row, for tests.
   static const ValueKey<String> themeButtonKey = ValueKey('onboardingTheme');
 
-  /// The temporary A/B switch on the last page, for tests.
-  static const ValueKey<String> variantToggleKey = ValueKey(
-    'onboardingVariantToggle',
-  );
-
   static const int pageCount = 3;
 
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
 }
 
-// TODO(S12): temporary — remove the toggle and the losing variant once
-// Yousef picks one.
-/// The two versions of the last onboarding page, for comparison.
-enum _LastPageVariant { intro, profile }
-
 class _OnboardingPageState extends State<OnboardingPage> {
   late final PageController _pages;
   int _page = 0;
-
-  /// Which version of the last page is shown. In memory only, never saved:
-  /// it only exists so the two variants can be compared on the emulator.
-  _LastPageVariant _variant = _LastPageVariant.intro;
 
   @override
   void initState() {
@@ -170,7 +154,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                           title: l10n.onboardingPage2Title,
                           body: l10n.onboardingPage2Body,
                         ),
-                        _buildLastPage(context),
+                        _buildLastPage(),
                       ],
                     ),
                   ),
@@ -214,42 +198,16 @@ class _OnboardingPageState extends State<OnboardingPage> {
     );
   }
 
-  /// The last page with its variant switch. The switch sits on top in both
-  /// variants, so it never moves when the variant changes.
-  Widget _buildLastPage(BuildContext context) {
-    final l10n = context.l10n;
-    final colors = context.colors;
-
+  /// The last page: the name and the avatar.
+  Widget _buildLastPage() {
+    // Not const: `vSpace` is an extension getter, which cannot appear in
+    // a constant expression.
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.symmetric(
         horizontal: AppSpacing.screen,
       ),
       child: Column(
-        children: [
-          AppSpacing.s16.vSpace,
-          // TODO(S12): temporary comparison scaffolding — remove this
-          // switch together with the losing variant once Yousef picks one.
-          // 'A' and 'B' are variant labels, not translated text.
-          PillSegmentedButton<_LastPageVariant>(
-            key: OnboardingPage.variantToggleKey,
-            options: const {
-              _LastPageVariant.intro: 'A',
-              _LastPageVariant.profile: 'B',
-            },
-            selected: _variant,
-            onChanged: (variant) => setState(() => _variant = variant),
-          ),
-          if (_variant == _LastPageVariant.intro)
-            OnboardingIntroContent(
-              icon: Icons.notifications_active,
-              accentA: colors.tilePink,
-              accentB: colors.tileOrange,
-              title: l10n.onboardingPage3Title,
-              body: l10n.onboardingPage3Body,
-            )
-          else
-            const OnboardingProfileContent(),
-        ],
+        children: [AppSpacing.s16.vSpace, const OnboardingProfileContent()],
       ),
     );
   }

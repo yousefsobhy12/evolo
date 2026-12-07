@@ -1274,25 +1274,13 @@ abstract class AppLocalizations {
   /// **'Your streaks and stats grow with every day you show up.'**
   String get onboardingPage2Body;
 
-  /// Title of the third onboarding page (variant A).
-  ///
-  /// In en, this message translates to:
-  /// **'Easy reminders'**
-  String get onboardingPage3Title;
-
-  /// Body of the third onboarding page (variant A).
-  ///
-  /// In en, this message translates to:
-  /// **'A gentle nudge at the right time — never a nag.'**
-  String get onboardingPage3Body;
-
-  /// Title of the third onboarding page (variant B), where the user can add a name and an avatar.
+  /// Title of the third onboarding page, where the user can add a name and an avatar.
   ///
   /// In en, this message translates to:
   /// **'Make it yours'**
   String get onboardingProfileTitle;
 
-  /// Body of the third onboarding page (variant B).
+  /// Body of the third onboarding page.
   ///
   /// In en, this message translates to:
   /// **'Add your name and a picture if you like. Optional — you can change them later in Profile.'**
