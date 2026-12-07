@@ -308,7 +308,7 @@ void main() {
       expect(repository.stored.language, AppLanguage.english);
     });
 
-    testWidgets('the theme button switches the theme live', (tester) async {
+    testWidgets('the theme menu switches the theme live', (tester) async {
       await firstStart(tester);
 
       // System follows the test platform, which is light.
@@ -317,16 +317,12 @@ void main() {
         Brightness.light,
       );
 
-      // First tap: system -> light, still light.
+      // Open the menu and pick Dark: the theme changes at once — no
+      // invisible System -> Light step first, which was the bug.
       await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
       await tester.pumpAndSettle();
-      expect(
-        Theme.of(tester.element(find.byType(OnboardingPage))).brightness,
-        Brightness.light,
-      );
-
-      // Second tap: light -> dark.
-      await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
+      expect(find.text('داكن'), findsOneWidget);
+      await tester.tap(find.text('داكن'));
       await tester.pumpAndSettle();
       expect(
         Theme.of(tester.element(find.byType(OnboardingPage))).brightness,
@@ -335,6 +331,17 @@ void main() {
       final repository =
           getIt<PreferencesRepository>() as FakePreferencesRepository;
       expect(repository.stored.themeMode, AppThemeMode.dark);
+
+      // Pick System again: back to light on this light platform.
+      await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('النظام'));
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.byType(OnboardingPage))).brightness,
+        Brightness.light,
+      );
+      expect(repository.stored.themeMode, AppThemeMode.system);
     });
   });
 

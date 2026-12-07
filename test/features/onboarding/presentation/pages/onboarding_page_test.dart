@@ -262,32 +262,78 @@ void main() {
     expect(find.text('عربي'), findsOneWidget);
   });
 
-  testWidgets('the theme button cycles through the modes and saves them', (
+  /// Opens the theme menu: the button is a menu, not a cycling switch.
+  Future<void> openThemeMenu(WidgetTester tester) async {
+    await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the theme menu lists the three modes by name', (tester) async {
+    await pump(tester);
+
+    // The button itself is the half-dark "theme" icon, not a mode icon,
+    // and the old brightness_auto glyph (which read as the letter "A")
+    // is gone.
+    expect(find.byIcon(Icons.contrast), findsOneWidget);
+    expect(find.byIcon(Icons.brightness_auto), findsNothing);
+
+    await openThemeMenu(tester);
+
+    expect(find.text('System'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+    // The current mode, System by default, is checked.
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.byIcon(Icons.brightness_4), findsOneWidget);
+    expect(find.byIcon(Icons.light_mode), findsOneWidget);
+    expect(find.byIcon(Icons.dark_mode), findsOneWidget);
+  });
+
+  testWidgets('picking a mode in the theme menu applies it and saves it', (
     tester,
   ) async {
     await pump(tester);
 
     // The default is System.
     expect(cubit.state.preferences.themeMode, AppThemeMode.system);
-    expect(find.byIcon(Icons.brightness_auto), findsOneWidget);
 
-    await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
-    await tester.pumpAndSettle();
-    expect(repository.stored.themeMode, AppThemeMode.light);
-    expect(cubit.state.preferences.themeMode, AppThemeMode.light);
-    expect(find.byIcon(Icons.light_mode), findsOneWidget);
-
-    await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
+    await openThemeMenu(tester);
+    await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     expect(repository.stored.themeMode, AppThemeMode.dark);
     expect(cubit.state.preferences.themeMode, AppThemeMode.dark);
-    expect(find.byIcon(Icons.dark_mode), findsOneWidget);
 
-    await tester.tap(find.byKey(OnboardingPage.themeButtonKey));
+    await openThemeMenu(tester);
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+    expect(repository.stored.themeMode, AppThemeMode.light);
+    expect(cubit.state.preferences.themeMode, AppThemeMode.light);
+
+    await openThemeMenu(tester);
+    await tester.tap(find.text('System'));
     await tester.pumpAndSettle();
     expect(repository.stored.themeMode, AppThemeMode.system);
     expect(cubit.state.preferences.themeMode, AppThemeMode.system);
-    expect(find.byIcon(Icons.brightness_auto), findsOneWidget);
+
+    // Tapping the current mode again changes nothing.
+    await openThemeMenu(tester);
+    await tester.tap(find.text('System'));
+    await tester.pumpAndSettle();
+    expect(repository.stored.themeMode, AppThemeMode.system);
+  });
+
+  testWidgets('the theme menu is labeled in Arabic too', (tester) async {
+    await pump(tester, locale: const Locale('ar'));
+
+    await openThemeMenu(tester);
+
+    expect(find.text('النظام'), findsOneWidget);
+    expect(find.text('فاتح'), findsOneWidget);
+    expect(find.text('داكن'), findsOneWidget);
+
+    await tester.tap(find.text('داكن'));
+    await tester.pumpAndSettle();
+    expect(repository.stored.themeMode, AppThemeMode.dark);
   });
 
   testWidgets(

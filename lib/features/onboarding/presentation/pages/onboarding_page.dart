@@ -6,7 +6,6 @@ import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
-import 'package:evolo/core/widgets/circle_icon_button.dart';
 import 'package:evolo/core/widgets/evolo_button.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
@@ -258,31 +257,63 @@ class _LanguageButton extends StatelessWidget {
 }
 
 /// The theme switch in the onboarding top row: the app's round surface
-/// button, whose icon shows the current mode. Tapping cycles system, light,
-/// dark, applies the mode at once and saves it through the PreferencesCubit.
+/// button, with the half-dark icon that reads as "theme".
+///
+/// The old button cycled System, Light, Dark and showed the current mode
+/// as an icon only: the System icon (brightness_auto) looked like the
+/// letter "A", and on a light device System and Light look the same, so
+/// the first tap seemed to do nothing. Now tapping opens a small menu
+/// that lists the three modes by name, with a checkmark on the current
+/// one; picking one applies it at once and saves it through the
+/// PreferencesCubit, like the profile page.
 class _ThemeButton extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colors = context.colors;
     final mode = context.watch<PreferencesCubit>().state.preferences.themeMode;
-    final next =
-        AppThemeMode.values[(mode.index + 1) % AppThemeMode.values.length];
-    return CircleIconButton(
+    return PopupMenuButton<AppThemeMode>(
       key: OnboardingPage.themeButtonKey,
-      size: 48,
-      icon: switch (mode) {
-        AppThemeMode.system => Icons.brightness_auto,
-        AppThemeMode.light => Icons.light_mode,
-        AppThemeMode.dark => Icons.dark_mode,
-      },
+      icon: const Icon(Icons.contrast, size: 24),
       tooltip: switch (mode) {
         AppThemeMode.system => l10n.themeSystem,
         AppThemeMode.light => l10n.themeLight,
         AppThemeMode.dark => l10n.themeDark,
       },
-      onPressed: () => context.read<PreferencesCubit>().setThemeMode(next),
+      style: IconButton.styleFrom(
+        backgroundColor: colors.surface,
+        foregroundColor: colors.textPrimary,
+        fixedSize: const Size.square(48),
+        minimumSize: const Size.square(48),
+        shape: const CircleBorder(),
+      ),
+      onSelected: (selected) =>
+          context.read<PreferencesCubit>().setThemeMode(selected),
+      itemBuilder: (context) => AppThemeMode.values.map((option) {
+        final selected = option == mode;
+        return PopupMenuItem<AppThemeMode>(
+          value: option,
+          child: Row(
+            children: [
+              Icon(switch (option) {
+                AppThemeMode.system => Icons.brightness_4,
+                AppThemeMode.light => Icons.light_mode,
+                AppThemeMode.dark => Icons.dark_mode,
+              }),
+              AppSpacing.s12.hSpace,
+              Text(switch (option) {
+                AppThemeMode.system => l10n.themeSystem,
+                AppThemeMode.light => l10n.themeLight,
+                AppThemeMode.dark => l10n.themeDark,
+              }),
+              const Spacer(),
+              if (selected) const Icon(Icons.check),
+            ],
+          ),
+        );
+      }).toList(),
     );
   }
 }
