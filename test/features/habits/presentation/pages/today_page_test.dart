@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
+import 'package:evolo/core/widgets/loading_skeleton.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
 import 'package:evolo/features/habits/domain/entities/today_item.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_cubit.dart';
@@ -124,12 +125,36 @@ void main() {
   }
 
   group('the four states', () {
-    testWidgets('loading shows a spinner under the day strip', (tester) async {
+    testWidgets('loading shows a skeleton under the day strip', (tester) async {
       await pump(tester, stateOf(status: TodayStatus.loading));
+      // The shimmer's restart timer needs the clock to move (see
+      // loading_skeleton_test); a zero pump does not fire it.
+      await tester.pump(const Duration(seconds: 1));
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LoadingSkeleton), findsOneWidget);
+      // The heading bar and three rows of circle + card.
+      expect(find.byType(SkeletonBox), findsNWidgets(7));
+      expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('22'), findsOneWidget);
     });
+
+    testWidgets(
+      'loading skeleton is overflow-free in Arabic, dark, large text',
+      (tester) async {
+        await pump(
+          tester,
+          stateOf(status: TodayStatus.loading),
+          locale: const Locale('ar'),
+          brightness: Brightness.dark,
+          textScale: 1.5,
+        );
+        await tester.pump(const Duration(seconds: 1));
+
+        expect(find.byType(LoadingSkeleton), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('failure shows the error and Try again retries', (
       tester,

@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/router/app_routes.dart';
+import 'package:evolo/core/widgets/loading_skeleton.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
@@ -89,7 +90,7 @@ void main() {
       brightness: brightness,
       textScale: textScale,
     );
-    // Not pumpAndSettle: the loading spinner never settles.
+    // Not pumpAndSettle: the shimmer never settles.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
   }
@@ -99,11 +100,29 @@ void main() {
     habits: habits,
   );
 
-  testWidgets('loading shows a spinner and the title', (tester) async {
+  testWidgets('loading shows a skeleton and the title', (tester) async {
     await pump(tester, const AllHabitsState());
 
     expect(find.text('All habits'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(LoadingSkeleton), findsOneWidget);
+    expect(find.byType(SkeletonBox), findsNWidgets(3));
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('loading skeleton is overflow-free in Arabic, dark, large text', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const AllHabitsState(),
+      locale: const Locale('ar'),
+      brightness: Brightness.dark,
+      textScale: 1.5,
+    );
+
+    expect(find.byType(LoadingSkeleton), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('failure can be retried', (tester) async {

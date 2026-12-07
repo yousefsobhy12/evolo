@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
+import 'package:evolo/core/widgets/loading_skeleton.dart';
 import 'package:evolo/features/habits/domain/entities/completion.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
@@ -140,7 +141,7 @@ void main() {
       textScale: textScale,
     );
     if (!openDirectly) router.push<void>('/details').ignore();
-    // Not pumpAndSettle: the loading spinner never settles.
+    // Not pumpAndSettle: the shimmer never settles.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     return router;
@@ -150,15 +151,36 @@ void main() {
   Finder editButton() => find.byIcon(Icons.edit_outlined);
 
   group('states', () {
-    testWidgets('loading shows a spinner and the back button only', (
+    testWidgets('loading shows a skeleton and the back button only', (
       tester,
     ) async {
       await pump(tester, const HabitDetailsState());
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LoadingSkeleton), findsOneWidget);
+      // The identity row (icon, name, schedule), the streak card, and the
+      // history heading and grid.
+      expect(find.byType(SkeletonBox), findsNWidgets(6));
+      expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(backButton(), findsOneWidget);
       expect(editButton(), findsNothing);
     });
+
+    testWidgets(
+      'loading skeleton is overflow-free in Arabic, dark, large text',
+      (tester) async {
+        await pump(
+          tester,
+          const HabitDetailsState(),
+          locale: const Locale('ar'),
+          brightness: Brightness.dark,
+          textScale: 1.5,
+        );
+
+        expect(find.byType(LoadingSkeleton), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('failure can be retried', (tester) async {
       await pump(tester, failed);

@@ -8,6 +8,7 @@ import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/core/widgets/circle_icon_button.dart';
+import 'package:evolo/core/widgets/loading_skeleton.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/on_shown_again.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
@@ -212,13 +213,57 @@ class _TopBar extends StatelessWidget {
   }
 }
 
+/// The page while its habit loads: grey shapes that echo the identity row,
+/// the streak card, and the history grid. Scrollable, so a short screen
+/// never overflows.
 class _Loading extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: CircularProgressIndicator(semanticsLabel: context.l10n.loading),
+    return LoadingSkeleton(
+      semanticsLabel: context.l10n.loading,
+      child: SingleChildScrollView(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: AppSpacing.screen,
+          vertical: AppSpacing.s16,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The icon tile, the name, and the schedule line.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SkeletonBox(width: 48, height: 48),
+                AppSpacing.s16.hSpace,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SkeletonBox(width: 180, height: 20),
+                    AppSpacing.s8.vSpace,
+                    const SkeletonBox(width: 130, height: 14),
+                  ],
+                ).expanded(),
+              ],
+            ),
+            AppSpacing.s24.vSpace,
+            // The streak card.
+            const SkeletonBox(
+              height: 96,
+              borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
+            ),
+            AppSpacing.s24.vSpace,
+            // The history heading and grid.
+            const SkeletonBox(width: 120, height: 20),
+            AppSpacing.s12.vSpace,
+            const SkeletonBox(
+              height: 160,
+              borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

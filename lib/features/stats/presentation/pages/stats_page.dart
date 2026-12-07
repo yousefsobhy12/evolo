@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/router/app_routes.dart';
+import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
+import 'package:evolo/core/widgets/loading_skeleton.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/on_shown_again.dart';
 import 'package:evolo/core/widgets/page_header.dart';
@@ -124,11 +126,59 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SliverFillRemaining(
-      hasScrollBody: false,
-      child: Center(
-        child: CircularProgressIndicator(semanticsLabel: context.l10n.loading),
+    return SliverToBoxAdapter(
+      child: LoadingSkeleton(
+        semanticsLabel: context.l10n.loading,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: AppSpacing.screen,
+            end: AppSpacing.screen,
+            top: AppSpacing.s16,
+            // The SafeArea leaves the bottom open. The page scrolls behind
+            // the bottom bar, and this lets the skeleton's end rise above it.
+            bottom: AppSpacing.s24 + MediaQuery.paddingOf(context).bottom,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The summary card.
+              const SkeletonBox(
+                height: 120,
+                borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
+              ),
+              AppSpacing.s24.vSpace,
+              // The "By habit" heading and one bar per habit.
+              const SkeletonBox(width: 100, height: 20),
+              AppSpacing.s12.vSpace,
+              for (var i = 0; i < 3; i++) ...[
+                const _BarRowSkeleton(),
+                if (i < 2) AppSpacing.s12.vSpace,
+              ],
+            ],
+          ),
+        ),
       ),
+    );
+  }
+}
+
+/// One bar row while it loads: the name, the bar, and the percent.
+class _BarRowSkeleton extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const SkeletonBox(width: 64, height: 14),
+        AppSpacing.s8.hSpace,
+        const SkeletonBox(
+          height: 14,
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
+        ).expanded(),
+        AppSpacing.s8.hSpace,
+        const SkeletonBox(width: 32, height: 14),
+      ],
     );
   }
 }

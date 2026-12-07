@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/router/app_routes.dart';
+import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
+import 'package:evolo/core/widgets/loading_skeleton.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_header.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
@@ -47,10 +49,31 @@ class AllHabitsPage extends StatelessWidget {
 
     switch (state.status) {
       case AllHabitsStatus.loading:
-        return SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(
-            child: CircularProgressIndicator(semanticsLabel: l10n.loading),
+        return SliverToBoxAdapter(
+          child: LoadingSkeleton(
+            semanticsLabel: l10n.loading,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: AppSpacing.screen,
+                end: AppSpacing.screen,
+                top: AppSpacing.s4,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // One grey card per habit, at the card's own height.
+                  for (var i = 0; i < 3; i++) ...[
+                    const SkeletonBox(
+                      height: 72,
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(AppRadius.card),
+                      ),
+                    ),
+                    if (i < 2) AppSpacing.taskCardGap.vSpace,
+                  ],
+                ],
+              ),
+            ),
           ),
         );
       case AllHabitsStatus.failure:

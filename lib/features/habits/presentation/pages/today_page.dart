@@ -2,7 +2,9 @@ import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/app_formatters.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/router/app_routes.dart';
+import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
+import 'package:evolo/core/widgets/loading_skeleton.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/on_shown_again.dart';
 import 'package:evolo/core/widgets/page_header.dart';
@@ -186,10 +188,28 @@ class _Content extends StatelessWidget {
 
     switch (state.status) {
       case TodayStatus.loading:
-        return SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(
-            child: CircularProgressIndicator(semanticsLabel: l10n.loading),
+        return SliverToBoxAdapter(
+          child: LoadingSkeleton(
+            semanticsLabel: l10n.loading,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: AppSpacing.screen,
+                end: AppSpacing.screen,
+                top: AppSpacing.s4,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // The "Daily routine" heading.
+                  const SkeletonBox(width: 140, height: 24),
+                  AppSpacing.s16.vSpace,
+                  for (var i = 0; i < 3; i++) ...[
+                    const _HabitRowSkeleton(),
+                    if (i < 2) AppSpacing.taskCardGap.vSpace,
+                  ],
+                ],
+              ),
+            ),
           ),
         );
       case TodayStatus.failure:
@@ -225,6 +245,30 @@ class _Content extends StatelessWidget {
           null => _HabitList(state: state),
         };
     }
+  }
+}
+
+/// One habit row while it loads: the check circle and the card it opens.
+/// The card is a single grey block; its lines are implied by the block.
+class _HabitRowSkeleton extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const SkeletonBox(
+          width: 48,
+          height: 48,
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
+        ),
+        AppSpacing.s8.hSpace,
+        const SkeletonBox(
+          height: 72,
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
+        ).expanded(),
+      ],
+    );
   }
 }
 

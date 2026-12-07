@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
+import 'package:evolo/core/widgets/loading_skeleton.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
@@ -114,21 +115,41 @@ void main() {
       textScale: textScale,
     );
     router.push<void>(AppRoutes.stats).ignore();
-    // Not pumpAndSettle: the loading spinner never settles.
+    // Not pumpAndSettle: the shimmer never settles.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
   }
 
   group('the four states', () {
-    testWidgets('loading shows the title, the toggle and a spinner', (
+    testWidgets('loading shows the title, the toggle and a skeleton', (
       tester,
     ) async {
       await pump(tester, const StatsState());
 
       expect(find.text('Statistics'), findsOneWidget);
       expect(find.byType(StatsPeriodToggle), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LoadingSkeleton), findsOneWidget);
+      // The summary card, the heading, and three bar rows of three boxes.
+      expect(find.byType(SkeletonBox), findsNWidgets(11));
+      expect(find.byType(CircularProgressIndicator), findsNothing);
     });
+
+    testWidgets(
+      'loading skeleton is overflow-free in Arabic, dark, large text',
+      (tester) async {
+        await pump(
+          tester,
+          const StatsState(),
+          locale: const Locale('ar'),
+          brightness: Brightness.dark,
+          textScale: 1.5,
+        );
+
+        expect(find.byType(LoadingSkeleton), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('failure can be retried', (tester) async {
       await pump(tester, failed);
