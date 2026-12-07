@@ -1,0 +1,79 @@
+import 'dart:ui';
+
+import 'package:evolo/core/extensions/extensions.dart';
+import 'package:evolo/core/theme/app_radius.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A frosted-glass surface in the iOS 17 style: the content behind it is
+/// blurred, and a translucent tint of the theme surface sits on top, so the
+/// page shows through softly while the content on the glass stays readable.
+///
+/// Built only from Flutter's own [BackdropFilter] — the glass packages on
+/// pub.dev are thin wrappers around the same primitive, so they buy no
+/// performance and would hide the Evolo tokens behind a foreign theme.
+/// Keep every glass surface in the app on this widget, so the radius, blur
+/// and tint stay consistent when the style is tuned on a real device.
+class GlassSurface extends StatelessWidget {
+  const new({
+    super.key,
+    required this.child,
+    this.borderRadius = const BorderRadius.all(
+      Radius.circular(AppRadius.glass),
+    ),
+    this.blurSigma = 16,
+    this.padding,
+  });
+
+  /// The frosted panel. Defaults to the iOS-style glass radius.
+  final BorderRadius borderRadius;
+
+  /// Blur of the backdrop, in logical pixels. One value for both axes, so
+  /// the frost looks the same in every direction.
+  final double blurSigma;
+
+  final Widget child;
+
+  /// Inside padding. The panel itself has none, so callers decide.
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    // The tint is the theme surface, mostly opaque: it keeps the text on
+    // the glass readable over a busy background, while the blur still
+    // shows the page through. The rim is a hairline of white in Dark and
+    // of black in Light, like the edge light on real glass.
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.16),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surface.withValues(alpha: 0.8),
+              borderRadius: borderRadius,
+              border: Border.all(
+                color: dark
+                    ? Colors.white.withValues(alpha: 0.2)
+                    : Colors.black.withValues(alpha: 0.08),
+              ),
+            ),
+            child: Padding(padding: padding ?? EdgeInsets.zero, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -11,4 +11,8 @@ abstract final class AppRadius {
 
   /// Full pill (buttons, bars). Use with a large value or StadiumBorder.
   static const double pill = 999;
+
+  /// iOS 17-style glass surfaces (menus, floating panels): very round,
+  /// so the frost reads as a floating sheet rather than a card.
+  static const double glass = 24;
 }

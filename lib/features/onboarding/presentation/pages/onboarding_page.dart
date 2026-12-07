@@ -7,6 +7,7 @@ import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/widgets/evolo_button.dart';
+import 'package:evolo/core/widgets/glass_menu.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
 import 'package:evolo/features/onboarding/presentation/widgets/onboarding_dots.dart';
@@ -262,9 +263,9 @@ class _LanguageButton extends StatelessWidget {
 /// The old button cycled System, Light, Dark and showed the current mode
 /// as an icon only: the System icon (brightness_auto) looked like the
 /// letter "A", and on a light device System and Light look the same, so
-/// the first tap seemed to do nothing. Now tapping opens a small menu
-/// that lists the three modes by name, with a checkmark on the current
-/// one; picking one applies it at once and saves it through the
+/// the first tap seemed to do nothing. Now tapping opens a small glass
+/// menu that lists the three modes by name, with a checkmark on the
+/// current one; picking one applies it at once and saves it through the
 /// PreferencesCubit, like the profile page.
 class _ThemeButton extends StatelessWidget {
   const new();
@@ -272,48 +273,33 @@ class _ThemeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final colors = context.colors;
     final mode = context.watch<PreferencesCubit>().state.preferences.themeMode;
-    return PopupMenuButton<AppThemeMode>(
+    return GlassMenuButton<AppThemeMode>(
       key: OnboardingPage.themeButtonKey,
-      icon: const Icon(Icons.contrast, size: 24),
+      icon: Icons.contrast,
       tooltip: switch (mode) {
         AppThemeMode.system => l10n.themeSystem,
         AppThemeMode.light => l10n.themeLight,
         AppThemeMode.dark => l10n.themeDark,
       },
-      style: IconButton.styleFrom(
-        backgroundColor: colors.surface,
-        foregroundColor: colors.textPrimary,
-        fixedSize: const Size.square(48),
-        minimumSize: const Size.square(48),
-        shape: const CircleBorder(),
-      ),
-      onSelected: (selected) =>
-          context.read<PreferencesCubit>().setThemeMode(selected),
-      itemBuilder: (context) => AppThemeMode.values.map((option) {
-        final selected = option == mode;
-        return PopupMenuItem<AppThemeMode>(
+      items: AppThemeMode.values.map((option) {
+        return GlassMenuItem<AppThemeMode>(
           value: option,
-          child: Row(
-            children: [
-              Icon(switch (option) {
-                AppThemeMode.system => Icons.brightness_4,
-                AppThemeMode.light => Icons.light_mode,
-                AppThemeMode.dark => Icons.dark_mode,
-              }),
-              AppSpacing.s12.hSpace,
-              Text(switch (option) {
-                AppThemeMode.system => l10n.themeSystem,
-                AppThemeMode.light => l10n.themeLight,
-                AppThemeMode.dark => l10n.themeDark,
-              }),
-              const Spacer(),
-              if (selected) const Icon(Icons.check),
-            ],
-          ),
+          label: switch (option) {
+            AppThemeMode.system => l10n.themeSystem,
+            AppThemeMode.light => l10n.themeLight,
+            AppThemeMode.dark => l10n.themeDark,
+          },
+          icon: switch (option) {
+            AppThemeMode.system => Icons.brightness_4,
+            AppThemeMode.light => Icons.light_mode,
+            AppThemeMode.dark => Icons.dark_mode,
+          },
+          selected: option == mode,
         );
       }).toList(),
+      onSelected: (selected) =>
+          context.read<PreferencesCubit>().setThemeMode(selected),
     );
   }
 }

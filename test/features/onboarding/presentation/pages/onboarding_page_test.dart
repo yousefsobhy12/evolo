@@ -3,6 +3,9 @@ import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/router/app_router.dart';
 import 'package:evolo/core/router/app_routes.dart';
+import 'package:evolo/core/theme/app_colors.dart';
+import 'package:evolo/core/theme/app_radius.dart';
+import 'package:evolo/core/widgets/glass_surface.dart';
 import 'package:evolo/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:evolo/features/onboarding/presentation/widgets/onboarding_dots.dart';
 import 'package:evolo/features/settings/presentation/widgets/profile_avatar_header.dart';
@@ -335,6 +338,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.stored.themeMode, AppThemeMode.dark);
   });
+
+  testWidgets('the theme menu is a frosted glass panel', (tester) async {
+    await pump(tester);
+
+    await openThemeMenu(tester);
+
+    // The panel is a GlassSurface: iOS-round, blurred backdrop, translucent
+    // tint — not the stock menu's opaque card.
+    final surface = tester.widget<GlassSurface>(find.byType(GlassSurface));
+    expect(
+      surface.borderRadius,
+      const BorderRadius.all(Radius.circular(AppRadius.glass)),
+    );
+    expect(surface.blurSigma, 16);
+    expect(
+      find.descendant(
+        of: find.byType(GlassSurface),
+        matching: find.byType(BackdropFilter),
+      ),
+      findsOneWidget,
+    );
+    // The current mode's row has the pill tint.
+    expect(
+      find.descendant(
+        of: find.byType(GlassSurface),
+        matching: find.byWidgetPredicate((widget) {
+          final decoration = widget is Container ? widget.decoration : null;
+          return decoration is BoxDecoration &&
+              decoration.color ==
+                  AppColors.light.primary.withValues(alpha: 0.08);
+        }),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets(
+    'tapping outside the theme menu closes it without changing the theme',
+    (tester) async {
+      await pump(tester);
+
+      await openThemeMenu(tester);
+      expect(find.text('Dark'), findsOneWidget);
+
+      await tester.tapAt(const Offset(180, 700));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Dark'), findsNothing);
+      expect(cubit.state.preferences.themeMode, AppThemeMode.system);
+    },
+  );
+
+  testWidgets(
+    'the theme menu at 360 with large text in Arabic dark does not overflow',
+    (tester) async {
+      await pump(
+        tester,
+        locale: const Locale('ar'),
+        brightness: Brightness.dark,
+        textScale: 1.5,
+      );
+
+      await openThemeMenu(tester);
+
+      expect(find.text('النظام'), findsOneWidget);
+      expect(find.text('فاتح'), findsOneWidget);
+      expect(find.text('داكن'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'in Arabic the switches sit at the start side and Skip at the end',
