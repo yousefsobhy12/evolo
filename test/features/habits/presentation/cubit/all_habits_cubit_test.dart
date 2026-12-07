@@ -2,12 +2,10 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/core/errors/failure.dart';
-import 'package:evolo/dev/debug_flags.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_state.dart';
-import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
@@ -83,41 +81,5 @@ void main() {
     await cubit.close();
 
     expect(controller.hasListener, isFalse);
-  });
-
-  group('slow loading', () {
-    tearDown(() {
-      // A static flag leaks between tests: always leave it off.
-      DebugFlags.simulateSlowLoading = false;
-    });
-
-    test('subscribes at once when slow loading is off', () {
-      final cubit = AllHabitsCubit(repository);
-      addTearDown(cubit.close);
-
-      verify(repository.watchHabits).called(1);
-    });
-
-    test('waits two seconds before subscribing when slow loading is on', () {
-      fakeAsync((async) {
-        DebugFlags.simulateSlowLoading = true;
-        final cubit = AllHabitsCubit(repository);
-        addTearDown(cubit.close);
-
-        expect(cubit.state, const AllHabitsState());
-        verifyNever(repository.watchHabits);
-        async.elapse(const Duration(seconds: 1));
-        verifyNever(repository.watchHabits);
-        async.elapse(const Duration(seconds: 1));
-        verify(repository.watchHabits).called(1);
-
-        controller.add(Right([read]));
-        async.flushMicrotasks();
-        expect(
-          cubit.state,
-          AllHabitsState(status: AllHabitsStatus.success, habits: [read]),
-        );
-      });
-    });
   });
 }

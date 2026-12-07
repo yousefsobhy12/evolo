@@ -4,7 +4,6 @@ import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/domain/repositories/preferences_repository.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
-import 'package:evolo/dev/debug_flags.dart';
 import 'package:evolo/features/habits/domain/entities/completion.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
@@ -100,16 +99,9 @@ class StatsCubit extends Cubit<StatsState> {
   }
 
   void _subscribe() {
-    // Debug only: with slow loading on, the subscriptions start after a
-    // delay, so the loading skeleton stays visible instead of flashing by.
-    DebugFlags.delaySubscription(
-      isClosed: () => isClosed,
-      subscribe: () {
-        _habitsSubscription = _habitRepository.watchHabits().listen(_onHabits);
-        _completionsSubscription = _completionRepository.watchAll().listen(
-          _onCompletions,
-        );
-      },
+    _habitsSubscription = _habitRepository.watchHabits().listen(_onHabits);
+    _completionsSubscription = _completionRepository.watchAll().listen(
+      _onCompletions,
     );
   }
 
