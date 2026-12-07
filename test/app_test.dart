@@ -4,7 +4,9 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/app.dart';
 import 'package:evolo/core/di/injection.dart';
 import 'package:evolo/core/l10n/l10n.dart';
+import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/domain/repositories/preferences_repository.dart';
+import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/router/route_error_page.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
@@ -26,6 +28,7 @@ import 'package:evolo/features/habits/presentation/pages/habit_details_page.dart
 import 'package:evolo/features/habits/presentation/pages/habit_form_page.dart';
 import 'package:evolo/features/habits/presentation/pages/today_page.dart';
 import 'package:evolo/features/habits/presentation/utils/habit_icons.dart';
+import 'package:evolo/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:evolo/features/reminders/domain/entities/reminder_prompt.dart';
 import 'package:evolo/features/reminders/domain/services/reminder_sync.dart';
 import 'package:evolo/features/reminders/presentation/cubit/reminder_prompt_cubit.dart';
@@ -88,8 +91,12 @@ void main() {
     await configureDependencies();
     // Saving a choice must not open the real database.
     await getIt.unregister<PreferencesRepository>();
+    // Seen already, so these tests start on the tabs as before: onboarding
+    // has its own tests below.
     getIt.registerLazySingleton<PreferencesRepository>(
-      FakePreferencesRepository.new,
+      () => FakePreferencesRepository(
+        const UserPreferences(onboardingSeen: true),
+      ),
     );
     // Same registration as production, but the cubit is a stub that shows the
     // "no habits" state (it has no endless spinner, so pumpAndSettle ends).
@@ -195,6 +202,9 @@ void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     tester.platformDispatcher.localeTestValue = const Locale('ar');
     addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    // `main` loads the preferences before the first frame; the router reads
+    // the loaded value, so these tests do the same before pumping.
+    await getIt<PreferencesCubit>().load();
     await tester.pumpWidget(const EvoloApp());
     await tester.pumpAndSettle();
   }
@@ -239,6 +249,41 @@ void main() {
     final arabic = lookupAppLocalizations(const Locale('ar'));
     expect(find.text(arabic.emptyNoHabitsTitle), findsOneWidget);
     expect(direction(tester), TextDirection.rtl);
+  });
+
+  group('onboarding', () {
+    /// A first start: the saved preferences say onboarding is not seen.
+    Future<void> firstStart(WidgetTester tester) async {
+      final repository =
+          getIt<PreferencesRepository>() as FakePreferencesRepository;
+      repository.stored = const UserPreferences();
+      await pumpApp(tester);
+    }
+
+    testWidgets('a first start opens onboarding over the tabs', (
+      tester,
+    ) async {
+      await firstStart(tester);
+
+      expect(find.byType(OnboardingPage), findsOneWidget);
+      expect(find.byType(TodayPage), findsNothing);
+      expect(find.byType(AppNavBar), findsNothing);
+    });
+
+    testWidgets('Continue marks onboarding seen and opens Today', (
+      tester,
+    ) async {
+      await firstStart(tester);
+
+      await tester.tap(find.byKey(OnboardingPage.continueButtonKey));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TodayPage), findsOneWidget);
+      expect(find.byType(OnboardingPage), findsNothing);
+      final repository =
+          getIt<PreferencesRepository>() as FakePreferencesRepository;
+      expect(repository.stored.onboardingSeen, isTrue);
+    });
   });
 
   testWidgets('the language picked on the profile reaches every tab', (
