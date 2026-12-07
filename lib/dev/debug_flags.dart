@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:evolo/core/database/app_database.dart';
 import 'package:flutter/foundation.dart';
 
 /// Debug-only switches.
@@ -9,8 +10,19 @@ import 'package:flutter/foundation.dart';
 /// [kDebugMode], so in a release build slow loading can never be on — even
 /// if the field was somehow set, the value reads as off and nothing is
 /// delayed.
+///
+/// The flag is persisted in the app settings table (schema v3, so no
+/// migration), read once in `main()` before the first frame. It is stored
+/// directly on the table — not through `PreferencesRepository` or
+/// `UserPreferences` — so it is never user data: the repository only reads
+/// its known keys by name, and the export only writes the named
+/// `UserPreferences` fields, so the row can never reach the exported file.
+/// The `debug_` prefix marks it as such.
 abstract final class DebugFlags {
   static bool _simulateSlowLoading = false;
+
+  /// The key the flag is stored under in the app settings table.
+  static const String _storageKey = 'debug_slow_loading';
 
   /// When true, the four skeleton screens (Today, All Habits, Stats, Habit
   /// Details) wait [slowLoadingDelay] before their first load, so the
@@ -21,6 +33,38 @@ abstract final class DebugFlags {
   static set simulateSlowLoading(bool value) {
     assert(kDebugMode, 'Debug flags are debug-only.');
     _simulateSlowLoading = value;
+  }
+
+  /// Reads the persisted flag (debug builds only). Called once in `main()`
+  /// before the first frame, so the very first screen (Today) already
+  /// waits when the toggle was left on. Absent, or anything but 'true',
+  /// means off.
+  static Future<void> restore(AppDatabase database) async {
+    if (!kDebugMode) return;
+    final row = await (database.select(
+      database.appSettings,
+    )..where((row) => row.settingKey.equals(_storageKey))).getSingleOrNull();
+    _simulateSlowLoading = row?.settingValue == 'true';
+  }
+
+  /// Writes the flag (debug builds only). On writes the row, off deletes
+  /// it, so an absent row always means off. Called from the DevMenu toggle.
+  static Future<void> persist(AppDatabase database, bool value) async {
+    if (!kDebugMode) return;
+    if (value) {
+      await database
+          .into(database.appSettings)
+          .insertOnConflictUpdate(
+            AppSettingsCompanion.insert(
+              settingKey: _storageKey,
+              settingValue: 'true',
+            ),
+          );
+    } else {
+      await (database.delete(
+        database.appSettings,
+      )..where((row) => row.settingKey.equals(_storageKey))).go();
+    }
   }
 
   /// How long the initial load waits while slow loading is on.

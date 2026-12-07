@@ -35,7 +35,11 @@ class DevMenuButton extends StatelessWidget {
         const PopupMenuDivider(),
         CheckedPopupMenuItem<VoidCallback>(
           value: () {
-            DebugFlags.simulateSlowLoading = !DebugFlags.simulateSlowLoading;
+            final next = !DebugFlags.simulateSlowLoading;
+            DebugFlags.simulateSlowLoading = next;
+            // Fire and forget: the checkmark reads the in-memory flag at
+            // once, and the row only matters for the next launch.
+            unawaited(DebugFlags.persist(getIt<AppDatabase>(), next));
           },
           checked: DebugFlags.simulateSlowLoading,
           child: const Text('Simulate slow loading'),
