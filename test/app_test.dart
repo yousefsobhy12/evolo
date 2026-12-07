@@ -267,20 +267,25 @@ void main() {
       expect(find.byType(AppNavBar), findsNothing);
     });
 
-    testWidgets('Continue marks onboarding seen and opens Today', (
-      tester,
-    ) async {
-      await firstStart(tester);
+    testWidgets(
+      'Start on the last page marks onboarding seen and opens Today',
+      (tester) async {
+        await firstStart(tester);
 
-      await tester.tap(find.byKey(OnboardingPage.continueButtonKey));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingPage.nextButtonKey));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingPage.nextButtonKey));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(OnboardingPage.startButtonKey));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(TodayPage), findsOneWidget);
-      expect(find.byType(OnboardingPage), findsNothing);
-      final repository =
-          getIt<PreferencesRepository>() as FakePreferencesRepository;
-      expect(repository.stored.onboardingSeen, isTrue);
-    });
+        expect(find.byType(TodayPage), findsOneWidget);
+        expect(find.byType(OnboardingPage), findsNothing);
+        final repository =
+            getIt<PreferencesRepository>() as FakePreferencesRepository;
+        expect(repository.stored.onboardingSeen, isTrue);
+      },
+    );
   });
 
   testWidgets('the language picked on the profile reaches every tab', (

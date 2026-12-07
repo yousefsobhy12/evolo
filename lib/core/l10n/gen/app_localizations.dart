@@ -1232,23 +1232,71 @@ abstract class AppLocalizations {
   /// **'Edit avatar'**
   String get profileAvatarEdit;
 
-  /// Title of the onboarding placeholder page (Part 1).
+  /// Button on the first two onboarding pages that finishes onboarding and opens Today.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Evolo'**
-  String get onboardingTitle;
+  /// **'Skip'**
+  String get onboardingSkip;
 
-  /// Short introduction on the onboarding placeholder page.
+  /// Button on the first two onboarding pages that goes to the next onboarding page.
   ///
   /// In en, this message translates to:
-  /// **'Build small habits, one day at a time.'**
-  String get onboardingMessage;
+  /// **'Next'**
+  String get onboardingNext;
 
-  /// Button that finishes onboarding and opens Today.
+  /// Button on the last onboarding page that finishes onboarding and opens Today.
   ///
   /// In en, this message translates to:
-  /// **'Continue'**
-  String get onboardingContinue;
+  /// **'Get started'**
+  String get onboardingStart;
+
+  /// Title of the first onboarding page.
+  ///
+  /// In en, this message translates to:
+  /// **'Form habits that last'**
+  String get onboardingPage1Title;
+
+  /// Body of the first onboarding page.
+  ///
+  /// In en, this message translates to:
+  /// **'Small steps, one day at a time.'**
+  String get onboardingPage1Body;
+
+  /// Title of the second onboarding page.
+  ///
+  /// In en, this message translates to:
+  /// **'Track and be aware'**
+  String get onboardingPage2Title;
+
+  /// Body of the second onboarding page.
+  ///
+  /// In en, this message translates to:
+  /// **'Your streaks and stats grow with every day you show up.'**
+  String get onboardingPage2Body;
+
+  /// Title of the third onboarding page (variant A).
+  ///
+  /// In en, this message translates to:
+  /// **'Easy reminders'**
+  String get onboardingPage3Title;
+
+  /// Body of the third onboarding page (variant A).
+  ///
+  /// In en, this message translates to:
+  /// **'A gentle nudge at the right time — never a nag.'**
+  String get onboardingPage3Body;
+
+  /// Title of the third onboarding page (variant B), where the user can add a name and an avatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it yours'**
+  String get onboardingProfileTitle;
+
+  /// Body of the third onboarding page (variant B).
+  ///
+  /// In en, this message translates to:
+  /// **'Add your name and a picture if you like. Optional — you can change them later in Profile.'**
+  String get onboardingProfileBody;
 }
 
 class _AppLocalizationsDelegate

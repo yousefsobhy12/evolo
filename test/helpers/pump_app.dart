@@ -26,6 +26,7 @@ Future<void> pumpApp(
   Brightness brightness = Brightness.light,
   double textScale = 1,
   Size size = const Size(360, 800),
+  bool disableAnimations = false,
 }) async {
   assert(
     (home == null) != (router == null),
@@ -37,8 +38,14 @@ Future<void> pumpApp(
   addTearDown(tester.view.reset);
 
   Widget scaled(BuildContext context, Widget? child) => MediaQuery(
-    data: MediaQuery.of(context)
-        .copyWith(textScaler: TextScaler.linear(textScale)),
+    data: MediaQuery.of(context).copyWith(
+      textScaler: TextScaler.linear(textScale),
+      // The parameter only forces it on: a test that sets it through the
+      // platform accessibility features must still see it (see
+      // habit_form_page_test 'appears at once with Reduce Motion').
+      disableAnimations:
+          disableAnimations || MediaQuery.of(context).disableAnimations,
+    ),
     child: child!,
   );
 

@@ -704,11 +704,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileAvatarEdit => 'تعديل الصورة الشخصية';
 
   @override
-  String get onboardingTitle => 'أهلاً بك في Evolo';
+  String get onboardingSkip => 'تخطي';
 
   @override
-  String get onboardingMessage => 'ابنِ عادات صغيرة، يومًا بعد يوم.';
+  String get onboardingNext => 'التالي';
 
   @override
-  String get onboardingContinue => 'متابعة';
+  String get onboardingStart => 'ابدأ';
+
+  @override
+  String get onboardingPage1Title => 'ابنِ عادات تدوم';
+
+  @override
+  String get onboardingPage1Body => 'خطوات صغيرة كل يوم، حتى تصبح عادة.';
+
+  @override
+  String get onboardingPage2Title => 'تابع تقدّمك أول بأول';
+
+  @override
+  String get onboardingPage2Body =>
+      'السلسلة والإحصائيات بيكبروا مع كل يوم تلتزم فيه.';
+
+  @override
+  String get onboardingPage3Title => 'تذكيرات سهلة في وقتها';
+
+  @override
+  String get onboardingPage3Body =>
+      'تذكير خفيف في الوقت المناسب، من غير إزعاج.';
+
+  @override
+  String get onboardingProfileTitle => 'خلّيها بتاعتك';
+
+  @override
+  String get onboardingProfileBody =>
+      'ضيف اسمك وصورتك لو تحب. اختياري، وتقدر تغيّرهم بعدين من البروفايل.';
 }

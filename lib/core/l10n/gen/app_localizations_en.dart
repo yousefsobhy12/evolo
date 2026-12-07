@@ -683,11 +683,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileAvatarEdit => 'Edit avatar';
 
   @override
-  String get onboardingTitle => 'Welcome to Evolo';
+  String get onboardingSkip => 'Skip';
 
   @override
-  String get onboardingMessage => 'Build small habits, one day at a time.';
+  String get onboardingNext => 'Next';
 
   @override
-  String get onboardingContinue => 'Continue';
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get onboardingPage1Title => 'Form habits that last';
+
+  @override
+  String get onboardingPage1Body => 'Small steps, one day at a time.';
+
+  @override
+  String get onboardingPage2Title => 'Track and be aware';
+
+  @override
+  String get onboardingPage2Body =>
+      'Your streaks and stats grow with every day you show up.';
+
+  @override
+  String get onboardingPage3Title => 'Easy reminders';
+
+  @override
+  String get onboardingPage3Body =>
+      'A gentle nudge at the right time — never a nag.';
+
+  @override
+  String get onboardingProfileTitle => 'Make it yours';
+
+  @override
+  String get onboardingProfileBody =>
+      'Add your name and a picture if you like. Optional — you can change them later in Profile.';
 }

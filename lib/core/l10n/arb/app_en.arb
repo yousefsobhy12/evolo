@@ -879,16 +879,48 @@
     "@profileAvatarEdit": {
         "description": "Name of the button on the profile avatar that opens the avatar choices."
     },
-    "onboardingTitle": "Welcome to Evolo",
-    "@onboardingTitle": {
-        "description": "Title of the onboarding placeholder page (Part 1)."
+    "onboardingSkip": "Skip",
+    "@onboardingSkip": {
+        "description": "Button on the first two onboarding pages that finishes onboarding and opens Today."
     },
-    "onboardingMessage": "Build small habits, one day at a time.",
-    "@onboardingMessage": {
-        "description": "Short introduction on the onboarding placeholder page."
+    "onboardingNext": "Next",
+    "@onboardingNext": {
+        "description": "Button on the first two onboarding pages that goes to the next onboarding page."
     },
-    "onboardingContinue": "Continue",
-    "@onboardingContinue": {
-        "description": "Button that finishes onboarding and opens Today."
+    "onboardingStart": "Get started",
+    "@onboardingStart": {
+        "description": "Button on the last onboarding page that finishes onboarding and opens Today."
+    },
+    "onboardingPage1Title": "Form habits that last",
+    "@onboardingPage1Title": {
+        "description": "Title of the first onboarding page."
+    },
+    "onboardingPage1Body": "Small steps, one day at a time.",
+    "@onboardingPage1Body": {
+        "description": "Body of the first onboarding page."
+    },
+    "onboardingPage2Title": "Track and be aware",
+    "@onboardingPage2Title": {
+        "description": "Title of the second onboarding page."
+    },
+    "onboardingPage2Body": "Your streaks and stats grow with every day you show up.",
+    "@onboardingPage2Body": {
+        "description": "Body of the second onboarding page."
+    },
+    "onboardingPage3Title": "Easy reminders",
+    "@onboardingPage3Title": {
+        "description": "Title of the third onboarding page (variant A)."
+    },
+    "onboardingPage3Body": "A gentle nudge at the right time — never a nag.",
+    "@onboardingPage3Body": {
+        "description": "Body of the third onboarding page (variant A)."
+    },
+    "onboardingProfileTitle": "Make it yours",
+    "@onboardingProfileTitle": {
+        "description": "Title of the third onboarding page (variant B), where the user can add a name and an avatar."
+    },
+    "onboardingProfileBody": "Add your name and a picture if you like. Optional — you can change them later in Profile.",
+    "@onboardingProfileBody": {
+        "description": "Body of the third onboarding page (variant B)."
     }
 }
