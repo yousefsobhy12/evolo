@@ -1,4 +1,6 @@
 import 'package:evolo/core/database/app_database.dart';
+import 'package:evolo/core/entitlements/all_unlocked.dart';
+import 'package:evolo/core/entitlements/entitlements.dart';
 import 'package:evolo/core/preferences/data/preferences_repository_impl.dart';
 import 'package:evolo/core/preferences/domain/repositories/preferences_repository.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
@@ -30,6 +32,8 @@ Future<void> configureDependencies() async {
         deviceLocale: WidgetsBinding.instance.platformDispatcher.locale,
       ),
     )
+    // What the user's plan allows. Everyone has everything for now.
+    ..registerLazySingleton<Entitlements>(() => const AllUnlocked())
     ..registerLazySingleton<GoRouter>(createAppRouter);
 
   registerHabitsFeature(getIt);

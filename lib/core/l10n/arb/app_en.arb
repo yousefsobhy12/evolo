@@ -858,5 +858,9 @@
     "exportDataFailed": "Couldn't export your data",
     "@exportDataFailed": {
         "description": "Message shown when the export file could not be saved."
+    },
+    "habitLimitReached": "You've reached the habit limit of your plan",
+    "@habitLimitReached": {
+        "description": "Message shown when a new habit cannot be added because the plan's habit limit is reached."
     }
 }

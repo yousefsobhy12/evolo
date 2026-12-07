@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:evolo/core/database/app_database.dart';
+import 'package:evolo/core/entitlements/all_unlocked.dart';
+import 'package:evolo/core/entitlements/entitlements.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
@@ -28,6 +30,7 @@ void main() {
       ),
       dispose: (database) => database.close(),
     );
+    getIt.registerLazySingleton<Entitlements>(() => const AllUnlocked());
     registerHabitsFeature(getIt);
   });
 

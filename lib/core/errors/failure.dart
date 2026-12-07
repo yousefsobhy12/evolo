@@ -9,6 +9,9 @@ enum ValidationReason {
   noDaysSelected,
   negativeCount,
   targetTooHigh,
+
+  /// The plan's habit limit is reached (see `Entitlements`).
+  habitLimitReached,
 }
 
 /// Every error the domain can report. `sealed` makes `switch` exhaustive,

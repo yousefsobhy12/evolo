@@ -16,6 +16,7 @@ import 'package:evolo/core/widgets/state_message.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_state.dart';
+import 'package:evolo/features/habits/presentation/utils/habit_form_messages.dart';
 import 'package:evolo/features/habits/presentation/utils/schedule_summary.dart';
 import 'package:evolo/features/habits/presentation/widgets/calendar_illustration.dart';
 import 'package:evolo/features/habits/presentation/widgets/habit_appearance_field.dart';
@@ -90,10 +91,13 @@ class _HabitFormPageState extends State<HabitFormPage> {
         break;
     }
 
-    if (state.actionFailure != null) {
+    final failure = state.actionFailure;
+    if (failure != null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.actionErrorMessage)));
+        ..showSnackBar(
+          SnackBar(content: Text(habitActionFailureMessage(l10n, failure))),
+        );
       // Shown once, then cleared (same pattern as the Today screen).
       context.read<HabitFormCubit>().dismissActionFailure();
     }

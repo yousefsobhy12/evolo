@@ -182,5 +182,6 @@
     "exportDataHint": "احفظ نسخة من عاداتك وإنجازاتك وإعداداتك في ملف JSON. الاستيراد من الملف غير متاح بعد.",
     "exportDataWorking": "جارٍ التصدير",
     "exportDataSaved": "تم تصدير بياناتك",
-    "exportDataFailed": "تعذّر تصدير بياناتك"
+    "exportDataFailed": "تعذّر تصدير بياناتك",
+    "habitLimitReached": "وصلت إلى الحد الأقصى من العادات في خطتك"
 }

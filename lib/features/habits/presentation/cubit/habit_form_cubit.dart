@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:evolo/core/entitlements/all_unlocked.dart';
+import 'package:evolo/core/entitlements/entitlements.dart';
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
@@ -12,26 +14,31 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 
 class HabitFormCubit extends Cubit<HabitFormState> {
-  new(this._repository, {required String defaultIconKey, String? habitId})
-    : _habitId = habitId,
-      _defaultIconKey = defaultIconKey,
-      _iconKey = defaultIconKey,
-      _status = habitId == null
-          ? HabitFormStatus.ready
-          : HabitFormStatus.loading,
-      super(
-        HabitFormState(
-          habitId: habitId,
-          status: habitId == null
-              ? HabitFormStatus.ready
-              : HabitFormStatus.loading,
-          name: '',
-          iconKey: defaultIconKey,
-          color: _defaultColor,
-          dailyTarget: Habit.minDailyTarget,
-          days: HabitSchedule.everyDay().days,
-        ),
-      ) {
+  new(
+    this._repository, {
+    required String defaultIconKey,
+    String? habitId,
+    Entitlements entitlements = const AllUnlocked(),
+  }) : _habitId = habitId,
+       _entitlements = entitlements,
+       _defaultIconKey = defaultIconKey,
+       _iconKey = defaultIconKey,
+       _status = habitId == null
+           ? HabitFormStatus.ready
+           : HabitFormStatus.loading,
+       super(
+         HabitFormState(
+           habitId: habitId,
+           status: habitId == null
+               ? HabitFormStatus.ready
+               : HabitFormStatus.loading,
+           name: '',
+           iconKey: defaultIconKey,
+           color: _defaultColor,
+           dailyTarget: Habit.minDailyTarget,
+           days: HabitSchedule.everyDay().days,
+         ),
+       ) {
     if (habitId != null) unawaited(_load());
   }
 
@@ -41,6 +48,7 @@ class HabitFormCubit extends Cubit<HabitFormState> {
   static final ReminderTime defaultReminderTime = ReminderTime(9, 0);
 
   final HabitRepository _repository;
+  final Entitlements _entitlements;
   final String? _habitId;
   final String _defaultIconKey;
 
@@ -198,6 +206,15 @@ class HabitFormCubit extends Cubit<HabitFormState> {
     _actionFailure = null;
     _publish();
 
+    if (original == null && !await _hasRoomForAnother()) {
+      _actionFailure = const ValidationFailure(
+        ValidationReason.habitLimitReached,
+      );
+      _status = HabitFormStatus.ready;
+      _publish();
+      return;
+    }
+
     final name = _name.trim();
     final schedule = HabitSchedule(_days);
     final Either<Failure, Unit> result;
@@ -235,6 +252,19 @@ class HabitFormCubit extends Cubit<HabitFormState> {
       }
     }, (_) => _status = HabitFormStatus.saved);
     _publish();
+  }
+
+  /// Whether the plan lets the user add one more habit. The habits are only
+  /// counted when there is a limit, so with no limit nothing extra is read.
+  /// A list that cannot be read does not block: the save that follows reports
+  /// the real problem.
+  Future<bool> _hasRoomForAnother() async {
+    if (_entitlements.maxHabits == null) return true;
+    final habits = await _repository.watchHabits().first;
+    return habits.fold(
+      (_) => true,
+      (list) => _entitlements.canAddHabit(list.length),
+    );
   }
 
   // --- Delete (edit mode) --------------------------------------------------

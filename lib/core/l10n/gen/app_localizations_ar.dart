@@ -686,4 +686,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exportDataFailed => 'تعذّر تصدير بياناتك';
+
+  @override
+  String get habitLimitReached => 'وصلت إلى الحد الأقصى من العادات في خطتك';
 }

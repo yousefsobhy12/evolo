@@ -665,4 +665,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportDataFailed => 'Couldn\'t export your data';
+
+  @override
+  String get habitLimitReached =>
+      'You\'ve reached the habit limit of your plan';
 }

@@ -1201,6 +1201,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t export your data'**
   String get exportDataFailed;
+
+  /// Message shown when a new habit cannot be added because the plan's habit limit is reached.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached the habit limit of your plan'**
+  String get habitLimitReached;
 }
 
 class _AppLocalizationsDelegate

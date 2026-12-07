@@ -1,4 +1,5 @@
 import 'package:evolo/core/database/app_database.dart';
+import 'package:evolo/core/entitlements/entitlements.dart';
 import 'package:evolo/core/preferences/domain/repositories/preferences_repository.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/features/habits/data/repositories/completion_repository_impl.dart';
@@ -76,6 +77,7 @@ void registerHabitsFeature(GetIt getIt) {
         getIt<HabitRepository>(),
         habitId: habitId,
         defaultIconKey: HabitIcons.keys.first,
+        entitlements: getIt<Entitlements>(),
       ),
     );
 }
