@@ -3,7 +3,7 @@ import 'package:evolo/core/entitlements/entitlements.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Limited implements Entitlements {
-  const _Limited(this.maxHabits);
+  const new(this.maxHabits);
 
   @override
   final int? maxHabits;

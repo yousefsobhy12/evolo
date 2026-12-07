@@ -21,7 +21,7 @@ void main() {
   setUp(() {
     getIt = GetIt.asNewInstance();
     addTearDown(getIt.reset);
-    getIt.registerSingleton<AppDatabase>(
+    getIt..registerSingleton<AppDatabase>(
       AppDatabase(
         DatabaseConnection(
           NativeDatabase.memory(),
@@ -29,8 +29,8 @@ void main() {
         ),
       ),
       dispose: (database) => database.close(),
-    );
-    getIt.registerLazySingleton<Entitlements>(() => const AllUnlocked());
+    )
+    ..registerLazySingleton<Entitlements>(() => const AllUnlocked());
     registerHabitsFeature(getIt);
   });
 

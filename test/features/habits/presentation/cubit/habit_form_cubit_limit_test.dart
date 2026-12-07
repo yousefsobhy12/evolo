@@ -10,10 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockHabitRepository extends Mock implements HabitRepository {}
+class MockHabitRepository extends Mock implements HabitRepository;
 
 class _Limited implements Entitlements {
-  const _Limited(this.maxHabits);
+  const new(this.maxHabits);
 
   @override
   final int? maxHabits;

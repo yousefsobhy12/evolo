@@ -18,9 +18,8 @@ class HabitFormCubit extends Cubit<HabitFormState> {
     this._repository, {
     required String defaultIconKey,
     String? habitId,
-    Entitlements entitlements = const AllUnlocked(),
+    this._entitlements = const AllUnlocked(),
   }) : _habitId = habitId,
-       _entitlements = entitlements,
        _defaultIconKey = defaultIconKey,
        _iconKey = defaultIconKey,
        _status = habitId == null
@@ -261,7 +260,7 @@ class HabitFormCubit extends Cubit<HabitFormState> {
   Future<bool> _hasRoomForAnother() async {
     if (_entitlements.maxHabits == null) return true;
     final habits = await _repository.watchHabits().first;
-    return habits.fold(
+    return await habits.fold(
       (_) => true,
       (list) => _entitlements.canAddHabit(list.length),
     );
