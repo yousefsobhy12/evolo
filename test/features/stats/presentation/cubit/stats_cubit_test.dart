@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
+import 'package:evolo/dev/debug_flags.dart';
 import 'package:evolo/features/habits/domain/entities/completion.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
@@ -15,6 +16,7 @@ import 'package:evolo/features/stats/domain/entities/stats_period.dart';
 import 'package:evolo/features/stats/domain/usecases/get_habit_stats.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_state.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
@@ -315,6 +317,42 @@ void main() {
 
       expect(habitsStream.hasListener, isFalse);
       expect(completionsStream.hasListener, isFalse);
+    });
+  });
+
+  group('slow loading', () {
+    tearDown(() {
+      // A static flag leaks between tests: always leave it off.
+      DebugFlags.simulateSlowLoading = false;
+    });
+
+    test('subscribes at once when slow loading is off', () {
+      final cubit = buildCubit();
+      addTearDown(cubit.close);
+
+      verify(() => habitRepository.watchHabits()).called(1);
+      verify(() => completionRepository.watchAll()).called(1);
+    });
+
+    test('waits two seconds before subscribing when slow loading is on', () {
+      fakeAsync((async) {
+        DebugFlags.simulateSlowLoading = true;
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+
+        expect(cubit.state.status, StatsStatus.loading);
+        verifyNever(() => habitRepository.watchHabits());
+        verifyNever(() => completionRepository.watchAll());
+        async.elapse(const Duration(seconds: 1));
+        verifyNever(() => habitRepository.watchHabits());
+        async.elapse(const Duration(seconds: 1));
+        verify(() => habitRepository.watchHabits()).called(1);
+        verify(() => completionRepository.watchAll()).called(1);
+
+        deliver();
+        async.flushMicrotasks();
+        expect(cubit.state.status, StatsStatus.success);
+      });
     });
   });
 }

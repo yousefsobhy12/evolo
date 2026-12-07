@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:evolo/core/errors/failure.dart';
+import 'package:evolo/dev/debug_flags.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_state.dart';
@@ -34,15 +35,26 @@ class AllHabitsCubit extends Cubit<AllHabitsState> {
   }
 
   void _subscribe() {
-    _subscription = _repository.watchHabits().listen((result) {
-      emit(
-        result.fold(
-          (failure) =>
-              AllHabitsState(status: AllHabitsStatus.failure, failure: failure),
-          (habits) =>
-              AllHabitsState(status: AllHabitsStatus.success, habits: habits),
-        ),
-      );
-    });
+    // Debug only: with slow loading on, the subscription starts after a
+    // delay, so the loading skeleton stays visible instead of flashing by.
+    DebugFlags.delaySubscription(
+      isClosed: () => isClosed,
+      subscribe: () {
+        _subscription = _repository.watchHabits().listen((result) {
+          emit(
+            result.fold(
+              (failure) => AllHabitsState(
+                status: AllHabitsStatus.failure,
+                failure: failure,
+              ),
+              (habits) => AllHabitsState(
+                status: AllHabitsStatus.success,
+                habits: habits,
+              ),
+            ),
+          );
+        });
+      },
+    );
   }
 }

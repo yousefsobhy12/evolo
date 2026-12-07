@@ -4,6 +4,7 @@ import 'package:evolo/core/database/app_database.dart';
 import 'package:evolo/core/di/injection.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/router/app_routes.dart';
+import 'package:evolo/dev/debug_flags.dart';
 import 'package:evolo/dev/debug_notifications.dart';
 import 'package:evolo/dev/debug_seeder.dart';
 import 'package:evolo/features/reminders/data/local_notifications_scheduler.dart';
@@ -30,6 +31,14 @@ class DevMenuButton extends StatelessWidget {
         PopupMenuItem(
           value: () => context.push(AppRoutes.themeShowcase),
           child: const Text('Theme showcase'),
+        ),
+        const PopupMenuDivider(),
+        CheckedPopupMenuItem<VoidCallback>(
+          value: () {
+            DebugFlags.simulateSlowLoading = !DebugFlags.simulateSlowLoading;
+          },
+          checked: DebugFlags.simulateSlowLoading,
+          child: const Text('Simulate slow loading'),
         ),
         const PopupMenuDivider(),
         PopupMenuItem(
