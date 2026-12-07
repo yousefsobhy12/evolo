@@ -826,6 +826,14 @@
     "@reminderLateAction": {
         "description": "Reminder card: button that opens the exact alarm settings."
     },
+    "reminderSyncFailedTitle": "Reminders couldn't sync",
+    "@reminderSyncFailedTitle": {
+        "description": "Reminder card: title when the last reminder sync failed."
+    },
+    "reminderSyncFailedMessage": "Your reminders may not arrive on time. Try syncing them again.",
+    "@reminderSyncFailedMessage": {
+        "description": "Reminder card: message when the last reminder sync failed."
+    },
     "habitReminderAt": "Reminder at {time}",
     "@habitReminderAt": {
         "description": "Screen-reader label of the reminder time on a habit card.",

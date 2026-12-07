@@ -93,6 +93,14 @@ class _TodayReminderCardState extends State<TodayReminderCard> {
         dismissLabel: l10n.reminderCardDismiss,
         onDismiss: () => unawaited(cubit.dismissSetUp()),
       ),
+      // Like the permission warnings, this cannot be closed: the
+      // reminders may not fire until the sync works again.
+      ReminderPrompt.syncFailed => ReminderCard(
+        title: l10n.reminderSyncFailedTitle,
+        message: l10n.reminderSyncFailedMessage,
+        actionLabel: l10n.retry,
+        onAction: cubit.retrySync,
+      ),
     };
   }
 }

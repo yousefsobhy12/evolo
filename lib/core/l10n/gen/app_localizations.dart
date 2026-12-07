@@ -1160,6 +1160,18 @@ abstract class AppLocalizations {
   /// **'Allow'**
   String get reminderLateAction;
 
+  /// Reminder card: title when the last reminder sync failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders couldn\'t sync'**
+  String get reminderSyncFailedTitle;
+
+  /// Reminder card: message when the last reminder sync failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminders may not arrive on time. Try syncing them again.'**
+  String get reminderSyncFailedMessage;
+
   /// Screen-reader label of the reminder time on a habit card.
   ///
   /// In en, this message translates to:

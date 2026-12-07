@@ -664,6 +664,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reminderLateAction => 'السماح';
 
   @override
+  String get reminderSyncFailedTitle => 'تعذّرت مزامنة التذكيرات';
+
+  @override
+  String get reminderSyncFailedMessage =>
+      'قد لا تصل تذكيراتك في موعدها. أعد المحاولة لجدولتها من جديد.';
+
+  @override
   String habitReminderAt(String time) {
     return 'تذكير الساعة $time';
   }

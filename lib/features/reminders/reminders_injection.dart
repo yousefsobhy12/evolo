@@ -55,6 +55,7 @@ void registerRemindersFeature(GetIt getIt) {
         getIt<HabitRepository>(),
         getIt<ReminderScheduler>(),
         getIt<ReminderPromptRepository>(),
+        getIt<ReminderSync>(),
       ),
     );
 }

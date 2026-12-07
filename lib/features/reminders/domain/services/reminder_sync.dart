@@ -121,6 +121,11 @@ final class ReminderSync {
     );
   }
 
+  /// Runs the sync again from the latest data — what the warning's Retry
+  /// button calls. If the data it needs is still failing, the run ends
+  /// at once and the failure status stays, so the warning stays too.
+  void retry() => _requestSync();
+
   /// The app is back in the foreground: the day may have changed, and the
   /// user may have changed a permission in the settings.
   void onResumed() => _requestSync();

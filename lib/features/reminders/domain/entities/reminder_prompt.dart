@@ -10,4 +10,9 @@ enum ReminderPrompt {
 
   /// There are habits and none of them reminds.
   setUp,
+
+  /// The last sync failed: the reminders may not fire. Shown only when a
+  /// habit actually reminds — otherwise there is nothing that could fail
+  /// to fire, and a data failure is already reported by Today itself.
+  syncFailed,
 }

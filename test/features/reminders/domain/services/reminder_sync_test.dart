@@ -324,6 +324,24 @@ void main() {
       expect(sync.status.report, isNotNull);
     });
 
+    test('retry runs the sync again after a failure', () async {
+      scheduler.result = const Left(NotificationFailure());
+      emitHabits([habit()]);
+      emitCompletions(const []);
+      await pumpEventQueue();
+      expect(
+        sync.status,
+        const ReminderSyncStatus(failure: NotificationFailure()),
+      );
+
+      scheduler.result = null;
+      sync.retry();
+      await pumpEventQueue();
+
+      expect(sync.status.failure, isNull);
+      expect(sync.status.report, isNotNull);
+    });
+
     test('something thrown becomes a failure and the sync survives', () async {
       scheduler.throws = StateError('boom');
       emitHabits([habit()]);

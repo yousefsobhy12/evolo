@@ -643,6 +643,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderLateAction => 'Allow';
 
   @override
+  String get reminderSyncFailedTitle => 'Reminders couldn\'t sync';
+
+  @override
+  String get reminderSyncFailedMessage =>
+      'Your reminders may not arrive on time. Try syncing them again.';
+
+  @override
   String habitReminderAt(String time) {
     return 'Reminder at $time';
   }

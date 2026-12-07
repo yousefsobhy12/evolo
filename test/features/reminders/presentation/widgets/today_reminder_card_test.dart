@@ -22,6 +22,7 @@ void main() {
     cubit = MockReminderPromptCubit();
     when(cubit.dismissSetUp).thenAnswer((_) async {});
     when(cubit.openSettings).thenAnswer((_) async {});
+    when(() => cubit.retrySync()).thenAnswer((_) {});
   });
 
   Future<void> pump(
@@ -88,6 +89,33 @@ void main() {
       textScale: 1.5,
     );
 
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a failed sync shows the warning with a retry action', (
+    tester,
+  ) async {
+    await pump(tester, ReminderPrompt.syncFailed);
+
+    expect(find.text("Reminders couldn't sync"), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Not now'), findsNothing);
+    await tester.tap(find.text('Try again'));
+
+    verify(() => cubit.retrySync()).called(1);
+  });
+
+  testWidgets('the sync warning fits a 360 wide phone in Arabic x1.5', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      ReminderPrompt.syncFailed,
+      locale: const Locale('ar'),
+      textScale: 1.5,
+    );
+
+    expect(find.text('تعذّرت مزامنة التذكيرات'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -176,6 +176,8 @@
     "reminderLateTitle": "قد تتأخر تذكيراتك",
     "reminderLateMessage": "اسمح بالمنبّهات والتذكيرات لتصل في موعدها.",
     "reminderLateAction": "السماح",
+    "reminderSyncFailedTitle": "تعذّرت مزامنة التذكيرات",
+    "reminderSyncFailedMessage": "قد لا تصل تذكيراتك في موعدها. أعد المحاولة لجدولتها من جديد.",
     "habitReminderAt": "تذكير الساعة {time}",
     "profileData": "بياناتك",
     "exportData": "تصدير البيانات",
