@@ -24,8 +24,9 @@ class OnboardingPage extends StatelessWidget {
   const new({super.key});
 
   /// The Continue button, for tests.
-  static const ValueKey<String> continueButtonKey =
-      ValueKey('onboardingContinue');
+  static const ValueKey<String> continueButtonKey = ValueKey(
+    'onboardingContinue',
+  );
 
   @override
   Widget build(BuildContext context) {

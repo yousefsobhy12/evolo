@@ -1231,6 +1231,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit avatar'**
   String get profileAvatarEdit;
+
+  /// Title of the onboarding placeholder page (Part 1).
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Evolo'**
+  String get onboardingTitle;
+
+  /// Short introduction on the onboarding placeholder page.
+  ///
+  /// In en, this message translates to:
+  /// **'Build small habits, one day at a time.'**
+  String get onboardingMessage;
+
+  /// Button that finishes onboarding and opens Today.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
 }
 
 class _AppLocalizationsDelegate

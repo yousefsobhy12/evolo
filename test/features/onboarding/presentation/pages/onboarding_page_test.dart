@@ -32,10 +32,8 @@ void main() {
     routes: [
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (context, state) => BlocProvider.value(
-          value: cubit,
-          child: const OnboardingPage(),
-        ),
+        builder: (context, state) =>
+            BlocProvider.value(value: cubit, child: const OnboardingPage()),
       ),
       GoRoute(
         path: AppRoutes.today,
@@ -68,10 +66,7 @@ void main() {
 
     expect(find.byType(OnboardingPage), findsOneWidget);
     expect(find.text('Welcome to Evolo'), findsOneWidget);
-    expect(
-      find.text('Build small habits, one day at a time.'),
-      findsOneWidget,
-    );
+    expect(find.text('Build small habits, one day at a time.'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
   });
 
@@ -97,9 +92,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Continue marks onboarding seen and opens Today', (
-    tester,
-  ) async {
+  testWidgets('Continue marks onboarding seen and opens Today', (tester) async {
     await pump(tester);
 
     await tester.tap(find.byKey(OnboardingPage.continueButtonKey));

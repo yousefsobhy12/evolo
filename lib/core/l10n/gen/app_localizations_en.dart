@@ -681,4 +681,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileAvatarEdit => 'Edit avatar';
+
+  @override
+  String get onboardingTitle => 'Welcome to Evolo';
+
+  @override
+  String get onboardingMessage => 'Build small habits, one day at a time.';
+
+  @override
+  String get onboardingContinue => 'Continue';
 }

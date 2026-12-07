@@ -254,15 +254,12 @@ void main() {
   group('onboarding', () {
     /// A first start: the saved preferences say onboarding is not seen.
     Future<void> firstStart(WidgetTester tester) async {
-      final repository =
-          getIt<PreferencesRepository>() as FakePreferencesRepository;
-      repository.stored = const UserPreferences();
+      (getIt<PreferencesRepository>() as FakePreferencesRepository).stored =
+          const UserPreferences();
       await pumpApp(tester);
     }
 
-    testWidgets('a first start opens onboarding over the tabs', (
-      tester,
-    ) async {
+    testWidgets('a first start opens onboarding over the tabs', (tester) async {
       await firstStart(tester);
 
       expect(find.byType(OnboardingPage), findsOneWidget);

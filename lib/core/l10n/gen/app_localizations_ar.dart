@@ -702,4 +702,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileAvatarEdit => 'تعديل الصورة الشخصية';
+
+  @override
+  String get onboardingTitle => 'أهلاً بك في Evolo';
+
+  @override
+  String get onboardingMessage => 'ابنِ عادات صغيرة، يومًا بعد يوم.';
+
+  @override
+  String get onboardingContinue => 'متابعة';
 }
