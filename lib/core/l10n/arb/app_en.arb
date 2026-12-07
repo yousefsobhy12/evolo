@@ -874,5 +874,9 @@
     "licensesSubtitle": "Fonts, avatars and packages used in the app",
     "@licensesSubtitle": {
         "description": "Second line of the licenses row, saying what the licenses page lists."
+    },
+    "profileAvatarEdit": "Edit avatar",
+    "@profileAvatarEdit": {
+        "description": "Name of the button on the profile avatar that opens the avatar choices."
     }
 }

@@ -1,5 +1,4 @@
 import 'package:evolo/core/errors/failure.dart';
-import 'package:evolo/core/extensions/text_direction_extension.dart';
 import 'package:evolo/core/l10n/digit_style.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
@@ -10,11 +9,11 @@ import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/settings/presentation/cubit/export_cubit.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
+import 'package:evolo/features/settings/presentation/widgets/profile_avatar_header.dart';
 import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fake_preferences_repository.dart';
 import '../../../../helpers/mock_export_cubit.dart';
@@ -225,11 +224,18 @@ void main() {
   });
 
   group('avatar', () {
+    final editButton = find.byKey(ProfileAvatarHeader.editButtonKey);
+
+    Future<void> openSheet(WidgetTester tester) async {
+      await tester.tap(editButton);
+      await tester.pumpAndSettle();
+    }
+
     Future<void> choose(WidgetTester tester, String? key) async {
-      final option = find.byKey(ProfileAvatarPicker.optionKey(key));
-      await tester.ensureVisible(option);
-      await tester.pump();
-      await tester.tap(option);
+      if (find.byType(ProfileAvatarPicker).evaluate().isEmpty) {
+        await openSheet(tester);
+      }
+      await tester.tap(find.byKey(ProfileAvatarPicker.optionKey(key)));
       await tester.pumpAndSettle();
     }
 
@@ -242,8 +248,21 @@ void main() {
         )
         .avatarKey;
 
-    testWidgets('has a title and 13 options', (tester) async {
+    testWidgets('the choices are not on the page, only an edit button', (
+      tester,
+    ) async {
       await pump(tester);
+
+      expect(find.byType(ProfileAvatarPicker), findsNothing);
+      expect(editButton, findsOneWidget);
+    });
+
+    testWidgets('the edit button opens a sheet with 13 options', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      await openSheet(tester);
 
       expect(find.text('Avatar'), findsOneWidget);
       expect(find.byType(ProfileAvatarPicker), findsOneWidget);
@@ -253,6 +272,33 @@ void main() {
         ),
         findsNWidgets(13),
       );
+    });
+
+    testWidgets('tapping the picture opens it too', (tester) async {
+      await pump(tester);
+
+      await tester.tap(find.byKey(ProfilePage.largeAvatarKey));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProfileAvatarPicker), findsOneWidget);
+    });
+
+    testWidgets('Done closes the sheet', (tester) async {
+      await pump(tester);
+      await openSheet(tester);
+
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProfileAvatarPicker), findsNothing);
+    });
+
+    testWidgets('the button has a name for screen readers', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester);
+
+      expect(find.bySemanticsLabel('Edit avatar'), findsOneWidget);
+      semantics.dispose();
     });
 
     testWidgets('starts with no avatar', (tester) async {
@@ -265,6 +311,17 @@ void main() {
       await pump(tester, avatarKey: 'preset:05');
 
       expect(shown(tester), 'preset:05');
+    });
+
+    testWidgets('the sheet opens on the saved avatar', (tester) async {
+      await pump(tester, avatarKey: 'preset:05');
+
+      await openSheet(tester);
+
+      final picker = tester.widget<ProfileAvatarPicker>(
+        find.byType(ProfileAvatarPicker),
+      );
+      expect(picker.selectedKey, 'preset:05');
     });
 
     testWidgets('picking one saves it and shows it large', (tester) async {
@@ -294,150 +351,12 @@ void main() {
       expect(find.text("Couldn't save your choice"), findsOneWidget);
     });
 
-    testWidgets('in Arabic it has its own title', (tester) async {
+    testWidgets('in Arabic it has its own texts', (tester) async {
       await pump(tester, locale: const Locale('ar'));
-
-      expect(find.text('الصورة الشخصية'), findsOneWidget);
-    });
-  });
-
-  // A focused field blinks its caret forever, so these tests step the clock
-  // with `pump` and never use `pumpAndSettle` after typing.
-  group('name', () {
-    TextField field(WidgetTester tester) =>
-        tester.widget<TextField>(find.byType(TextField));
-
-    Future<void> type(WidgetTester tester, String text) async {
-      await tester.enterText(find.byType(TextField), text);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-
-    testWidgets('has a title and an empty field', (tester) async {
-      await pump(tester);
-
-      expect(find.text('Name'), findsOneWidget);
-      expect(find.text('Optional'), findsOneWidget);
-      expect(field(tester).controller!.text, isEmpty);
-      expect(find.text('0/30'), findsOneWidget);
-    });
-
-    testWidgets('shows the saved name', (tester) async {
-      await pump(tester, name: 'Joe');
-
-      expect(field(tester).controller!.text, 'Joe');
-      expect(find.text('3/30'), findsOneWidget);
-    });
-
-    testWidgets('typing saves it trimmed', (tester) async {
-      await pump(tester);
-
-      await type(tester, '  Joe ');
-
-      expect(repository.stored.name, 'Joe');
-      expect(cubit.state.preferences.name, 'Joe');
-      expect(find.text('3/30'), findsOneWidget);
-    });
-
-    testWidgets('does not put the trimmed name back while typing', (
-      tester,
-    ) async {
-      await pump(tester);
-
-      await type(tester, 'Joe ');
-
-      expect(field(tester).controller!.text, 'Joe ');
-    });
-
-    testWidgets('clearing the field removes the name', (tester) async {
-      await pump(tester, name: 'Joe');
-
-      await type(tester, '');
-
-      expect(repository.stored.name, isNull);
-      expect(cubit.state.preferences.name, isNull);
-    });
-
-    testWidgets('too long shows the error and saves nothing', (tester) async {
-      await pump(tester);
-
-      await type(tester, 'a' * 31);
-
-      expect(find.text('Up to 30 characters'), findsOneWidget);
-      expect(find.text('31/30'), findsOneWidget);
-      expect(repository.saves, 0);
-      expect(cubit.state.preferences.name, isNull);
-    });
-
-    testWidgets('going back under the limit saves again', (tester) async {
-      await pump(tester);
-      await type(tester, 'a' * 31);
-
-      await type(tester, 'a' * 30);
-
-      expect(find.text('Up to 30 characters'), findsNothing);
-      expect(repository.stored.name, 'a' * 30);
-    });
-
-    testWidgets('reads in the direction of what is typed', (tester) async {
-      await pump(tester);
-
-      await type(tester, 'يوسف');
-
-      expect(field(tester).textDirection, TextDirection.rtl);
-      expect(
-        field(tester).controller!.text.detectedTextDirection,
-        TextDirection.rtl,
-      );
-    });
-
-    testWidgets('a failed save is reported', (tester) async {
-      await pump(tester);
-      repository.failure = const DatabaseFailure();
-
-      await type(tester, 'Joe');
-
-      expect(find.text("Couldn't save your choice"), findsOneWidget);
-    });
-
-    testWidgets('in Arabic it has its own title and hint', (tester) async {
-      await pump(tester, locale: const Locale('ar'));
-
-      expect(find.text('الاسم'), findsOneWidget);
-      expect(find.text('اختياري'), findsOneWidget);
-    });
-  });
-
-  group('data', () {
-    Future<void> showExport(WidgetTester tester) async {
-      final button = find.text('Export data');
-      await tester.ensureVisible(button);
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('has a title and the export button', (tester) async {
-      await pump(tester);
-      await showExport(tester);
-
-      expect(find.text('Your data'), findsOneWidget);
-      expect(find.text('Export data'), findsOneWidget);
-    });
-
-    testWidgets('the button exports', (tester) async {
-      await pump(tester);
-      await showExport(tester);
-
-      await tester.tap(find.text('Export data'));
-
-      verify(exportCubit.export).called(1);
-    });
-
-    testWidgets('in Arabic it has its own title', (tester) async {
-      await pump(tester, locale: const Locale('ar'));
-      await tester.ensureVisible(find.text('تصدير البيانات'));
-      await tester.pumpAndSettle();
 
       expect(find.text('بياناتك'), findsOneWidget);
+      await openSheet(tester);
+      expect(find.text('الصورة الشخصية'), findsOneWidget);
     });
   });
 

@@ -1225,6 +1225,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fonts, avatars and packages used in the app'**
   String get licensesSubtitle;
+
+  /// Name of the button on the profile avatar that opens the avatar choices.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit avatar'**
+  String get profileAvatarEdit;
 }
 
 class _AppLocalizationsDelegate

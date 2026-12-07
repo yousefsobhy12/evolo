@@ -678,4 +678,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensesSubtitle => 'Fonts, avatars and packages used in the app';
+
+  @override
+  String get profileAvatarEdit => 'Edit avatar';
 }

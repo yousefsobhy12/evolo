@@ -699,4 +699,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get licensesSubtitle =>
       'الخطوط والصور الشخصية والحزم المستخدمة في التطبيق';
+
+  @override
+  String get profileAvatarEdit => 'تعديل الصورة الشخصية';
 }

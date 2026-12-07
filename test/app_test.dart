@@ -32,6 +32,7 @@ import 'package:evolo/features/reminders/presentation/cubit/reminder_prompt_cubi
 import 'package:evolo/features/reminders/presentation/utils/reminder_texts_builder.dart';
 import 'package:evolo/features/settings/presentation/cubit/export_cubit.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
+import 'package:evolo/features/settings/presentation/widgets/profile_avatar_header.dart';
 import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_cubit.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_state.dart';
@@ -281,10 +282,9 @@ void main() {
     expect(tester.widget<AppNavBar>(find.byType(AppNavBar)).avatarKey, isNull);
 
     await openTab(tester, AppNavTab.profile);
-    final option = find.byKey(ProfileAvatarPicker.optionKey('preset:03'));
-    await tester.ensureVisible(option);
-    await tester.pump();
-    await tester.tap(option);
+    await tester.tap(find.byKey(ProfileAvatarHeader.editButtonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ProfileAvatarPicker.optionKey('preset:03')));
     await tester.pumpAndSettle();
 
     expect(

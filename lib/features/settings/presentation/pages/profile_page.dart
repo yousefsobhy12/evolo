@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/app_formatters.dart';
@@ -12,12 +14,12 @@ import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_header.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
 import 'package:evolo/core/widgets/pill_segmented_button.dart';
-import 'package:evolo/core/widgets/profile_avatar.dart';
 import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/habits/presentation/utils/week_start_weekday.dart';
 import 'package:evolo/features/settings/presentation/widgets/export_data_section.dart';
 import 'package:evolo/features/settings/presentation/widgets/licenses_tile.dart';
-import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
+import 'package:evolo/features/settings/presentation/widgets/profile_avatar_header.dart';
+import 'package:evolo/features/settings/presentation/widgets/profile_avatar_sheet.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,12 +34,10 @@ const _englishName = 'English';
 const _latinSample = '123';
 const _arabicIndicSample = '١٢٣';
 
-const double _avatarSize = 96;
-
 /// Any date with that weekday: 2024-01-01 is a Monday.
 DateTime _sampleOf(WeekStart day) => DateTime(2024, 1, 1 + day.weekday.index);
 
-/// The profile tab: the avatar and its picker, the name, the language, the
+/// The profile tab: the avatar (its choices open in a sheet), the name, the language, the
 /// theme and the week start. Every choice is saved as it is made. Below them
 /// are the export of the user's data and the licenses.
 ///
@@ -48,7 +48,8 @@ class ProfilePage extends StatelessWidget {
   const new({super.key});
 
   /// The large avatar at the top, for tests.
-  static const ValueKey<String> largeAvatarKey = ValueKey('profile-avatar');
+  static const ValueKey<String> largeAvatarKey =
+      ProfileAvatarHeader.avatarWidgetKey;
 
   @override
   Widget build(BuildContext context) {
@@ -81,30 +82,11 @@ class ProfilePage extends StatelessWidget {
                       title: l10n.navProfile,
                       trailing: kDebugMode ? const DevMenuButton() : null,
                     ),
-                    SizedBox.square(
-                      key: largeAvatarKey,
-                      dimension: _avatarSize,
-                      // A new avatar fades in over the old one.
-                      child: AnimatedSwitcher(
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero
-                            : AppMotion.select,
-                        child: ProfileAvatar(
-                          key: ValueKey(state.preferences.avatarKey),
-                          avatarKey: state.preferences.avatarKey,
-                          size: _avatarSize,
-                        ),
-                      ),
+                    ProfileAvatarHeader(
+                      avatarKey: state.preferences.avatarKey,
+                      onEdit: () => unawaited(showProfileAvatarSheet(context)),
                     ).centered(),
-                    AppSpacing.s24.vSpace,
-                    _Section(
-                      title: l10n.profileAvatar,
-                      child: ProfileAvatarPicker(
-                        selectedKey: state.preferences.avatarKey,
-                        onSelected: preferences.setAvatarKey,
-                      ),
-                    ),
-                    AppSpacing.s24.vSpace,
+                    AppSpacing.s16.vSpace,
                     _Section(
                       title: l10n.profileName,
                       child: _NameField(
