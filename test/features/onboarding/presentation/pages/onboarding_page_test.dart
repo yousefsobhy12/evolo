@@ -4,6 +4,8 @@ import 'package:evolo/core/router/app_router.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:evolo/features/onboarding/presentation/widgets/onboarding_dots.dart';
+import 'package:evolo/features/settings/presentation/widgets/profile_avatar_header.dart';
+import 'package:evolo/features/settings/presentation/widgets/profile_avatar_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -211,4 +213,93 @@ void main() {
 
     expect(find.text('Track and be aware'), findsOneWidget);
   });
+
+  /// Goes to the last page and switches to variant B.
+  Future<void> openVariantB(WidgetTester tester) async {
+    await nextTimes(tester, 2);
+    await tester.tap(find.text('B'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the last page switches between the two variants', (
+    tester,
+  ) async {
+    await pump(tester);
+    await nextTimes(tester, 2);
+
+    // Variant A by default: the reminders intro, no name field.
+    expect(find.text('Easy reminders'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+
+    await tester.tap(find.text('B'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Make it yours'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byKey(ProfileAvatarHeader.editButtonKey), findsOneWidget);
+    expect(find.text('Easy reminders'), findsNothing);
+
+    await tester.tap(find.text('A'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Easy reminders'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('a name typed in variant B is saved', (tester) async {
+    await pump(tester);
+    await openVariantB(tester);
+
+    await tester.enterText(find.byType(TextField), 'يوسف');
+    await tester.pump();
+    // A focused field blinks forever, which pumpAndSettle cannot wait for.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+
+    expect(repository.stored.name, 'يوسف');
+  });
+
+  testWidgets('an avatar picked in variant B is saved', (tester) async {
+    await pump(tester);
+    await openVariantB(tester);
+
+    await tester.tap(find.byKey(ProfileAvatarHeader.editButtonKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ProfileAvatarPicker.optionKey('preset:03')));
+    await tester.pump();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(repository.stored.avatarKey, 'preset:03');
+  });
+
+  testWidgets('Start in variant B without a name keeps no name', (
+    tester,
+  ) async {
+    await pump(tester);
+    await openVariantB(tester);
+
+    await tester.tap(find.byKey(OnboardingPage.startButtonKey));
+    await tester.pumpAndSettle();
+
+    expect(repository.stored.onboardingSeen, isTrue);
+    expect(repository.stored.name, isNull);
+    expect(find.text('Today'), findsOneWidget);
+  });
+
+  testWidgets(
+    'variant B at 360 with large text in Arabic dark does not overflow',
+    (tester) async {
+      await pump(
+        tester,
+        locale: const Locale('ar'),
+        brightness: Brightness.dark,
+        textScale: 1.5,
+      );
+      await openVariantB(tester);
+
+      expect(find.byType(OnboardingPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
