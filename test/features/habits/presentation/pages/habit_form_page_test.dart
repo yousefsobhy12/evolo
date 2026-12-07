@@ -5,6 +5,7 @@ import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/widgets/circle_icon_button.dart';
 import 'package:evolo/core/widgets/evolo_button.dart';
+import 'package:evolo/core/widgets/glass_dialog.dart';
 import 'package:evolo/core/widgets/glass_surface.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
 import 'package:evolo/features/habits/domain/entities/habit_color.dart';
@@ -624,7 +625,7 @@ void main() {
       await settle(tester);
 
       expect(find.byType(HabitFormPage), findsOneWidget);
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(GlassDialog), findsNothing);
       verify(anyCreate).called(1);
 
       completer.complete(Right<Failure, Habit>(stored));
@@ -712,6 +713,9 @@ void main() {
       await settle(tester);
 
       expect(find.text('Delete Read?'), findsOneWidget);
+      expect(find.byType(GlassDialog), findsOneWidget);
+      expect(find.byType(GlassSurface), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsOneWidget);
       verifyNever(() => repository.deleteHabit(any()));
 
       await tester.tap(find.text('Delete'));
@@ -731,7 +735,7 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await settle(tester);
 
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(GlassDialog), findsNothing);
       expect(find.byType(HabitFormPage), findsOneWidget);
       verifyNever(() => repository.deleteHabit(any()));
     });
@@ -746,7 +750,7 @@ void main() {
       await tester.tap(closeButton());
       await settle(tester);
 
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(GlassDialog), findsNothing);
       expect(find.byType(HabitFormPage), findsNothing);
     });
 

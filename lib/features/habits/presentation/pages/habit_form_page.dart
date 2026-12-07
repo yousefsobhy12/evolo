@@ -9,6 +9,7 @@ import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/widgets/circle_icon_button.dart';
 import 'package:evolo/core/widgets/evolo_button.dart';
+import 'package:evolo/core/widgets/glass_dialog.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_header.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
@@ -112,7 +113,7 @@ class _HabitFormPageState extends State<HabitFormPage> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => GlassDialog(
         title: Text(l10n.deleteHabitTitle(name)),
         content: Text(l10n.deleteHabitMessage),
         actions: [
@@ -141,7 +142,7 @@ class _HabitFormPageState extends State<HabitFormPage> {
 
     final discard = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => GlassDialog(
         title: Text(l10n.discardChangesTitle),
         content: Text(l10n.discardChangesMessage),
         actions: [
