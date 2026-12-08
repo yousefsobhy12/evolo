@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:evolo/core/errors/failure.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
+import 'package:evolo/core/widgets/circle_icon_button.dart';
 import 'package:evolo/core/widgets/loading_skeleton.dart';
 import 'package:evolo/features/habits/domain/entities/completion.dart';
 import 'package:evolo/features/habits/domain/entities/habit.dart';
@@ -206,6 +207,23 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('content starts at the top, buttons are 48', (tester) async {
+      await pump(tester, loaded());
+
+      // The identity row sits right under the top bar, not centred in
+      // the page (the state fade used to centre it).
+      expect(tester.getTopLeft(find.text('Drink water')).dy, lessThan(120));
+      for (final button in tester.widgetList<CircleIconButton>(
+        find.byType(CircleIconButton),
+      )) {
+        expect(button.size, CircleIconButton.minSize);
+      }
+      expect(
+        tester.getSize(find.byType(CircleIconButton).first),
+        const Size.square(48),
+      );
+    });
 
     testWidgets('a missing habit offers to go back', (tester) async {
       await pump(tester, notFound);

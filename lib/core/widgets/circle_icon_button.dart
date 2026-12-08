@@ -12,6 +12,7 @@ class CircleIconButton extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.size = defaultSize,
+    this.iconSize = 24,
     super.key,
   }) : assert(size >= minSize, 'The touch target must be at least 48');
 
@@ -28,6 +29,9 @@ class CircleIconButton extends StatelessWidget {
 
   final double size;
 
+  /// The glyph inside the circle; a smaller button can carry a smaller one.
+  final double iconSize;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -35,7 +39,7 @@ class CircleIconButton extends StatelessWidget {
     return IconButton(
       onPressed: onPressed,
       tooltip: tooltip,
-      icon: Icon(icon, size: 24),
+      icon: Icon(icon, size: iconSize),
       style: IconButton.styleFrom(
         backgroundColor: colors.surface,
         foregroundColor: colors.textPrimary,

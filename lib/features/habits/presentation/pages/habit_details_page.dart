@@ -107,6 +107,16 @@ class _HabitDetailsPageState extends State<HabitDetailsPage> {
                         duration: MediaQuery.disableAnimationsOf(context)
                             ? Duration.zero
                             : AppMotion.select,
+                        // The default layout centres its child, which left
+                        // the loaded content floating mid-page. Expanding
+                        // the stack lets each state fill the space under
+                        // the top bar and start at the top; the message
+                        // states centre themselves inside it.
+                        layoutBuilder: (currentChild, previousChildren) =>
+                            Stack(
+                              fit: StackFit.expand,
+                              children: [...previousChildren, ?currentChild],
+                            ),
                         child: _content(context, state),
                       ).expanded(),
                     ],
@@ -211,12 +221,16 @@ class _TopBar extends StatelessWidget {
             icon: Icons.arrow_back,
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             onPressed: () => _leave(context),
+            size: CircleIconButton.minSize,
+            iconSize: 20,
           ),
           if (id != null)
             CircleIconButton(
               icon: Icons.edit_outlined,
               tooltip: context.l10n.editHabitTitle,
               onPressed: () => unawaited(context.push(AppRoutes.editHabit(id))),
+              size: CircleIconButton.minSize,
+              iconSize: 20,
             ),
         ],
       ),
