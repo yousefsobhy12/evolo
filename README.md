@@ -1,4 +1,8 @@
-# Evolo
+<p align="center">
+  <img src="docs/logo.svg" alt="Evolo logo" width="160">
+</p>
+
+<h1 align="center">Evolo</h1>
 
 **Evolo** is an Arabic-first habit tracker built with Flutter. It helps you
 build habits that last: plan each habit on the days it is due, check in with
