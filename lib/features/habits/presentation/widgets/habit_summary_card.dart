@@ -40,7 +40,11 @@ class HabitSummaryCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.all(AppSpacing.s12),
               child: Row(
                 children: [
-                  HabitIconTile(iconKey: habit.iconKey, color: habit.color),
+                  HabitIconTile(
+                    iconKey: habit.iconKey,
+                    color: habit.color,
+                    heroTag: HabitIconTile.heroTagFor(habit.id),
+                  ),
                   AppSpacing.s12.hSpace,
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

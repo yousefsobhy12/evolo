@@ -2,6 +2,7 @@ import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/app_formatters.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/router/app_routes.dart';
+import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/widgets/loading_skeleton.dart';
@@ -9,6 +10,7 @@ import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/on_shown_again.dart';
 import 'package:evolo/core/widgets/page_header.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
+import 'package:evolo/core/widgets/sliver_fade_in.dart';
 import 'package:evolo/core/widgets/state_message.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_state.dart';
@@ -131,7 +133,12 @@ class _TodayPageState extends State<TodayPage> {
                           ],
                         ),
                       ),
-                      _Content(state: state),
+                      SliverFadeIn(
+                        child: _Content(
+                          key: ValueKey((state.status, state.emptyReason)),
+                          state: state,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -177,7 +184,7 @@ class _Header extends StatelessWidget {
 
 /// Below the strip: exactly one of the four states. Always a sliver.
 class _Content extends StatelessWidget {
-  const new({required this.state});
+  const new({required this.state, super.key});
 
   final TodayState state;
 
@@ -312,15 +319,73 @@ class _ListHeading extends StatelessWidget {
   }
 }
 
-class _HabitList extends StatelessWidget {
+class _HabitList extends StatefulWidget {
   const new({required this.state});
 
   final TodayState state;
 
   @override
+  State<_HabitList> createState() => _HabitListState();
+}
+
+class _HabitListState extends State<_HabitList>
+    with SingleTickerProviderStateMixin {
+  /// One controller for the whole list: each row fades in on its own
+  /// interval of it, so there are no timers and no per-row controllers.
+  late final AnimationController _controller = AnimationController(vsync: this);
+
+  /// The entrance plays once, when the list first appears. Later rebuilds
+  /// (a completion, a week change) show the rows at once.
+  bool _played = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_played) return;
+    _played = true;
+    final count = widget.state.items.length;
+    _controller.duration =
+        AppMotion.reveal +
+        Duration(milliseconds: 40 * (count > 0 ? count - 1 : 0));
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+    } else {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Row [index] (0-based over the habits) fades in and rises a little,
+  /// starting 40ms after the row above it.
+  Widget _staggered(int index, Widget child) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final total = _controller.duration!.inMilliseconds;
+        final start = (index * 40) / total;
+        final end = start + AppMotion.reveal.inMilliseconds / total;
+        final t = Interval(start, end).transform(_controller.value);
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 8 * (1 - t)),
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final cubit = context.read<TodayCubit>();
-    final items = state.items;
+    final items = widget.state.items;
 
     return SliverPadding(
       padding: EdgeInsetsDirectional.only(
@@ -340,14 +405,17 @@ class _HabitList extends StatelessWidget {
           final item = items[index - 1];
           // No separators: each row owns the gap under it, so the timeline
           // has no holes.
-          return HabitTimelineRow(
-            key: ValueKey(item.habit.id),
-            item: item,
-            isFirst: index == 1,
-            isLast: index == items.length,
-            onTap: () => cubit.tapCheck(item),
-            onDecrement: () => cubit.decrement(item),
-            onOpen: () => context.push(AppRoutes.habitDetails(item.habit.id)),
+          return _staggered(
+            index - 1,
+            HabitTimelineRow(
+              key: ValueKey(item.habit.id),
+              item: item,
+              isFirst: index == 1,
+              isLast: index == items.length,
+              onTap: () => cubit.tapCheck(item),
+              onDecrement: () => cubit.decrement(item),
+              onOpen: () => context.push(AppRoutes.habitDetails(item.habit.id)),
+            ),
           );
         },
       ),

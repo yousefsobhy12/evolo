@@ -113,6 +113,7 @@ void main() {
     Locale locale = const Locale('en'),
     Brightness brightness = Brightness.light,
     double textScale = 1,
+    bool disableAnimations = false,
   }) {
     whenListen(cubit, const Stream<TodayState>.empty(), initialState: state);
     return pumpApp(
@@ -121,6 +122,7 @@ void main() {
       locale: locale,
       brightness: brightness,
       textScale: textScale,
+      disableAnimations: disableAnimations,
     );
   }
 
@@ -527,6 +529,42 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+  group('staggered entrance', () {
+    /// The stagger's opacity of the row showing this habit.
+    double rowOpacity(WidgetTester tester, String name) {
+      final opacity = tester.widget<Opacity>(
+        find
+            .ancestor(of: find.text(name), matching: find.byType(Opacity))
+            .first,
+      );
+      return opacity.opacity;
+    }
+
+    testWidgets('rows fade in one after another', (tester) async {
+      await pump(tester, stateOf(items: [water, read]));
+      // Two habits: 300ms a row plus 40ms between them is 340ms. At 300ms
+      // the first row is done and the second is still coming in.
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(rowOpacity(tester, 'Drink water'), moreOrLessEquals(1));
+      expect(rowOpacity(tester, 'Read'), lessThan(1));
+
+      await tester.pumpAndSettle();
+      expect(rowOpacity(tester, 'Read'), 1);
+    });
+
+    testWidgets('with Reduce Motion the rows appear at once', (tester) async {
+      await pump(
+        tester,
+        stateOf(items: [water, read]),
+        disableAnimations: true,
+      );
+      await tester.pump();
+
+      expect(rowOpacity(tester, 'Drink water'), 1);
+      expect(rowOpacity(tester, 'Read'), 1);
+    });
   });
 }
 

@@ -1,3 +1,4 @@
+import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_state.dart';
@@ -198,5 +199,120 @@ void main() {
     final friday = tester.getCenter(find.text('27'));
 
     expect(saturday.dx, greaterThan(friday.dx));
+  });
+
+  group('the week slides', () {
+    // The week after Nov 21..27: Nov 28 (Sat) .. Dec 4 (Fri).
+    final nextWeek = TodayState(
+      today: nov(29),
+      selectedDay: nov(29),
+      weekStart: Weekday.saturday,
+      firstSelectableDay: nov(1),
+    ).days;
+
+    /// A strip whose week can change under it, like the cubit does on swipe.
+    Future<void> pumpChanging(
+      WidgetTester tester,
+      ValueNotifier<List<TodayDay>> weeks, {
+      Locale locale = const Locale('en'),
+      bool disableAnimations = false,
+    }) {
+      return pumpApp(
+        tester,
+        locale: locale,
+        disableAnimations: disableAnimations,
+        home: Scaffold(
+          body: ValueListenableBuilder<List<TodayDay>>(
+            valueListenable: weeks,
+            builder: (_, value, _) => DayStrip(
+              days: value,
+              canGoPrevious: true,
+              canGoNext: true,
+              onSelectDay: selected.add,
+              onPrevious: () => previousTaps++,
+              onNext: () => nextTaps++,
+            ),
+          ),
+        ),
+      );
+    }
+
+    /// The slide of the incoming week, mid-flight.
+    double incomingDx(WidgetTester tester, CalendarDay firstDay) {
+      final slide = tester.widget<SlideTransition>(
+        find
+            .ancestor(
+              // The row's key is ValueKey<CalendarDay?> (firstDay is nullable).
+              of: find.byKey(ValueKey<CalendarDay?>(firstDay)),
+              matching: find.byType(SlideTransition),
+            )
+            .first,
+      );
+      return slide.position.value.dx;
+    }
+
+    testWidgets('the next week slides in from the end side', (tester) async {
+      final weeks = ValueNotifier<List<TodayDay>>(days);
+      addTearDown(weeks.dispose);
+      await pumpChanging(tester, weeks);
+
+      weeks.value = nextWeek;
+      await tester.pump();
+      await tester.pump(AppMotion.select ~/ 2);
+
+      // Mid-slide: both weeks are on screen, the new one still coming in
+      // from the right in English.
+      expect(find.text('21'), findsOneWidget);
+      expect(find.text('28'), findsOneWidget);
+      expect(incomingDx(tester, nov(28)), greaterThan(0));
+
+      await tester.pumpAndSettle();
+      expect(find.text('21'), findsNothing);
+      expect(find.text('28'), findsOneWidget);
+    });
+
+    testWidgets('the previous week slides in from the start side', (
+      tester,
+    ) async {
+      final weeks = ValueNotifier<List<TodayDay>>(nextWeek);
+      addTearDown(weeks.dispose);
+      await pumpChanging(tester, weeks);
+
+      weeks.value = days;
+      await tester.pump();
+      await tester.pump(AppMotion.select ~/ 2);
+
+      expect(find.text('28'), findsOneWidget);
+      expect(find.text('21'), findsOneWidget);
+      expect(incomingDx(tester, nov(21)), lessThan(0));
+
+      await tester.pumpAndSettle();
+      expect(find.text('28'), findsNothing);
+    });
+
+    testWidgets('in Arabic the slide mirrors', (tester) async {
+      final weeks = ValueNotifier<List<TodayDay>>(days);
+      addTearDown(weeks.dispose);
+      await pumpChanging(tester, weeks, locale: const Locale('ar'));
+
+      weeks.value = nextWeek;
+      await tester.pump();
+      await tester.pump(AppMotion.select ~/ 2);
+
+      // The next week comes in from the left in Arabic.
+      expect(incomingDx(tester, nov(28)), lessThan(0));
+    });
+
+    testWidgets('with Reduce Motion the week swaps at once', (tester) async {
+      final weeks = ValueNotifier<List<TodayDay>>(days);
+      addTearDown(weeks.dispose);
+      await pumpChanging(tester, weeks, disableAnimations: true);
+
+      weeks.value = nextWeek;
+      await tester.pump();
+
+      expect(find.text('21'), findsNothing);
+      expect(find.text('28'), findsOneWidget);
+    });
   });
 }

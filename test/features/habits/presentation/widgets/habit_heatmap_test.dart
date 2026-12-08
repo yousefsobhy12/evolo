@@ -297,6 +297,55 @@ void main() {
     });
   });
 
+  group('entrance', () {
+    double gridOpacity(WidgetTester tester) {
+      final fade = tester.widget<Opacity>(
+        find
+            .descendant(
+              of: find.byType(HabitHeatmap),
+              matching: find.byType(Opacity),
+            )
+            .first,
+      );
+      return fade.opacity;
+    }
+
+    testWidgets('the grid fades in once when it first appears', (tester) async {
+      await pumpHeatmap(tester);
+      await tester.pump(const Duration(milliseconds: 150));
+
+      // Halfway through the 300ms fade the grid is still translucent.
+      expect(gridOpacity(tester), greaterThan(0));
+      expect(gridOpacity(tester), lessThan(1));
+
+      await tester.pumpAndSettle();
+      expect(gridOpacity(tester), 1);
+    });
+
+    testWidgets('with Reduce Motion there is no fade at all', (tester) async {
+      await pumpApp(
+        tester,
+        disableAnimations: true,
+        home: Scaffold(
+          body: HabitHeatmap(
+            history: history(),
+            selectedDay: null,
+            onSelectDay: picked.add,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byType(HabitHeatmap),
+          matching: find.byType(Opacity),
+        ),
+        findsNothing,
+      );
+    });
+  });
+
   group('legend', () {
     Future<void> pumpLegend(WidgetTester tester, {required bool showPartial}) =>
         pumpApp(

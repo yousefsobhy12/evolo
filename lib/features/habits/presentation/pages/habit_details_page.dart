@@ -4,6 +4,7 @@ import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/app_formatters.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/router/app_routes.dart';
+import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
@@ -102,7 +103,12 @@ class _HabitDetailsPageState extends State<HabitDetailsPage> {
                   builder: (context, state) => Column(
                     children: [
                       _TopBar(habit: state.habit),
-                      _content(context, state).expanded(),
+                      AnimatedSwitcher(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero
+                            : AppMotion.select,
+                        child: _content(context, state),
+                      ).expanded(),
                     ],
                   ),
                 ),
@@ -126,9 +132,10 @@ class _HabitDetailsPageState extends State<HabitDetailsPage> {
 
     switch (state.status) {
       case HabitDetailsStatus.loading:
-        return const _Loading();
+        return const _Loading(key: ValueKey(HabitDetailsStatus.loading));
       case HabitDetailsStatus.failure:
         return StateMessage(
+          key: const ValueKey(HabitDetailsStatus.failure),
           icon: Icons.error_outline,
           iconColor: context.colorScheme.error,
           title: l10n.loadErrorTitle,
@@ -140,6 +147,7 @@ class _HabitDetailsPageState extends State<HabitDetailsPage> {
         );
       case HabitDetailsStatus.notFound:
         return StateMessage(
+          key: const ValueKey(HabitDetailsStatus.notFound),
           icon: Icons.search_off,
           title: l10n.habitNotFoundTitle,
           message: l10n.habitNotFoundMessage,
@@ -157,6 +165,7 @@ class _HabitDetailsPageState extends State<HabitDetailsPage> {
           return const _Loading();
         }
         return _Details(
+          key: const ValueKey(HabitDetailsStatus.success),
           habit: habit,
           history: history,
           selected: selected,
@@ -217,7 +226,7 @@ class _TopBar extends StatelessWidget {
 /// the streak card, and the history grid. Scrollable, so a short screen
 /// never overflows.
 class _Loading extends StatelessWidget {
-  const new();
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -275,6 +284,7 @@ class _Details extends StatelessWidget {
     required this.history,
     required this.selected,
     required this.pickedDay,
+    super.key,
   });
 
   final Habit habit;
@@ -333,7 +343,11 @@ class _Identity extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          HabitIconTile(iconKey: habit.iconKey, color: habit.color),
+          HabitIconTile(
+            iconKey: habit.iconKey,
+            color: habit.color,
+            heroTag: HabitIconTile.heroTagFor(habit.id),
+          ),
           AppSpacing.s16.hSpace,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

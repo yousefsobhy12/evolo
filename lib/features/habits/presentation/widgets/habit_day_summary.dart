@@ -2,6 +2,7 @@ import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/app_formatters.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
+import 'package:evolo/core/widgets/animated_value.dart';
 import 'package:evolo/features/habits/domain/entities/habit_history.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,21 +27,26 @@ class HabitDaySummary extends StatelessWidget {
 
     // One spoken item: the date, then what happened.
     return MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            day.isToday ? '${context.l10n.heatmapToday} · $dateText' : dateText,
-            style: context.textTheme.titleMedium,
-          ),
-          AppSpacing.s4.vSpace,
-          Text(
-            _description(context),
-            style: context.textTheme.bodyMedium?.copyWith(
-              color: context.colors.textSecondary,
+      child: AnimatedValue(
+        value: day.day.toIsoString(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              day.isToday
+                  ? '${context.l10n.heatmapToday} · $dateText'
+                  : dateText,
+              style: context.textTheme.titleMedium,
             ),
-          ),
-        ],
+            AppSpacing.s4.vSpace,
+            Text(
+              _description(context),
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: context.colors.textSecondary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -169,4 +169,72 @@ void main() {
       });
     });
   });
+
+  group('the fill animates', () {
+    double fillHeight(WidgetTester tester) {
+      final fill = find.byWidgetPredicate(
+        (widget) =>
+            widget is DecoratedBox &&
+            (widget.decoration as BoxDecoration?)?.color ==
+                AppColors.light.barOlive,
+      );
+      return tester.getRect(fill).height;
+    }
+
+    Future<void> pumpChanging(
+      WidgetTester tester,
+      ValueNotifier<int> percent, {
+      bool disableAnimations = false,
+    }) {
+      final bar = ValueListenableBuilder<int>(
+        valueListenable: percent,
+        builder: (_, value, _) => _bar(percent: value, label: '$value%'),
+      );
+      return tester.pumpWidget(
+        _host(
+          disableAnimations
+              ? MediaQuery(
+                  data: const MediaQueryData(disableAnimations: true),
+                  child: bar,
+                )
+              : bar,
+          theme: AppTheme.light(const Locale('en')),
+        ),
+      );
+    }
+
+    testWidgets('changing the percent grows the fill gradually', (
+      tester,
+    ) async {
+      final percent = ValueNotifier<int>(20);
+      addTearDown(percent.dispose);
+      await pumpChanging(tester, percent);
+      await tester.pumpAndSettle();
+      expect(fillHeight(tester), moreOrLessEquals(40));
+
+      percent.value = 80;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      final mid = fillHeight(tester);
+      expect(mid, greaterThan(40));
+      expect(mid, lessThan(160));
+
+      await tester.pumpAndSettle();
+      expect(fillHeight(tester), moreOrLessEquals(160));
+    });
+
+    testWidgets('with Reduce Motion the fill jumps to the end at once', (
+      tester,
+    ) async {
+      final percent = ValueNotifier<int>(20);
+      addTearDown(percent.dispose);
+      await pumpChanging(tester, percent, disableAnimations: true);
+      await tester.pumpAndSettle();
+
+      percent.value = 80;
+      await tester.pump();
+
+      expect(fillHeight(tester), moreOrLessEquals(160));
+    });
+  });
 }

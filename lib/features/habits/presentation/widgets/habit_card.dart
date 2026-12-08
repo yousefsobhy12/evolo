@@ -59,6 +59,7 @@ class HabitCard extends StatelessWidget {
                       HabitIconTile(
                         iconKey: item.habit.iconKey,
                         color: item.habit.color,
+                        heroTag: HabitIconTile.heroTagFor(item.habit.id),
                       ),
                       AppSpacing.s12.hSpace,
                       _Details(item: item).expanded(),

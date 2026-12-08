@@ -9,6 +9,7 @@ import 'package:evolo/core/widgets/loading_skeleton.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/page_header.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
+import 'package:evolo/core/widgets/sliver_fade_in.dart';
 import 'package:evolo/core/widgets/state_message.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_state.dart';
@@ -34,7 +35,10 @@ class AllHabitsPage extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: PageHeader(title: context.l10n.allHabitsTitle),
                 ),
-                BlocBuilder<AllHabitsCubit, AllHabitsState>(builder: _content),
+                BlocBuilder<AllHabitsCubit, AllHabitsState>(
+                  builder: (context, state) =>
+                      SliverFadeIn(child: _content(context, state)),
+                ),
               ],
             ),
           ),
@@ -50,6 +54,7 @@ class AllHabitsPage extends StatelessWidget {
     switch (state.status) {
       case AllHabitsStatus.loading:
         return SliverToBoxAdapter(
+          key: const ValueKey(AllHabitsStatus.loading),
           child: LoadingSkeleton(
             semanticsLabel: l10n.loading,
             child: Padding(
@@ -78,6 +83,7 @@ class AllHabitsPage extends StatelessWidget {
         );
       case AllHabitsStatus.failure:
         return SliverStateMessage(
+          key: const ValueKey(AllHabitsStatus.failure),
           icon: Icons.error_outline,
           iconColor: context.colorScheme.error,
           title: l10n.loadErrorTitle,
@@ -91,6 +97,7 @@ class AllHabitsPage extends StatelessWidget {
         final habits = state.habits;
         if (habits.isEmpty) {
           return SliverStateMessage(
+            key: const ValueKey((AllHabitsStatus.success, true)),
             icon: Icons.check_circle_outline,
             title: l10n.emptyNoHabitsTitle,
             message: l10n.emptyNoHabitsMessage,
@@ -101,6 +108,7 @@ class AllHabitsPage extends StatelessWidget {
           );
         }
         return SliverPadding(
+          key: const ValueKey((AllHabitsStatus.success, false)),
           padding: EdgeInsetsDirectional.only(
             start: AppSpacing.screen,
             end: AppSpacing.screen,

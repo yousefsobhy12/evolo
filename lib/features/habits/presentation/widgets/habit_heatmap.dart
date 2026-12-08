@@ -1,6 +1,7 @@
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/app_formatters.dart';
 import 'package:evolo/core/l10n/l10n.dart';
+import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/features/habits/domain/entities/habit_history.dart';
@@ -43,6 +44,50 @@ class HabitHeatmap extends StatelessWidget {
     final monthRowHeight = MediaQuery.textScalerOf(context).scale(20);
 
     // One spoken summary instead of hundreds of tiny cells.
+    // The whole grid fades in once when it first appears — one fade for
+    // 371 cells, never one per cell. A plain TweenAnimationBuilder rather
+    // than flutter_animate: its zero-delay timer would leave a pending
+    // timer behind in tests that never settle the frame.
+    final grid = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsetsDirectional.only(top: monthRowHeight),
+          child: _WeekdayLabels(week: history.weeks.last),
+        ),
+        AppSpacing.s8.hSpace,
+        // `reverse` starts the scroll at its end: the newest week, in both
+        // text directions.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          reverse: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _MonthLabels(weeks: history.weeks, height: monthRowHeight),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final week in history.weeks)
+                    Column(
+                      children: [
+                        for (final day in week)
+                          _DaySlot(
+                            key: cellKey(day.day),
+                            day: day,
+                            isSelected: day.day == selectedDay,
+                            onSelect: onSelectDay,
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ).flexible(),
+      ],
+    );
+
     return Semantics(
       container: true,
       label: formatters.digits(
@@ -55,45 +100,15 @@ class HabitHeatmap extends StatelessWidget {
         ),
       ),
       excludeSemantics: true,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsetsDirectional.only(top: monthRowHeight),
-            child: _WeekdayLabels(week: history.weeks.last),
-          ),
-          AppSpacing.s8.hSpace,
-          // `reverse` starts the scroll at its end: the newest week, in both
-          // text directions.
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            reverse: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _MonthLabels(weeks: history.weeks, height: monthRowHeight),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final week in history.weeks)
-                      Column(
-                        children: [
-                          for (final day in week)
-                            _DaySlot(
-                              key: cellKey(day.day),
-                              day: day,
-                              isSelected: day.day == selectedDay,
-                              onSelect: onSelectDay,
-                            ),
-                        ],
-                      ),
-                  ],
-                ),
-              ],
+      child: MediaQuery.disableAnimationsOf(context)
+          ? grid
+          : TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: 1),
+              duration: AppMotion.reveal,
+              builder: (_, opacity, child) =>
+                  Opacity(opacity: opacity, child: child),
+              child: grid,
             ),
-          ).flexible(),
-        ],
-      ),
     );
   }
 }

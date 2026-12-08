@@ -1,5 +1,6 @@
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/theme/app_colors.dart';
+import 'package:evolo/core/theme/app_motion.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Which of the four bar colors a [PillBar] uses.
@@ -80,15 +81,17 @@ class PillBar extends StatelessWidget {
     final style = context.textTheme.titleMedium ?? const TextStyle();
 
     final fraction = (percent ?? 0).clamp(0, 100) / 100;
-    final fillHeight = height * fraction;
 
     // An estimate of one text line. It follows the system text scale so a
     // bigger font needs a taller fill before the number moves inside.
     final labelHeight =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 17) *
         (style.height ?? 1.3);
+    // The number sits where the final fill puts it, so it stays put while
+    // the fill grows under it.
+    final finalFillHeight = height * fraction;
     final fitsInside =
-        percent != null && fillHeight >= labelHeight + 2 * _insidePadding;
+        percent != null && finalFillHeight >= labelHeight + 2 * _insidePadding;
 
     final numberStyle = style.copyWith(
       color: fitsInside ? tone.onFill(colors) : colors.textPrimary,
@@ -99,6 +102,8 @@ class PillBar extends StatelessWidget {
       fit: BoxFit.scaleDown,
       child: Text(label, style: numberStyle, maxLines: 1),
     );
+
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Semantics(
       container: true,
@@ -119,15 +124,22 @@ class PillBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: fillHeight,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: tone.fill(colors),
-                      borderRadius: BorderRadius.circular(width / 2),
+                // The fill rises from 0 on first appearance and re-rises
+                // when the percent changes (week/month toggle). The number
+                // above is placed from the final height, so it never jumps.
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: fraction),
+                  duration: reduceMotion ? Duration.zero : AppMotion.reveal,
+                  builder: (context, animatedFraction, _) => Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: height * animatedFraction,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: tone.fill(colors),
+                        borderRadius: BorderRadius.circular(width / 2),
+                      ),
                     ),
                   ),
                 ),
@@ -135,14 +147,14 @@ class PillBar extends StatelessWidget {
                   Positioned(
                     left: _sidePadding,
                     right: _sidePadding,
-                    top: height - fillHeight + _insidePadding,
+                    top: height - finalFillHeight + _insidePadding,
                     child: number,
                   )
                 else
                   Positioned(
                     left: _sidePadding,
                     right: _sidePadding,
-                    bottom: fillHeight + _outsideGap,
+                    bottom: finalFillHeight + _outsideGap,
                     child: number,
                   ),
               ],

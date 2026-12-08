@@ -10,6 +10,7 @@ import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/on_shown_again.dart';
 import 'package:evolo/core/widgets/page_header.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
+import 'package:evolo/core/widgets/sliver_fade_in.dart';
 import 'package:evolo/core/widgets/state_message.dart';
 import 'package:evolo/features/stats/domain/entities/stats_report.dart';
 import 'package:evolo/features/stats/presentation/cubit/stats_cubit.dart';
@@ -72,7 +73,7 @@ class _StatsPageState extends State<StatsPage> {
                           onChanged: context.read<StatsCubit>().selectPeriod,
                         ),
                       ),
-                    _content(context, state),
+                    SliverFadeIn(child: _content(context, state)),
                   ],
                 ),
               ),
@@ -89,9 +90,10 @@ class _StatsPageState extends State<StatsPage> {
 
     switch (state.status) {
       case StatsStatus.loading:
-        return const _Loading();
+        return const _Loading(key: ValueKey(StatsStatus.loading));
       case StatsStatus.failure:
         return SliverStateMessage(
+          key: const ValueKey(StatsStatus.failure),
           icon: Icons.error_outline,
           iconColor: context.colorScheme.error,
           title: l10n.loadErrorTitle,
@@ -107,6 +109,7 @@ class _StatsPageState extends State<StatsPage> {
         if (report == null) return const _Loading();
         if (state.isEmpty) {
           return SliverStateMessage(
+            key: const ValueKey((StatsStatus.success, true)),
             icon: Icons.bar_chart,
             title: l10n.emptyNoHabitsTitle,
             message: l10n.emptyNoHabitsMessage,
@@ -116,13 +119,16 @@ class _StatsPageState extends State<StatsPage> {
             ),
           );
         }
-        return _Report(report: report);
+        return _Report(
+          key: const ValueKey((StatsStatus.success, false)),
+          report: report,
+        );
     }
   }
 }
 
 class _Loading extends StatelessWidget {
-  const new();
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +192,7 @@ class _BarRowSkeleton extends StatelessWidget {
 /// The summary card, then the bars. Turns the domain report into the plain
 /// values the widgets take.
 class _Report extends StatelessWidget {
-  const new({required this.report});
+  const new({required this.report, super.key});
 
   final StatsReport report;
 

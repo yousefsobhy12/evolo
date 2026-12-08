@@ -1,6 +1,7 @@
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/app_formatters.dart';
 import 'package:evolo/core/l10n/l10n.dart';
+import 'package:evolo/core/theme/app_motion.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_state.dart';
@@ -12,9 +13,13 @@ import 'package:material_ui/material_ui.dart';
 /// A swipe is invisible to a screen reader, so every cell also offers
 /// "previous week" and "next week" as custom accessibility actions.
 ///
+/// The week slides in from the side it came from (the previous week from
+/// the start side, the next one from the end side), and the slide mirrors
+/// in Arabic.
+///
 /// It only reads the flags of each [TodayDay]. Which days can be opened and
 /// which week comes next are decided by `TodayState`, not here.
-class DayStrip extends StatelessWidget {
+class DayStrip extends StatefulWidget {
   const new({
     required this.days,
     required this.canGoPrevious,
@@ -35,9 +40,28 @@ class DayStrip extends StatelessWidget {
   /// Logical pixels per second. A slower drag is treated as an accident.
   static const double _minSwipeVelocity = 200;
 
+  @override
+  State<DayStrip> createState() => _DayStripState();
+}
+
+class _DayStripState extends State<DayStrip> {
+  /// Which way the week moved last: -1 for the previous week, +1 for the
+  /// next one. The strip slides in from that side.
+  int _direction = 0;
+
+  @override
+  void didUpdateWidget(covariant DayStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldFirst = oldWidget.days.isEmpty ? null : oldWidget.days.first.day;
+    final newFirst = widget.days.isEmpty ? null : widget.days.first.day;
+    if (oldFirst != null && newFirst != null && oldFirst != newFirst) {
+      _direction = newFirst.isAfter(oldFirst) ? 1 : -1;
+    }
+  }
+
   void _onSwipeEnd(DragEndDetails details, TextDirection direction) {
     final velocity = details.primaryVelocity ?? 0;
-    if (velocity.abs() < _minSwipeVelocity) return;
+    if (velocity.abs() < DayStrip._minSwipeVelocity) return;
 
     // The past is on the start side, and dragging toward the end side pulls
     // it into view: to the right in English, to the left in Arabic.
@@ -45,9 +69,9 @@ class DayStrip extends StatelessWidget {
         ? velocity > 0
         : velocity < 0;
     if (towardEnd) {
-      if (canGoPrevious) onPrevious();
+      if (widget.canGoPrevious) widget.onPrevious();
     } else {
-      if (canGoNext) onNext();
+      if (widget.canGoNext) widget.onNext();
     }
   }
 
@@ -56,10 +80,19 @@ class DayStrip extends StatelessWidget {
     final l10n = context.l10n;
     final direction = Directionality.of(context);
     final weekActions = <CustomSemanticsAction, VoidCallback>{
-      if (canGoPrevious)
-        CustomSemanticsAction(label: l10n.previousWeek): onPrevious,
-      if (canGoNext) CustomSemanticsAction(label: l10n.nextWeek): onNext,
+      if (widget.canGoPrevious)
+        CustomSemanticsAction(label: l10n.previousWeek): widget.onPrevious,
+      if (widget.canGoNext)
+        CustomSemanticsAction(label: l10n.nextWeek): widget.onNext,
     };
+    // "Remove animations" in the system settings: the week swaps at once.
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final isRtl = direction == TextDirection.rtl;
+    // The next week comes in from the end side, the previous one from the
+    // start side; both flip in Arabic.
+    final fromEnd = _direction >= 0;
+    final beginX = fromEnd ? (isRtl ? -1.0 : 1.0) : (isRtl ? 1.0 : -1.0);
+    final firstDay = widget.days.isEmpty ? null : widget.days.first.day;
 
     return GestureDetector(
       // Opaque: a swipe that starts between two circles counts too.
@@ -69,15 +102,29 @@ class DayStrip extends StatelessWidget {
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: AppSpacing.screen,
         ),
-        child: Row(
-          children: [
-            for (final day in days)
-              _DayCell(
-                day: day,
-                weekActions: weekActions,
-                onTap: () => onSelectDay(day.day),
-              ).expanded(),
-          ],
+        child: AnimatedSwitcher(
+          duration: reduceMotion ? Duration.zero : AppMotion.select,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: Offset(beginX, 0),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            ),
+          ),
+          child: Row(
+            key: ValueKey(firstDay),
+            children: [
+              for (final day in widget.days)
+                _DayCell(
+                  day: day,
+                  weekActions: weekActions,
+                  onTap: () => widget.onSelectDay(day.day),
+                ).expanded(),
+            ],
+          ),
         ),
       ),
     );
