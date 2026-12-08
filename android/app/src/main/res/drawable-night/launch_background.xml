@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Splash background: the app background colour, light or night through
+     @color/splash_background, so there is no white or black flash. The
+     centered logo layer is a manual VectorDrawable because configuring an
+     image in flutter_native_splash would generate PNG resources. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background" />
+    <item
+        android:width="192dp"
+        android:height="192dp"
+        android:gravity="center"
+        android:drawable="@drawable/ic_splash_logo" />
+</layer-list>

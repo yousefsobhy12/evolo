@@ -57,6 +57,7 @@ dev_dependencies:
   bloc_test: ^10.0.0
   build_runner: ^2.17.1
   drift_dev: ^2.35.3
+  flutter_native_splash: ^2.4.8
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
@@ -95,3 +96,18 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Native splash colors only. The centered pre-Android-12 logo is a manual
+# VectorDrawable layer in launch_background.xml because configuring an image
+# here would generate PNG resources. Android 12+ uses the launcher icon.
+flutter_native_splash:
+  color: "#F8F2EF"
+  color_dark: "#1C1411"
+  android: true
+  ios: false
+  web: false
+  android_12:
+    color: "#F8F2EF"
+    color_dark: "#1C1411"
+    icon_background_color: "#FF7617"
+    icon_background_color_dark: "#FF7617"
