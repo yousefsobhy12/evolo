@@ -1,11 +1,9 @@
 import 'package:evolo/core/di/injection.dart';
-import 'package:evolo/core/preferences/domain/entities/user_preferences.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_cubit.dart';
 import 'package:evolo/core/preferences/presentation/cubit/preferences_state.dart';
 import 'package:evolo/core/router/app_routes.dart';
 import 'package:evolo/core/router/route_error_page.dart';
 import 'package:evolo/core/router/shell_page.dart';
-import 'package:evolo/dev/theme_showcase_page.dart';
 import 'package:evolo/features/habits/presentation/cubit/all_habits_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_details_cubit.dart';
 import 'package:evolo/features/habits/presentation/cubit/habit_form_cubit.dart';
@@ -26,7 +24,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart' show Brightness, Theme;
 
 /// Where the router sends the user, or null to stay where they are. Pure,
 /// so tests can call it without a router.
@@ -147,25 +144,6 @@ GoRouter createAppRouter() {
           () => getIt<HabitFormCubit>(param1: state.pathParameters['id']),
         ),
       ),
-      if (kDebugMode)
-        GoRoute(
-          path: AppRoutes.themeShowcase,
-          builder: (context, state) {
-            final preferences = context.read<PreferencesCubit>();
-            return ThemeShowcasePage(
-              onToggleTheme: () => preferences.setThemeMode(
-                Theme.of(context).brightness == Brightness.dark
-                    ? AppThemeMode.light
-                    : AppThemeMode.dark,
-              ),
-              onToggleLocale: () => preferences.setLanguage(
-                preferences.state.language == AppLanguage.arabic
-                    ? AppLanguage.english
-                    : AppLanguage.arabic,
-              ),
-            );
-          },
-        ),
     ],
   );
 }

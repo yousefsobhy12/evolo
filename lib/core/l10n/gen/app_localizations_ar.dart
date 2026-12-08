@@ -19,9 +19,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homePlaceholder => 'ستظهر عاداتك هنا.';
 
   @override
-  String get openThemeShowcase => 'فتح معرض الثيم';
-
-  @override
   String get switchLanguage => 'تغيير اللغة';
 
   @override

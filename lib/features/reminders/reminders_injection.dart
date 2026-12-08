@@ -19,7 +19,7 @@ import 'package:go_router/go_router.dart';
 /// Registers everything the reminders feature needs.
 void registerRemindersFeature(GetIt getIt) {
   getIt
-    // Registered by its own type too: the dev menu uses its debug tools.
+    // The concrete scheduler; the rest of the app sees the interface.
     ..registerLazySingleton<LocalNotificationsScheduler>(
       () => LocalNotificationsScheduler(
         plugin: FlutterLocalNotificationsPlugin(),

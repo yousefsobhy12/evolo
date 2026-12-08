@@ -14,13 +14,11 @@ import 'package:evolo/core/widgets/page_header.dart';
 import 'package:evolo/core/widgets/page_status_bar.dart';
 import 'package:evolo/core/widgets/pill_segmented_button.dart';
 import 'package:evolo/core/widgets/profile_name_field.dart';
-import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/habits/presentation/utils/week_start_weekday.dart';
 import 'package:evolo/features/settings/presentation/widgets/export_data_section.dart';
 import 'package:evolo/features/settings/presentation/widgets/licenses_tile.dart';
 import 'package:evolo/features/settings/presentation/widgets/profile_avatar_header.dart';
 import 'package:evolo/features/settings/presentation/widgets/profile_avatar_sheet.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -78,10 +76,7 @@ class ProfilePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    PageHeader(
-                      title: l10n.navProfile,
-                      trailing: kDebugMode ? const DevMenuButton() : null,
-                    ),
+                    PageHeader(title: l10n.navProfile),
                     ProfileAvatarHeader(
                       avatarKey: state.preferences.avatarKey,
                       onEdit: () => unawaited(showProfileAvatarSheet(context)),

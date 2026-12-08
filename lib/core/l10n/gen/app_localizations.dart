@@ -116,12 +116,6 @@ abstract class AppLocalizations {
   /// **'Your habits will show up here.'**
   String get homePlaceholder;
 
-  /// Dev-only button.
-  ///
-  /// In en, this message translates to:
-  /// **'Open Theme Showcase'**
-  String get openThemeShowcase;
-
   /// Tooltip/label for the language toggle.
   ///
   /// In en, this message translates to:

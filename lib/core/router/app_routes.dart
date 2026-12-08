@@ -19,6 +19,4 @@ abstract final class AppRoutes {
   /// The address of the edit screen of one habit.
   static String editHabit(String id) =>
       '/habits/${Uri.encodeComponent(id)}/edit';
-
-  static const themeShowcase = '/dev/theme-showcase';
 }

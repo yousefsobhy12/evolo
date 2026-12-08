@@ -12,10 +12,6 @@
     "@homePlaceholder": {
         "description": "Temporary Home body text."
     },
-    "openThemeShowcase": "Open Theme Showcase",
-    "@openThemeShowcase": {
-        "description": "Dev-only button."
-    },
     "switchLanguage": "Switch language",
     "@switchLanguage": {
         "description": "Tooltip/label for the language toggle."

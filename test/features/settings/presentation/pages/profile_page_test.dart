@@ -8,7 +8,6 @@ import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_theme.dart';
 import 'package:evolo/core/widgets/glass_surface.dart';
 import 'package:evolo/core/widgets/profile_avatar.dart';
-import 'package:evolo/dev/dev_menu_button.dart';
 import 'package:evolo/features/settings/presentation/cubit/export_cubit.dart';
 import 'package:evolo/features/settings/presentation/pages/profile_page.dart';
 import 'package:evolo/features/settings/presentation/widgets/profile_avatar_header.dart';
@@ -131,13 +130,6 @@ void main() {
       ]) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
-    });
-
-    testWidgets('debug builds have the dev menu here', (tester) async {
-      // Tests run in debug mode.
-      await pump(tester);
-
-      expect(find.byType(DevMenuButton), findsOneWidget);
     });
 
     testWidgets('the section titles are headings', (tester) async {

@@ -13,7 +13,6 @@ import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/core/widgets/app_nav_bar.dart';
 import 'package:evolo/core/widgets/max_content_width.dart';
 import 'package:evolo/core/widgets/state_message.dart';
-import 'package:evolo/dev/theme_showcase_page.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
 import 'package:evolo/features/habits/domain/repositories/completion_repository.dart';
 import 'package:evolo/features/habits/domain/repositories/habit_repository.dart';
@@ -396,21 +395,6 @@ void main() {
       tester.widget<AppNavBar>(find.byType(AppNavBar)).avatarKey,
       'preset:03',
     );
-  });
-
-  testWidgets('opens Theme Showcase and comes back', (tester) async {
-    await pumpApp(tester);
-
-    await openTab(tester, AppNavTab.profile);
-    await tester.tap(find.byIcon(Icons.more_vert));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Theme showcase'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ThemeShowcasePage), findsOneWidget);
-
-    getIt<GoRouter>().pop();
-    await tester.pumpAndSettle();
-    expect(find.byType(ProfilePage), findsOneWidget);
   });
 
   group('the tabs', () {

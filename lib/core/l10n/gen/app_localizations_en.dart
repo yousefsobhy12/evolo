@@ -19,9 +19,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePlaceholder => 'Your habits will show up here.';
 
   @override
-  String get openThemeShowcase => 'Open Theme Showcase';
-
-  @override
   String get switchLanguage => 'Switch language';
 
   @override
