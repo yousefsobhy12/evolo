@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Evolo Heatmap E icon as a VectorDrawable for the native splash. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="192dp"
-    android:height="192dp"
+    android:width="144dp"
+    android:height="144dp"
     android:viewportWidth="1024"
     android:viewportHeight="1024">
     <path android:fillColor="#FF1C1411" android:pathData="M230.00,0.00H794.00A230.00,230.00 0 0,1 1024.00,230.00V794.00A230.00,230.00 0 0,1 794.00,1024.00H230.00A230.00,230.00 0 0,1 0.00,794.00V230.00A230.00,230.00 0 0,1 230.00,0.00Z" />
