@@ -1190,6 +1190,12 @@ abstract class AppLocalizations {
   /// **'Reminder at {time}'**
   String habitReminderAt(String time);
 
+  /// Heading of the grouped preferences card on the profile page.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get profilePreferences;
+
   /// Heading of the section on the profile page that holds the export button.
   ///
   /// In en, this message translates to:

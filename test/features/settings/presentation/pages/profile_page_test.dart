@@ -87,18 +87,22 @@ void main() {
   BuildContext pageContext(WidgetTester tester) =>
       tester.element(find.byType(Scaffold));
 
-  Set<T> selectionOf<T>(WidgetTester tester) => tester
-      .widget<SegmentedButton<T>>(find.byType(SegmentedButton<T>))
-      .selected;
+  /// Whether the light chip with [label] is the selected one.
+  bool chipSelected(WidgetTester tester, String label) => tester
+      .widgetList<Semantics>(find.byType(Semantics))
+      .firstWhere(
+        (node) =>
+            node.properties.label == label && node.properties.selected != null,
+      )
+      .properties
+      .selected!;
 
   group('content', () {
-    testWidgets('shows the title, a large avatar and both choices', (
-      tester,
-    ) async {
+    testWidgets('shows a large avatar and both choices', (tester) async {
       await pump(tester);
 
       for (final text in [
-        'Profile',
+        'Preferences',
         'Language',
         'العربية',
         'English',
@@ -119,7 +123,7 @@ void main() {
       await pump(tester, locale: const Locale('ar'));
 
       for (final text in [
-        'البروفايل',
+        'التفضيلات',
         'اللغة',
         'العربية',
         'English',
@@ -135,7 +139,7 @@ void main() {
     testWidgets('the section titles are headings', (tester) async {
       await pump(tester);
 
-      for (final title in ['Language', 'Appearance']) {
+      for (final title in ['Preferences', 'Your data', 'About']) {
         final semantics = tester.widget<Semantics>(
           find
               .ancestor(of: find.text(title), matching: find.byType(Semantics))
@@ -145,15 +149,16 @@ void main() {
       }
     });
 
-    testWidgets('the selected segments follow the cubit', (tester) async {
+    testWidgets('the selected chips follow the cubit', (tester) async {
       await pump(
         tester,
         locale: const Locale('ar'),
         themeMode: AppThemeMode.dark,
       );
 
-      expect(selectionOf<AppLanguage>(tester), {AppLanguage.arabic});
-      expect(selectionOf<AppThemeMode>(tester), {AppThemeMode.dark});
+      expect(chipSelected(tester, 'العربية'), isTrue);
+      expect(chipSelected(tester, 'English'), isFalse);
+      expect(chipSelected(tester, 'داكن'), isTrue);
     });
   });
 
@@ -371,7 +376,7 @@ void main() {
     testWidgets('are not offered in English', (tester) async {
       await pump(tester);
 
-      expect(find.byType(SegmentedButton<DigitStyle>), findsNothing);
+      expect(find.text('Numbers'), findsNothing);
     });
 
     testWidgets('appear when Arabic is picked', (tester) async {
@@ -381,7 +386,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('شكل الأرقام'), findsOneWidget);
-      expect(selectionOf<DigitStyle>(tester), {DigitStyle.latin});
+      expect(chipSelected(tester, '123'), isTrue);
     });
 
     testWidgets('the choice is saved', (tester) async {
@@ -391,7 +396,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repository.stored.digitStyle, DigitStyle.arabicIndic);
-      expect(selectionOf<DigitStyle>(tester), {DigitStyle.arabicIndic});
+      expect(chipSelected(tester, '١٢٣'), isTrue);
     });
   });
 
@@ -404,7 +409,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.stored.weekStart, WeekStart.monday);
-    expect(selectionOf<WeekStart>(tester), {WeekStart.monday});
+    expect(chipSelected(tester, 'Monday'), isTrue);
   });
 
   testWidgets('the licenses row is at the end of the page', (tester) async {

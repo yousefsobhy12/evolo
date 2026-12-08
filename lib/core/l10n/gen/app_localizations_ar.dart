@@ -683,6 +683,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get profilePreferences => 'التفضيلات';
+
+  @override
   String get profileData => 'بياناتك';
 
   @override

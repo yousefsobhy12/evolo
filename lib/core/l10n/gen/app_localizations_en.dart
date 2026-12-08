@@ -662,6 +662,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get profilePreferences => 'Preferences';
+
+  @override
   String get profileData => 'Your data';
 
   @override

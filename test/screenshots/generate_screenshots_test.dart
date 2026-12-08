@@ -530,7 +530,6 @@ void main() {
       brightness: brightness,
       tab: AppNavTab.profile,
       preferences: preferences,
-      scrollBy: 130,
     );
   }
 

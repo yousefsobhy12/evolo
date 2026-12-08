@@ -851,6 +851,10 @@
             }
         }
     },
+    "profilePreferences": "Preferences",
+    "@profilePreferences": {
+        "description": "Heading of the grouped preferences card on the profile page."
+    },
     "profileData": "Your data",
     "@profileData": {
         "description": "Heading of the section on the profile page that holds the export button."

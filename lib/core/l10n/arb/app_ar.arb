@@ -181,6 +181,7 @@
     "reminderSyncFailedTitle": "تعذّرت مزامنة التذكيرات",
     "reminderSyncFailedMessage": "قد لا تصل تذكيراتك في موعدها. أعد المحاولة لجدولتها من جديد.",
     "habitReminderAt": "تذكير الساعة {time}",
+    "profilePreferences": "التفضيلات",
     "profileData": "بياناتك",
     "exportData": "تصدير البيانات",
     "exportDataHint": "احفظ نسخة من عاداتك وإنجازاتك وإعداداتك في ملف JSON. الاستيراد من الملف غير متاح بعد.",

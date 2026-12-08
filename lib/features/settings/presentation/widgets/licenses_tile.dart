@@ -15,10 +15,22 @@ class LicensesTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
+    final colors = context.colors;
+
     return ListTile(
-      // The section around it already sets the side margins.
-      contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.description_outlined),
+      // The card around it already sets the side margins.
+      contentPadding: const EdgeInsets.symmetric(vertical: 4),
+      // The same soft orange tile as the preference rows above it.
+      leading: Container(
+        width: 36,
+        height: 36,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: colors.tileOrange,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(Icons.info_outline, size: 20, color: colors.onTileOrange),
+      ),
       title: Text(l10n.licensesTitle),
       subtitle: Text(l10n.licensesSubtitle),
       // "Opens a page". The icon mirrors by itself in Arabic.
