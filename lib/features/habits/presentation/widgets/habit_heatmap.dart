@@ -56,44 +56,49 @@ class HabitHeatmap extends StatelessWidget {
     // 371 cells, never one per cell. A plain TweenAnimationBuilder rather
     // than flutter_animate: its zero-delay timer would leave a pending
     // timer behind in tests that never settle the frame.
-    final grid = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsetsDirectional.only(top: monthRowHeight),
-          child: _WeekdayLabels(week: history.weeks.last),
-        ),
-        AppSpacing.s8.hSpace,
-        // `reverse` starts the scroll at its end: the newest week, in both
-        // text directions.
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          reverse: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _MonthLabels(weeks: history.weeks, height: monthRowHeight),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final week in history.weeks)
-                    Column(
-                      children: [
-                        for (final day in week)
-                          _DaySlot(
-                            key: cellKey(day.day),
-                            day: day,
-                            isSelected: day.day == selectedDay,
-                            onSelect: onSelectDay,
-                          ),
-                      ],
-                    ),
-                ],
-              ),
-            ],
+    //
+    // The grid paints into its own layer: scrolling the page, or the fade
+    // above it, does not repaint 371 cells.
+    final grid = RepaintBoundary(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsetsDirectional.only(top: monthRowHeight),
+            child: _WeekdayLabels(week: history.weeks.last),
           ),
-        ).flexible(),
-      ],
+          AppSpacing.s8.hSpace,
+          // `reverse` starts the scroll at its end: the newest week, in both
+          // text directions.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            reverse: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _MonthLabels(weeks: history.weeks, height: monthRowHeight),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final week in history.weeks)
+                      Column(
+                        children: [
+                          for (final day in week)
+                            _DaySlot(
+                              key: cellKey(day.day),
+                              day: day,
+                              isSelected: day.day == selectedDay,
+                              onSelect: onSelectDay,
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ).flexible(),
+        ],
+      ),
     );
 
     return Semantics(

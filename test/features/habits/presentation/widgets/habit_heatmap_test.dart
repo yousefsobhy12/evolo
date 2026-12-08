@@ -378,6 +378,50 @@ void main() {
   });
 
   group('entrance', () {
+    testWidgets('the grid paints in its own layer and still updates', (
+      tester,
+    ) async {
+      await pumpHeatmap(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(HabitHeatmap),
+          matching: find.byType(RepaintBoundary),
+        ),
+        findsOneWidget,
+      );
+
+      // March 14 is missed at first; completing it repaints the cell.
+      expect(fillOf(tester, march(14)), AppColors.light.heatEmpty);
+      await pumpHeatmap(
+        tester,
+        data: const GetHabitHistory()(
+          habit: Habit(
+            id: 'h1',
+            name: 'Drink water',
+            iconKey: 'water',
+            color: HabitColor.orange,
+            dailyTarget: 8,
+            schedule: HabitSchedule(
+              Weekday.values.toSet()..remove(Weekday.friday),
+            ),
+            createdAt: DateTime(2026, 3, 1, 12),
+          ),
+          completions: [
+            for (final day in [1, 2, 3, 4, 5, 7, 8, 12, 14])
+              Completion(habitId: 'h1', day: march(day), count: 8, target: 8),
+            Completion(habitId: 'h1', day: march(10), count: 3, target: 8),
+            Completion(habitId: 'h1', day: march(11), count: 4, target: 8),
+          ],
+          today: march(18),
+          firstDay: Weekday.saturday,
+        ),
+      );
+      await tester.pump();
+
+      expect(fillOf(tester, march(14)), AppColors.light.heatFull);
+    });
+
     double gridOpacity(WidgetTester tester) {
       final fade = tester.widget<Opacity>(
         find
