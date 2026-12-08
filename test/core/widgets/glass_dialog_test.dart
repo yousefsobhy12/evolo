@@ -22,8 +22,8 @@ void main() {
           builder: (context) => Center(
             child: FilledButton(
               onPressed: () async {
-                result = await showDialog<bool>(
-                  context: context,
+                result = await showGlassDialog<bool>(
+                  context,
                   builder: (dialogContext) => GlassDialog(
                     title: const Text('Delete habit?'),
                     content: Text(content),
@@ -59,6 +59,18 @@ void main() {
 
     expect(find.byType(GlassSurface), findsOneWidget);
     expect(find.byType(BackdropFilter), findsOneWidget);
+    // Modal glass is half tint over a light barrier, so the page behind
+    // shows through instead of reading as solid grey.
+    expect(
+      tester.widget<GlassSurface>(find.byType(GlassSurface)).tintAlpha,
+      modalGlassTintAlpha,
+    );
+    expect(
+      tester
+          .widgetList<ModalBarrier>(find.byType(ModalBarrier))
+          .any((barrier) => barrier.color == modalGlassBarrierColor),
+      isTrue,
+    );
     expect(find.text('Delete habit?'), findsOneWidget);
     expect(
       find.text(

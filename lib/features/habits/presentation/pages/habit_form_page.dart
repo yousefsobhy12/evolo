@@ -111,8 +111,8 @@ class _HabitFormPageState extends State<HabitFormPage> {
     final l10n = context.l10n;
     final name = (_storedName.isEmpty ? state.name : _storedName).trim();
 
-    final confirmed = await showDialog<bool>(
-      context: context,
+    final confirmed = await showGlassDialog<bool>(
+      context,
       builder: (dialogContext) => GlassDialog(
         title: Text(l10n.deleteHabitTitle(name)),
         content: Text(l10n.deleteHabitMessage),
@@ -140,8 +140,8 @@ class _HabitFormPageState extends State<HabitFormPage> {
   Future<bool> _confirmDiscard(BuildContext context) async {
     final l10n = context.l10n;
 
-    final discard = await showDialog<bool>(
-      context: context,
+    final discard = await showGlassDialog<bool>(
+      context,
       builder: (dialogContext) => GlassDialog(
         title: Text(l10n.discardChangesTitle),
         content: Text(l10n.discardChangesMessage),

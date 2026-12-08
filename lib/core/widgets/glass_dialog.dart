@@ -36,6 +36,7 @@ class GlassDialog extends StatelessWidget {
         const EdgeInsets.only(left: 24, right: 24, bottom: 24);
 
     Widget panel = GlassSurface(
+      tintAlpha: modalGlassTintAlpha,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,4 +117,17 @@ class GlassDialog extends StatelessWidget {
       child: panel,
     );
   }
+}
+
+/// Opens a [GlassDialog] over the light modal barrier, so the page behind
+/// the glass stays visible instead of greyed out by the stock barrier.
+Future<T?> showGlassDialog<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+}) {
+  return showDialog<T>(
+    context: context,
+    barrierColor: modalGlassBarrierColor,
+    builder: builder,
+  );
 }

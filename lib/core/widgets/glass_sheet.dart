@@ -19,7 +19,9 @@ Future<T?> showGlassSheet<T>(
     isScrollControlled: true,
     useSafeArea: true,
     backgroundColor: Colors.transparent,
+    barrierColor: modalGlassBarrierColor,
     builder: (sheetContext) => GlassSurface(
+      tintAlpha: modalGlassTintAlpha,
       // Only the top corners: the sheet sits on the bottom edge.
       borderRadius: const BorderRadius.vertical(
         top: Radius.circular(AppRadius.glass),

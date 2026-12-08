@@ -56,6 +56,32 @@ void main() {
     );
   });
 
+  testWidgets('a custom tintAlpha washes the blur more lightly', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      home: const Scaffold(
+        body: Center(
+          child: GlassSurface(
+            tintAlpha: modalGlassTintAlpha,
+            child: Text('glass'),
+          ),
+        ),
+      ),
+    );
+
+    expect(modalGlassTintAlpha, 0.5);
+    expect(
+      glassDecorations(tester).any(
+        (decoration) =>
+            decoration.color ==
+            AppColors.light.surface.withValues(alpha: modalGlassTintAlpha),
+      ),
+      isTrue,
+    );
+  });
+
   testWidgets('GlassSurface uses a white rim in Dark', (tester) async {
     await pumpApp(
       tester,

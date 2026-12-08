@@ -62,6 +62,15 @@ void main() {
       const BorderRadius.vertical(top: Radius.circular(AppRadius.glass)),
     );
     expect(find.byType(BackdropFilter), findsOneWidget);
+    // Modal glass is half tint over a light barrier, so the page behind
+    // shows through instead of reading as solid grey.
+    expect(surface.tintAlpha, modalGlassTintAlpha);
+    expect(
+      tester
+          .widgetList<ModalBarrier>(find.byType(ModalBarrier))
+          .any((barrier) => barrier.color == modalGlassBarrierColor),
+      isTrue,
+    );
   });
 
   testWidgets('the drag handle sits on the glass', (tester) async {
