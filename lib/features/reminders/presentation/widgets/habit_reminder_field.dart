@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:evolo/core/extensions/extensions.dart';
 import 'package:evolo/core/l10n/app_formatters.dart';
+import 'package:evolo/core/l10n/digit_style.dart';
 import 'package:evolo/core/l10n/l10n.dart';
 import 'package:evolo/core/theme/app_radius.dart';
 import 'package:evolo/core/theme/app_spacing.dart';
@@ -67,9 +68,24 @@ class _HabitReminderFieldState extends State<HabitReminderField> {
 
   Future<void> _pickTime(ReminderTime current) async {
     FocusManager.instance.primaryFocus?.unfocus();
+    // The stock picker formats its digits from MaterialLocalizations, which
+    // follows the locale alone: plain 'ar' gives Latin digits whatever the
+    // digit style setting says. Handing it 'ar_EG' is the one clean way to
+    // get Arabic-Indic digits (and typed input still parses, the picker
+    // reads localized numbers back). Everything else stays stock.
+    final arabicIndic =
+        context.formatters.digitStyle == DigitStyle.arabicIndic &&
+        Localizations.localeOf(context).languageCode == 'ar';
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
+      builder: arabicIndic
+          ? (context, child) => Localizations.override(
+              context: context,
+              locale: const Locale('ar', 'EG'),
+              child: child,
+            )
+          : null,
     );
     if (picked == null || !mounted) return;
     widget.onTimeChanged(ReminderTime(picked.hour, picked.minute));
