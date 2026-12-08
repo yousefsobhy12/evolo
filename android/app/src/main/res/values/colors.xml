@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppColors.light.background, so the splash matches the first frame. -->
+    <color name="splash_background">#F8F2EF</color>
+</resources>
