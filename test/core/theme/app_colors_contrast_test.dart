@@ -99,10 +99,10 @@ void main() {
       });
 
       test('the heatmap steps are distinct and the dark ones visible', () {
-        // Four steps 1.5 apart need the full step at 10:1, and it is
-        // 5.01 in Light and 6.05 in Dark — so the empty and low steps
-        // cannot reach 3:1 on the surface. The ramp is as dark as the
-        // gaps allow, and the empty cells also carry a 1px outline.
+        // The empty square is white in Light and an elevated tone in
+        // Dark, so its fill is deliberately close to the card; the
+        // separation invariant is the 1px outline (and shadow) around
+        // it, checked below. The filled steps still step apart.
         final steps = [c.heatEmpty, c.heatLow, c.heatMid, c.heatFull];
         for (var i = 0; i < steps.length - 1; i++) {
           expect(
@@ -112,8 +112,17 @@ void main() {
         }
         expect(contrastRatio(c.heatMid, c.surface), greaterThanOrEqualTo(3));
         expect(contrastRatio(c.heatFull, c.surface), greaterThanOrEqualTo(4.5));
-        // The empty step's outline is what makes the grid visible.
+        // The empty square's outline is what makes the grid visible.
         expect(contrastRatio(c.outline, c.surface), greaterThanOrEqualTo(3));
+        // The snowflake and rest dot sit on the empty square.
+        expect(
+          contrastRatio(c.textPrimary, c.heatEmpty),
+          greaterThanOrEqualTo(3),
+        );
+        expect(
+          contrastRatio(c.textSecondary, c.heatEmpty),
+          greaterThanOrEqualTo(3),
+        );
       });
 
       test(

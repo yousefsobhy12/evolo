@@ -22,15 +22,18 @@ class HabitHeatmapCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
+    // Every displayed day is its own square. Days with nothing done —
+    // missed, frozen, rest, still open, before the habit started and in
+    // the future — are all the empty square, so the whole grid reads as
+    // individual days instead of blank space.
+    final isEmpty = switch (status) {
+      HabitDayStatus.completed || HabitDayStatus.partial => false,
+      _ => true,
+    };
     final fill = switch (status) {
       HabitDayStatus.completed => colors.heatFull,
       HabitDayStatus.partial => isAtLeastHalf ? colors.heatMid : colors.heatLow,
-      HabitDayStatus.frozen ||
-      HabitDayStatus.missed ||
-      HabitDayStatus.open => colors.heatEmpty,
-      HabitDayStatus.rest ||
-      HabitDayStatus.beforeStart ||
-      HabitDayStatus.future => null,
+      _ => colors.heatEmpty,
     };
 
     // A snowflake and a dot, so these two never depend on color alone.
@@ -42,7 +45,7 @@ class HabitHeatmapCell extends StatelessWidget {
       ),
       HabitDayStatus.rest => DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.checkRing,
+          color: colors.textSecondary,
           shape: BoxShape.circle,
         ),
         child: const SizedBox.square(dimension: 4),
@@ -52,21 +55,26 @@ class HabitHeatmapCell extends StatelessWidget {
 
     return SizedBox.square(
       dimension: size,
-      child: fill == null
-          ? Center(child: mark)
-          : DecoratedBox(
-              decoration: BoxDecoration(
-                color: fill,
-                // The empty step is close to the surface (1.41 in Light,
-                // 1.75 in Dark), so its edge is drawn: without it the grid
-                // of untouched days is invisible.
-                border: fill == colors.heatEmpty
-                    ? Border.all(color: colors.outline, width: 1)
-                    : null,
-                borderRadius: BorderRadius.circular(radius),
-              ),
-              child: Center(child: mark),
-            ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: fill,
+          // The empty square is white in Light, like the card behind it,
+          // so its edge and a soft shadow are what make each untouched
+          // day visible as its own square.
+          border: isEmpty ? Border.all(color: colors.outline, width: 1) : null,
+          boxShadow: isEmpty
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.16),
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ]
+              : null,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+        child: Center(child: mark),
+      ),
     );
   }
 }

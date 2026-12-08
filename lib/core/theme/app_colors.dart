@@ -88,8 +88,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color onNavHighlight;
 
   /// The heatmap ramp of the habit details screen (S9): nothing done, under
-  /// half of the goal, at least half, and the goal reached. Each step moves
-  /// further from [surface].
+  /// half of the goal, at least half, and the goal reached. The empty step
+  /// is a white square in Light and an elevated tone in Dark; its outline
+  /// and shadow, not fill contrast, separate it from the card.
   final Color heatEmpty;
   final Color heatLow;
   final Color heatMid;
@@ -159,12 +160,10 @@ class AppColors extends ThemeExtension<AppColors> {
     onNavBar: Color(0xFFDDCFC7), // 9.5:1
     navHighlight: Color(0xFFFFD7B9), // 10.8:1 on navBar
     onNavHighlight: Color(0xFF3B1F14), // 11.3:1 on navHighlight
-    // Darkened in S13: the steps were 1.23 / 1.93 / 3.01 on the surface,
-    // and the grid was barely there. The empty and low steps still cannot
-    // reach 3:1 — four steps 1.5 apart need the full step at 10:1, and it
-    // is 5.01 — so the grid's visibility also rests on the 1px outline
-    // around empty cells (see HabitHeatmapCell).
-    heatEmpty: Color(0xFFE9D6CB), // 1.41:1
+    // The empty square is white like the card (visual-test feedback): the
+    // 1px outline and shadow around it (see HabitHeatmapCell) are what
+    // separate one untouched day from the next.
+    heatEmpty: Color(0xFFFFFFFF), // = surface, separated by outline+shadow
     heatLow: Color(0xFFD8A789), // 2.14:1
     heatMid: Color(0xFFC87B4C), // 3.28:1
     // `textAccent`, not `primary`: it keeps the steps further apart.
@@ -225,9 +224,9 @@ class AppColors extends ThemeExtension<AppColors> {
     onNavBar: const Color(0xFFCDBFB7), // 8.0:1
     navHighlight: const Color(0xFFFFD7B9), // 10.7:1 on navBar
     onNavHighlight: const Color(0xFF3B1F14), // 11.3:1 on navHighlight
-    // Strengthened in S13 (same ramp math as Light, against the dark
-    // surface): the steps were 1.13 / 2.06 / 3.50.
-    heatEmpty: const Color(0xFF6A3C1D), // 1.75:1
+    // An elevated warm tone above the dark surface (1.33:1), with the same
+    // outline and shadow as Light separating each empty square.
+    heatEmpty: const Color(0xFF453126), // 1.33:1 on surface
     heatLow: const Color(0xFF984E1B), // 2.65:1
     heatMid: const Color(0xFFC96119), // 4.01:1
     heatFull: const Color(0xFFFF7617), // 6.05:1 on surface

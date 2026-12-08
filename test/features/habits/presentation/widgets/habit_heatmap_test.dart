@@ -113,6 +113,20 @@ void main() {
     return (boxes.firstOrNull?.decoration as BoxDecoration?)?.border as Border?;
   }
 
+  /// The full decoration of a cell, if it draws one.
+  BoxDecoration? decorationOf(WidgetTester tester, CalendarDay day) {
+    final boxes = tester.widgetList<DecoratedBox>(
+      find.descendant(
+        of: find.descendant(
+          of: slot(day),
+          matching: find.byType(HabitHeatmapCell),
+        ),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    return boxes.firstOrNull?.decoration as BoxDecoration?;
+  }
+
   group('colors', () {
     for (final (brightness, colors) in [
       (Brightness.light, AppColors.light),
@@ -128,19 +142,23 @@ void main() {
         expect(fillOf(tester, march(11)), colors.heatMid);
         expect(fillOf(tester, march(14)), colors.heatEmpty); // missed
         expect(fillOf(tester, march(9)), colors.heatEmpty); // frozen
-        expect(fillOf(tester, march(13)), isNot(colors.heatEmpty)); // rest
+        expect(fillOf(tester, march(13)), colors.heatEmpty); // rest
       });
     }
 
-    testWidgets('only empty cells carry the 1px outline', (tester) async {
+    testWidgets('only empty cells carry the outline and shadow', (
+      tester,
+    ) async {
       await pumpHeatmap(tester);
 
       final empty = borderOf(tester, march(14)); // missed
       expect(empty, isNotNull);
       expect(empty!.top.width, 1);
       expect(empty.top.color, AppColors.light.outline);
-      // A filled cell has no border of its own.
+      expect(decorationOf(tester, march(14))?.boxShadow, isNotEmpty);
+      // A filled cell has no border or shadow of its own.
       expect(borderOf(tester, march(1)), isNull);
+      expect(decorationOf(tester, march(1))?.boxShadow, isNull);
     });
 
     testWidgets('a covered partial day shows its shade, not a snowflake', (
@@ -195,13 +213,28 @@ void main() {
       );
     });
 
-    testWidgets('a day before the habit and a future day are blank', (
-      tester,
-    ) async {
+    testWidgets('every untouched day is its own empty square', (tester) async {
       await pumpHeatmap(tester);
 
-      expect(fillOf(tester, CalendarDay(2026, 2, 28)), isNull);
-      expect(fillOf(tester, march(19)), isNull);
+      // Before the habit, a rest day, missed, still open today and a
+      // future day all draw the same white empty square, outlined and
+      // shadowed so each day is individually visible on the card.
+      for (final day in [
+        CalendarDay(2026, 2, 28),
+        march(13),
+        march(14),
+        march(18),
+        march(19),
+      ]) {
+        expect(fillOf(tester, day), AppColors.light.heatEmpty, reason: '$day');
+        expect(borderOf(tester, day), isNotNull, reason: '$day');
+        expect(
+          decorationOf(tester, day)?.boxShadow,
+          isNotEmpty,
+          reason: '$day',
+        );
+      }
+      expect(AppColors.light.heatEmpty, AppColors.light.surface);
     });
   });
 
