@@ -72,6 +72,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nextWeek => 'الأسبوع التالي';
 
   @override
+  String get previousDay => 'اليوم السابق';
+
+  @override
+  String get nextDay => 'اليوم التالي';
+
+  @override
   String get backToToday => 'العودة إلى اليوم';
 
   @override

@@ -40,6 +40,38 @@ final class HabitDetailsState extends Equatable {
         days.where((d) => d.isToday).firstOrNull;
   }
 
+  /// The days the grid lets the user pick: every day from the habit's start
+  /// to today. Days before the habit and future days are blank, never
+  /// pickable, and they only sit at the ends.
+  List<HabitHistoryDay> get _selectableDays {
+    final days = history?.weeks.expand((week) => week);
+    if (days == null) return const [];
+    return days
+        .where(
+          (d) =>
+              d.status != HabitDayStatus.beforeStart &&
+              d.status != HabitDayStatus.future,
+        )
+        .toList();
+  }
+
+  /// The pickable day before the described one, or null at the start of
+  /// the grid. The screen reader moves one day at a time with it.
+  CalendarDay? get previousDay {
+    final days = _selectableDays;
+    final index = days.indexWhere((d) => d.day == selectedDay?.day);
+    if (index <= 0) return null;
+    return days[index - 1].day;
+  }
+
+  /// The pickable day after the described one, or null at today.
+  CalendarDay? get nextDay {
+    final days = _selectableDays;
+    final index = days.indexWhere((d) => d.day == selectedDay?.day);
+    if (index < 0 || index >= days.length - 1) return null;
+    return days[index + 1].day;
+  }
+
   @override
   List<Object?> get props => [status, habit, history, pickedDay, failure];
 }

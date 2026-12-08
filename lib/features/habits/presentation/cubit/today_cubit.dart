@@ -65,6 +65,9 @@ class TodayCubit extends Cubit<TodayState> {
   Failure? _completionsFailure;
   Failure? _actionFailure;
 
+  bool _isRetrying = false;
+  bool _isClosing = false;
+
   List<TodayItem> _items = const [];
 
   StreamSubscription<Either<Failure, List<Habit>>>? _habitsSubscription;
@@ -131,9 +134,14 @@ class TodayCubit extends Cubit<TodayState> {
     _publish();
   }
 
-  /// Subscribes again after a load failure.
+  /// Subscribes again after a load failure. Extra calls while one is running
+  /// are ignored, so there is never a second pair of subscriptions.
   Future<void> retry() async {
+    if (_isRetrying) return;
+    _isRetrying = true;
     await _cancelSubscriptions();
+    _isRetrying = false;
+    if (_isClosing) return;
     _habits = null;
     _completions = null;
     _habitsFailure = null;
@@ -145,6 +153,7 @@ class TodayCubit extends Cubit<TodayState> {
 
   @override
   Future<void> close() async {
+    _isClosing = true;
     await _weekStartSubscription?.cancel();
     await _cancelSubscriptions();
     return await super.close();

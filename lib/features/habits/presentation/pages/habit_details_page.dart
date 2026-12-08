@@ -170,6 +170,8 @@ class _HabitDetailsPageState extends State<HabitDetailsPage> {
           history: history,
           selected: selected,
           pickedDay: state.pickedDay,
+          previousDay: state.previousDay,
+          nextDay: state.nextDay,
         );
     }
   }
@@ -284,6 +286,8 @@ class _Details extends StatelessWidget {
     required this.history,
     required this.selected,
     required this.pickedDay,
+    required this.previousDay,
+    required this.nextDay,
     super.key,
   });
 
@@ -296,6 +300,11 @@ class _Details extends StatelessWidget {
   /// The day pressed in the grid, if any. Only this one gets the selection
   /// outline: today already has its own.
   final CalendarDay? pickedDay;
+
+  /// The pickable day before / after the described one, for the screen
+  /// reader actions on the grid. Null at the ends of the grid.
+  final CalendarDay? previousDay;
+  final CalendarDay? nextDay;
 
   @override
   Widget build(BuildContext context) {
@@ -317,6 +326,8 @@ class _Details extends StatelessWidget {
             history: history,
             selected: selected,
             pickedDay: pickedDay,
+            previousDay: previousDay,
+            nextDay: nextDay,
           ),
         ],
       ),
@@ -419,12 +430,19 @@ class _History extends StatelessWidget {
     required this.history,
     required this.selected,
     required this.pickedDay,
+    required this.previousDay,
+    required this.nextDay,
   });
 
   final Habit habit;
   final HabitHistory history;
   final HabitHistoryDay selected;
   final CalendarDay? pickedDay;
+
+  /// The pickable day before / after the described one, for the screen
+  /// reader actions on the grid. Null at the ends of the grid.
+  final CalendarDay? previousDay;
+  final CalendarDay? nextDay;
 
   @override
   Widget build(BuildContext context) {
@@ -482,6 +500,8 @@ class _History extends StatelessWidget {
                     history: history,
                     selectedDay: pickedDay,
                     onSelectDay: context.read<HabitDetailsCubit>().selectDay,
+                    previousDay: previousDay,
+                    nextDay: nextDay,
                   ),
                   AppSpacing.s16.vSpace,
                   HabitDaySummary(

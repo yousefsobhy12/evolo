@@ -191,6 +191,22 @@ void main() {
       verify(() => cubit.retry()).called(1);
     });
 
+    testWidgets(
+      'the loaded page is overflow-free in Arabic, dark, large text',
+      (tester) async {
+        await pump(
+          tester,
+          loaded(),
+          locale: const Locale('ar'),
+          brightness: Brightness.dark,
+          textScale: 1.5,
+        );
+
+        expect(find.byType(HabitHeatmap), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('a missing habit offers to go back', (tester) async {
       await pump(tester, notFound);
       expect(find.text('This habit is gone'), findsOneWidget);

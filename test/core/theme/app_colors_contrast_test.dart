@@ -91,6 +91,31 @@ void main() {
         );
       });
 
+      test('every Pill bar is visible on the surface', () {
+        expect(contrastRatio(c.barBrown, c.surface), greaterThanOrEqualTo(3));
+        expect(contrastRatio(c.barRust, c.surface), greaterThanOrEqualTo(3));
+        expect(contrastRatio(c.barOlive, c.surface), greaterThanOrEqualTo(3));
+        expect(contrastRatio(c.barPink, c.surface), greaterThanOrEqualTo(3));
+      });
+
+      test('the heatmap steps are distinct and the dark ones visible', () {
+        // Four steps 1.5 apart need the full step at 10:1, and it is
+        // 5.01 in Light and 6.05 in Dark — so the empty and low steps
+        // cannot reach 3:1 on the surface. The ramp is as dark as the
+        // gaps allow, and the empty cells also carry a 1px outline.
+        final steps = [c.heatEmpty, c.heatLow, c.heatMid, c.heatFull];
+        for (var i = 0; i < steps.length - 1; i++) {
+          expect(
+            contrastRatio(steps[i], steps[i + 1]),
+            greaterThanOrEqualTo(1.5),
+          );
+        }
+        expect(contrastRatio(c.heatMid, c.surface), greaterThanOrEqualTo(3));
+        expect(contrastRatio(c.heatFull, c.surface), greaterThanOrEqualTo(4.5));
+        // The empty step's outline is what makes the grid visible.
+        expect(contrastRatio(c.outline, c.surface), greaterThanOrEqualTo(3));
+      });
+
       test(
         'a number on the empty bar track (and its hatch lines) is readable',
         () {

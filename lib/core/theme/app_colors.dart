@@ -139,8 +139,10 @@ class AppColors extends ThemeExtension<AppColors> {
     onTilePink: Color(0xFFA8327F),
     barBrown: Color(0xFF513632),
     barRust: Color(0xFF98460E),
-    barOlive: Color(0xFF8BA231),
-    barPink: Color(0xFFE586CA),
+    // Darkened in S13 to reach 3:1 on the surface (were 2.87 and 2.44).
+    // The dark number on them stays readable: 4.66 and 4.98.
+    barOlive: Color(0xFF7A8F27),
+    barPink: Color(0xFFD166A8),
     onBarBrown: Color(0xFFFFFFFF), // 10.92:1
     onBarRust: Color(0xFFFFFFFF), // 6.53:1
     onBarOlive: Color(0xFF2B1810), // 5.89:1
@@ -157,9 +159,14 @@ class AppColors extends ThemeExtension<AppColors> {
     onNavBar: Color(0xFFDDCFC7), // 9.5:1
     navHighlight: Color(0xFFFFD7B9), // 10.8:1 on navBar
     onNavHighlight: Color(0xFF3B1F14), // 11.3:1 on navHighlight
-    heatEmpty: Color(0xFFEFE6E1),
-    heatLow: Color(0xFFDCB298),
-    heatMid: Color(0xFFCB8458),
+    // Darkened in S13: the steps were 1.23 / 1.93 / 3.01 on the surface,
+    // and the grid was barely there. The empty and low steps still cannot
+    // reach 3:1 — four steps 1.5 apart need the full step at 10:1, and it
+    // is 5.01 — so the grid's visibility also rests on the 1px outline
+    // around empty cells (see HabitHeatmapCell).
+    heatEmpty: Color(0xFFE9D6CB), // 1.41:1
+    heatLow: Color(0xFFD8A789), // 2.14:1
+    heatMid: Color(0xFFC87B4C), // 3.28:1
     // `textAccent`, not `primary`: it keeps the steps further apart.
     heatFull: Color(0xFFB8500F), // 5.01:1 on surface
   );
@@ -199,8 +206,9 @@ class AppColors extends ThemeExtension<AppColors> {
     onTilePink: _pinkTile,
     barBrown: const Color(0xFF8C6A5F), // lightened to reach 3:1 on surface
     barRust: const Color(0xFFC2631F), // lightened to reach 3:1 on surface
-    barOlive: const Color(0xFF8BA231),
-    barPink: const Color(0xFFE586CA),
+    // Darkened in S13 with Light (shared token): 3.63 / 3.40 here too.
+    barOlive: const Color(0xFF7A8F27),
+    barPink: const Color(0xFFD166A8),
     onBarBrown: const Color(0xFFFFFFFF), // 4.84:1
     // White on the lightened rust is 4.12:1 and #2B1810 is 4.11:1: both fail.
     onBarRust: const Color(0xFF140C09), // 4.69:1
@@ -217,9 +225,11 @@ class AppColors extends ThemeExtension<AppColors> {
     onNavBar: const Color(0xFFCDBFB7), // 8.0:1
     navHighlight: const Color(0xFFFFD7B9), // 10.7:1 on navBar
     onNavHighlight: const Color(0xFF3B1F14), // 11.3:1 on navHighlight
-    heatEmpty: const Color(0xFF36271F),
-    heatLow: const Color(0xFF7C431C),
-    heatMid: const Color(0xFFB95A1A),
+    // Strengthened in S13 (same ramp math as Light, against the dark
+    // surface): the steps were 1.13 / 2.06 / 3.50.
+    heatEmpty: const Color(0xFF6A3C1D), // 1.75:1
+    heatLow: const Color(0xFF984E1B), // 2.65:1
+    heatMid: const Color(0xFFC96119), // 4.01:1
     heatFull: const Color(0xFFFF7617), // 6.05:1 on surface
   );
 

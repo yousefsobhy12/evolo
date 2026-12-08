@@ -16,6 +16,8 @@
     "todayDailyRoutine": "روتينك اليومي",
     "previousWeek": "الأسبوع السابق",
     "nextWeek": "الأسبوع التالي",
+    "previousDay": "اليوم السابق",
+    "nextDay": "اليوم التالي",
     "backToToday": "العودة إلى اليوم",
     "streakCurrent": "{count, plural, =1{السلسلة: يوم واحد} =2{السلسلة: يومان} few{السلسلة: {count} أيام} many{السلسلة: {count} يومًا} other{السلسلة: {count} يوم}}",
     "streakStart": "ابدأ سلسلتك اليوم",

@@ -194,6 +194,18 @@ abstract class AppLocalizations {
   /// **'Next week'**
   String get nextWeek;
 
+  /// Screen-reader action on the heatmap that shows the day before.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous day'**
+  String get previousDay;
+
+  /// Screen-reader action on the heatmap that shows the day after.
+  ///
+  /// In en, this message translates to:
+  /// **'Next day'**
+  String get nextDay;
+
   /// Button that returns the Today screen to the current day.
   ///
   /// In en, this message translates to:

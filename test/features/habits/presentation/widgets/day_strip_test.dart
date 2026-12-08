@@ -3,6 +3,7 @@ import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/features/habits/domain/entities/habit_schedule.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_state.dart';
 import 'package:evolo/features/habits/presentation/widgets/day_strip.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -154,6 +155,59 @@ void main() {
     await pump(tester, strip(canGoPrevious: false, canGoNext: false));
 
     expect(actionLabels(tester), isEmpty);
+  });
+
+  group('keyboard week navigation', () {
+    /// Focus the strip: it is the only focusable widget on screen.
+    Future<void> focusStrip(WidgetTester tester) async {
+      FocusScope.of(tester.element(find.byType(DayStrip))).nextFocus();
+      await tester.pump();
+    }
+
+    testWidgets('the left arrow shows the previous week', (tester) async {
+      await pump(tester, strip());
+      await focusStrip(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+
+      expect((previousTaps, nextTaps), (1, 0));
+    });
+
+    testWidgets('the right arrow shows the next week', (tester) async {
+      await pump(tester, strip());
+      await focusStrip(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+
+      expect((previousTaps, nextTaps), (0, 1));
+    });
+
+    testWidgets('a closed week does not open from the keyboard', (
+      tester,
+    ) async {
+      await pump(tester, strip(canGoPrevious: false));
+      await focusStrip(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+
+      expect((previousTaps, nextTaps), (0, 0));
+    });
+
+    testWidgets('in Arabic the arrows mirror', (tester) async {
+      await pump(tester, strip(), locale: const Locale('ar'));
+      await focusStrip(tester);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect((previousTaps, nextTaps), (1, 0));
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+      expect((previousTaps, nextTaps), (1, 1));
+    });
   });
 
   testWidgets('each day has a full-date label for screen readers', (

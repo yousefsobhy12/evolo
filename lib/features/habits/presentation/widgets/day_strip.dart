@@ -6,6 +6,7 @@ import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/features/habits/presentation/cubit/today_state.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The week of the Today screen: seven day cells. Swiping moves between weeks.
@@ -94,41 +95,85 @@ class _DayStripState extends State<DayStrip> {
     final beginX = fromEnd ? (isRtl ? -1.0 : 1.0) : (isRtl ? 1.0 : -1.0);
     final firstDay = widget.days.isEmpty ? null : widget.days.first.day;
 
-    return GestureDetector(
-      // Opaque: a swipe that starts between two circles counts too.
-      behavior: HitTestBehavior.opaque,
-      onHorizontalDragEnd: (details) => _onSwipeEnd(details, direction),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(
-          horizontal: AppSpacing.screen,
-        ),
-        child: AnimatedSwitcher(
-          duration: reduceMotion ? Duration.zero : AppMotion.select,
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: SlideTransition(
-              position: Tween<Offset>(
-                begin: Offset(beginX, 0),
-                end: Offset.zero,
-              ).animate(animation),
-              child: child,
-            ),
+    // The arrow keys move a week at a time, like the swipe. In Arabic the
+    // arrows mirror: the past is on the right there, as it is on the left
+    // in English.
+    final previousKey = isRtl
+        ? LogicalKeyboardKey.arrowRight
+        : LogicalKeyboardKey.arrowLeft;
+    final nextKey = isRtl
+        ? LogicalKeyboardKey.arrowLeft
+        : LogicalKeyboardKey.arrowRight;
+
+    return Shortcuts(
+      shortcuts: {
+        LogicalKeySet(previousKey): const _PreviousWeekIntent(),
+        LogicalKeySet(nextKey): const _NextWeekIntent(),
+      },
+      child: Actions(
+        actions: {
+          _PreviousWeekIntent: CallbackAction<_PreviousWeekIntent>(
+            onInvoke: (_) {
+              if (widget.canGoPrevious) widget.onPrevious();
+              return null;
+            },
           ),
-          child: Row(
-            key: ValueKey(firstDay),
-            children: [
-              for (final day in widget.days)
-                _DayCell(
-                  day: day,
-                  weekActions: weekActions,
-                  onTap: () => widget.onSelectDay(day.day),
-                ).expanded(),
-            ],
+          _NextWeekIntent: CallbackAction<_NextWeekIntent>(
+            onInvoke: (_) {
+              if (widget.canGoNext) widget.onNext();
+              return null;
+            },
+          ),
+        },
+        child: Focus(
+          child: GestureDetector(
+            // Opaque: a swipe that starts between two circles counts too.
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragEnd: (details) => _onSwipeEnd(details, direction),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppSpacing.screen,
+              ),
+              child: AnimatedSwitcher(
+                duration: reduceMotion ? Duration.zero : AppMotion.select,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: Offset(beginX, 0),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                ),
+                child: Row(
+                  key: ValueKey(firstDay),
+                  children: [
+                    for (final day in widget.days)
+                      _DayCell(
+                        day: day,
+                        weekActions: weekActions,
+                        onTap: () => widget.onSelectDay(day.day),
+                      ).expanded(),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// The arrow key that steps to the week before.
+class _PreviousWeekIntent extends Intent {
+  const new();
+}
+
+/// The arrow key that steps to the week after.
+class _NextWeekIntent extends Intent {
+  const new();
 }
 
 class _DayCell extends StatelessWidget {

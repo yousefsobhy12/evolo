@@ -51,6 +51,8 @@ void main() {
     WidgetTester tester, {
     HabitHistory? data,
     CalendarDay? selectedDay,
+    CalendarDay? previousDay,
+    CalendarDay? nextDay,
     Locale locale = const Locale('en'),
     Brightness brightness = Brightness.light,
     double textScale = 1,
@@ -71,6 +73,8 @@ void main() {
                 history: data ?? history(),
                 selectedDay: selectedDay,
                 onSelectDay: picked.add,
+                previousDay: previousDay,
+                nextDay: nextDay,
               ),
               const HabitHeatmapLegend(showPartial: true),
             ],
@@ -95,6 +99,20 @@ void main() {
     return (boxes.firstOrNull?.decoration as BoxDecoration?)?.color;
   }
 
+  /// The 1px outline of a cell, if it has one.
+  Border? borderOf(WidgetTester tester, CalendarDay day) {
+    final boxes = tester.widgetList<DecoratedBox>(
+      find.descendant(
+        of: find.descendant(
+          of: slot(day),
+          matching: find.byType(HabitHeatmapCell),
+        ),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    return (boxes.firstOrNull?.decoration as BoxDecoration?)?.border as Border?;
+  }
+
   group('colors', () {
     for (final (brightness, colors) in [
       (Brightness.light, AppColors.light),
@@ -113,6 +131,17 @@ void main() {
         expect(fillOf(tester, march(13)), isNot(colors.heatEmpty)); // rest
       });
     }
+
+    testWidgets('only empty cells carry the 1px outline', (tester) async {
+      await pumpHeatmap(tester);
+
+      final empty = borderOf(tester, march(14)); // missed
+      expect(empty, isNotNull);
+      expect(empty!.top.width, 1);
+      expect(empty.top.color, AppColors.light.outline);
+      // A filled cell has no border of its own.
+      expect(borderOf(tester, march(1)), isNull);
+    });
 
     testWidgets('a covered partial day shows its shade, not a snowflake', (
       tester,
@@ -294,6 +323,57 @@ void main() {
         findsOneWidget,
       );
       handle.dispose();
+    });
+
+    testWidgets('the summary steps one day at a time', (tester) async {
+      // March 18 is today, so there is a day before and none after.
+      await pumpHeatmap(tester, selectedDay: march(18), previousDay: march(17));
+
+      final semantics = tester
+          .widgetList<Semantics>(
+            find.descendant(
+              of: find.byType(HabitHeatmap),
+              matching: find.byType(Semantics),
+            ),
+          )
+          .singleWhere(
+            (widget) => widget.properties.customSemanticsActions != null,
+          );
+      final actions = semantics.properties.customSemanticsActions!;
+      expect(actions.keys.map((a) => a.label), ['Previous day']);
+
+      actions.values.single();
+      expect(picked, [march(17)]);
+    });
+
+    testWidgets('both steps are offered in the middle of the grid', (
+      tester,
+    ) async {
+      await pumpHeatmap(
+        tester,
+        selectedDay: march(12),
+        previousDay: march(11),
+        nextDay: march(13),
+      );
+
+      final semantics = tester
+          .widgetList<Semantics>(
+            find.descendant(
+              of: find.byType(HabitHeatmap),
+              matching: find.byType(Semantics),
+            ),
+          )
+          .singleWhere(
+            (widget) => widget.properties.customSemanticsActions != null,
+          );
+      final actions = semantics.properties.customSemanticsActions!;
+      expect(actions.keys.map((a) => a.label), ['Previous day', 'Next day']);
+
+      // The actions report the day they step to.
+      for (final action in actions.values) {
+        action();
+      }
+      expect(picked, [march(11), march(13)]);
     });
   });
 

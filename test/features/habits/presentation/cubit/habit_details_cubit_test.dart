@@ -256,6 +256,33 @@ void main() {
     });
   });
 
+  group('stepping one day at a time', () {
+    test('from today: back one day, forward nowhere', () async {
+      final cubit = await loaded();
+
+      expect(cubit.state.selectedDay?.day, march(18));
+      expect(cubit.state.previousDay, march(17));
+      expect(cubit.state.nextDay, isNull);
+    });
+
+    test('from a picked day: one day either way', () async {
+      final cubit = await loaded();
+      cubit.selectDay(march(15));
+
+      expect(cubit.state.previousDay, march(14));
+      expect(cubit.state.nextDay, march(16));
+    });
+
+    test('at the start of the grid: back nowhere', () async {
+      final cubit = await loaded();
+      // March 10 is the day the habit was created; March 7..9 are blank.
+      cubit.selectDay(march(10));
+
+      expect(cubit.state.previousDay, isNull);
+      expect(cubit.state.nextDay, march(11));
+    });
+  });
+
   group('a new day', () {
     test('an unpicked selection follows today', () async {
       final cubit = await loaded();

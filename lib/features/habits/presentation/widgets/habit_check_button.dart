@@ -150,7 +150,12 @@ class _HabitCheckButtonState extends State<HabitCheckButton>
                         painter: _RingPainter(
                           progress: value,
                           trackColor: colors.checkRing,
-                          arcColor: colors.primary,
+                          // The ring sits on the card surface: bright
+                          // `primary` is 2.41:1 there and the progress is
+                          // unreadable. `textAccent` is 4.52:1, the same
+                          // orange, darker. S13: Yousef's call by eye — if
+                          // the bright ring looked better, this line reverts.
+                          arcColor: colors.textAccent,
                         ),
                       ),
                     ),

@@ -77,6 +77,14 @@
     "@nextWeek": {
         "description": "Screen-reader action that shows the week after."
     },
+    "previousDay": "Previous day",
+    "@previousDay": {
+        "description": "Screen-reader action on the heatmap that shows the day before."
+    },
+    "nextDay": "Next day",
+    "@nextDay": {
+        "description": "Screen-reader action on the heatmap that shows the day after."
+    },
     "backToToday": "Back to today",
     "@backToToday": {
         "description": "Button that returns the Today screen to the current day."

@@ -274,6 +274,15 @@ void main() {
 
       expect(cubit.state.status, TodayStatus.success);
     });
+
+    test('a double retry subscribes only once more', () async {
+      final cubit = await loaded();
+
+      await Future.wait([cubit.retry(), cubit.retry()]);
+
+      verify(() => habitRepository.watchHabits()).called(2);
+      verify(() => completionRepository.watchAll()).called(2);
+    });
   });
 
   group('day strip', () {

@@ -57,6 +57,12 @@ class HabitHeatmapCell extends StatelessWidget {
           : DecoratedBox(
               decoration: BoxDecoration(
                 color: fill,
+                // The empty step is close to the surface (1.41 in Light,
+                // 1.75 in Dark), so its edge is drawn: without it the grid
+                // of untouched days is invisible.
+                border: fill == colors.heatEmpty
+                    ? Border.all(color: colors.outline, width: 1)
+                    : null,
                 borderRadius: BorderRadius.circular(radius),
               ),
               child: Center(child: mark),

@@ -6,6 +6,7 @@ import 'package:evolo/core/theme/app_spacing.dart';
 import 'package:evolo/core/utils/calendar_day.dart';
 import 'package:evolo/features/habits/domain/entities/habit_history.dart';
 import 'package:evolo/features/habits/presentation/widgets/habit_heatmap_cell.dart';
+import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The history grid: one column per week, one row per weekday.
@@ -20,6 +21,8 @@ class HabitHeatmap extends StatelessWidget {
     required this.history,
     required this.selectedDay,
     required this.onSelectDay,
+    this.previousDay,
+    this.nextDay,
     super.key,
   });
 
@@ -36,6 +39,11 @@ class HabitHeatmap extends StatelessWidget {
   final CalendarDay? selectedDay;
 
   final ValueChanged<CalendarDay> onSelectDay;
+
+  /// The pickable day before / after the described one. Null at the ends
+  /// of the grid: then the screen reader offers no action that way.
+  final CalendarDay? previousDay;
+  final CalendarDay? nextDay;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +107,16 @@ class HabitHeatmap extends StatelessWidget {
           history.countOf(HabitDayStatus.frozen),
         ),
       ),
+      // A swipe through the grid is invisible to a screen reader, so the
+      // summary itself offers the step to the day before and after.
+      customSemanticsActions: {
+        if (previousDay != null)
+          CustomSemanticsAction(label: context.l10n.previousDay): () =>
+              onSelectDay(previousDay!),
+        if (nextDay != null)
+          CustomSemanticsAction(label: context.l10n.nextDay): () =>
+              onSelectDay(nextDay!),
+      },
       excludeSemantics: true,
       child: MediaQuery.disableAnimationsOf(context)
           ? grid
